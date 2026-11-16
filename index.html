@@ -45,14 +45,16 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6l7-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.3-1.7A1.5 1.5 0 0 1 10.8 3.7h2.4a1.5 1.5 0 0 1 1.2.6L15.7 6h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9.5" r="1.7"/><path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev"viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <header class="top">
   <div class="brand"><span class="logo">S</span><span>Soru Tekrar</span></div>
   <nav id="tabs">
     <button data-view="study" class="active"><svg><use href="#i-play"/></svg><span>Çalış</span></button>
-    <button data-view="import"><svg><use href="#i-plus"/></svg><span>PDF Ekle</span></button>
+    <button data-view="import"><svg><use href="#i-plus"/></svg><span>Soru Ekle</span></button>
     <button data-view="list"><svg><use href="#i-grid"/></svg><span>Sorular</span></button>
     <button data-view="stats"><svg><use href="#i-chart"/></svg><span>Analiz</span></button>
     <button data-view="backup"><svg><use href="#i-cloud"/></svg><span>Yedek</span></button>
@@ -139,7 +141,49 @@
 
   <!-- PDF EKLE -->
   <section id="view-import" class="view">
-    <div class="page-head"><p class="eyebrow">Soru ekle</p><h1>PDF'ten soru çıkar</h1></div>
+    <div class="page-head"><p class="eyebrow">Soru ekle</p><h1>Yeni soru ekle</h1></div>
+
+    <div class="panel" id="ph-panel">
+      <div class="step"><span class="num"><svg class="ico"><use href="#i-camera"/></svg></span><div><h2>Fotoğrafla soru ekle</h2><p class="muted">Kitaptaki tek bir soruyu çek ya da galeriden seç, çerçevele ve bilgilerini gir. Fotoğraf sadece bu cihazda saklanır; internet gerekmez.</p></div></div>
+      <div class="actions" id="ph-start">
+        <label class="btn primary lg"><svg><use href="#i-camera"/></svg>Fotoğraf çek<input id="ph-cam" type="file" accept="image/*" capture="environment" hidden></label>
+        <label class="btn soft lg"><svg><use href="#i-image"/></svg>Galeriden seç<input id="ph-gal" type="file" accept="image/*" hidden></label>
+        <span id="ph-status" class="muted small"></span>
+      </div>
+      <div id="ph-form" class="ph-form hidden">
+        <div class="ph-prev">
+          <img id="ph-img" alt="Eklenecek soru" title="Büyütmek için dokun">
+          <div class="actions">
+            <button type="button" id="ph-recrop" class="btn soft sm"><svg><use href="#i-crop"/></svg>Yeniden çerçevele</button>
+            <label class="btn ghost sm">Başka fotoğraf<input id="ph-gal2" type="file" accept="image/*" hidden></label>
+          </div>
+        </div>
+        <div class="ph-fields">
+          <div class="grid-3 tight">
+            <div class="field">Ders <button type="button" class="picker" id="ph-ders" data-kind="ders"></button></div>
+            <div class="field">Konu <button type="button" class="picker" id="ph-konu" data-kind="konu" data-ders-from="ph-ders"></button></div>
+            <div class="field">Kaynak <button type="button" class="picker" id="ph-kaynak" data-kind="kaynak" data-ders-from="ph-ders"></button></div>
+          </div>
+          <div class="ph-row">
+            <label class="field">Soru no <small>isteğe bağlı</small><input id="ph-no" type="number" inputmode="numeric" min="1" max="999" placeholder="—"></label>
+            <label class="field">Sayfa <small>isteğe bağlı</small><input id="ph-page" type="number" inputmode="numeric" min="1" max="9999" placeholder="—"></label>
+            <div class="field">Şık sayısı <div class="seg ph-seg" id="ph-ch"><button type="button" data-ch="4">4</button><button type="button" data-ch="5" class="on">5</button></div></div>
+          </div>
+          <div class="field">Senin cevabın <div class="ph-letters" id="ph-mine"></div></div>
+          <div class="field">Doğru cevap <small>cevap anahtarından</small><div class="ph-letters" id="ph-ans"></div></div>
+          <div id="ph-verdict" class="ph-verdict info"></div>
+          <div class="actions">
+            <label class="check"><input type="checkbox" id="ph-wrong" checked><span>Yanlış</span></label>
+            <label class="check"><input type="checkbox" id="ph-star"><span>Yıldızlı</span></label>
+          </div>
+          <div class="actions ph-save-row">
+            <button type="button" id="ph-cancel" class="btn ghost">Vazgeç</button>
+            <button type="button" id="ph-save" class="btn primary lg">Kaydet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="step"><span class="num">1</span><div><h2>Kitaplarım</h2><p class="muted">Kitabın temiz (işaretsiz) PDF'ini bir kez ekle. Sorular bu temiz sayfalardan kesilir, konu adları sayfa başlıklarından okunur.</p></div></div>
       <div id="bk-list"></div>

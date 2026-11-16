@@ -16,7 +16,9 @@
   const fmtTime = (ms) => { const s = Math.round(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   const fmtSec = (ms) => ms == null ? '–' : (ms < 60000 ? `${Math.round(ms / 1000)} sn` : `${(ms / 60000).toFixed(1)} dk`);
   const fmtDays = (d) => d < 1 ? 'bugün' : d === 1 ? 'yarın' : d < 30 ? `${d} gün sonra` : `${Math.round(d / 30)} ay sonra`;
-  const qLabel = (q) => `${q.test != null ? 'Test-' + q.test + ' · ' : ''}Soru ${q.no}${q.printed != null ? ' · s.' + q.printed : ''}`;
+  const qLabel = (q) => `${q.test != null ? 'Test-' + q.test + ' · ' : ''}${q.no != null ? 'Soru ' + q.no : q.source === 'foto' ? 'Fotoğraf' : 'Soru ?'}${q.printed != null ? ' · s.' + q.printed : ''}`;
+  // sorunun şıkları: fotoğrafla eklenen 4 şıklı sorularda A–D, diğerlerinde A–E
+  const lettersOf = (q) => LETTERS.slice(0, q && q.choices === 4 ? 4 : 5);
   const trSort = (a, b) => String(a).localeCompare(String(b), 'tr');
   const lower = (s) => String(s || '').toLocaleLowerCase('tr');
   const uniq = (arr) => [...new Set(arr.filter(Boolean))];
@@ -46,6 +48,10 @@
     q.ders = str(q.ders, 'Diğer'); q.kaynak = str(q.kaynak); q.konu = str(q.konu, 'Diğer');
     if (q.no != null && typeof q.no !== 'number') q.no = num(+q.no, null);
     if (q.answer != null && !LETTERS.includes(q.answer)) q.answer = null;
+    if (q.myAnswer != null && !LETTERS.includes(q.myAnswer)) q.myAnswer = null;
+    if (q.choices != null && q.choices !== 4 && q.choices !== 5) q.choices = null;
+    if (q.choices === 4) { if (q.answer === 'E') q.answer = null; if (q.myAnswer === 'E') q.myAnswer = null; } // 4 şıklı soruda E olamaz
+    if (q.printed != null && typeof q.printed !== 'number') q.printed = num(+q.printed, null);
     return q;
   }
   async function savePrefs() { await DB.setMeta('prefs', PREFS); }
@@ -334,7 +340,9 @@
     Pad.reset(); // her soruda temiz sayfa
     $('#run-feedback').className = 'feedback hidden'; $('#run-grade').className = 'grade hidden';
     $('#run-next').classList.add('hidden'); $('#run-skip').classList.remove('hidden');
-    $('#run-choices').innerHTML = LETTERS.map(l => `<button data-l="${l}">${l}</button>`).join('');
+    const ql = lettersOf(q);
+    $('#run-choices').style.gridTemplateColumns = `repeat(${ql.length}, 1fr)`;
+    $('#run-choices').innerHTML = ql.map(l => `<button data-l="${l}">${l}</button>`).join('');
     $$('#run-choices button').forEach(b => b.addEventListener('click', () => answer(q, b.dataset.l)));
     S.t0 = Date.now();
     clearInterval(S.timer);
@@ -759,15 +767,20 @@
   // kırpma düzenleyici: sayfa görüntüsü üstünde sürüklenebilir kutu
   // box: RENDER_WIDTH koordinatlarında {x,y,w,h}; null ise ortada yeni kutu
   // ---------------------------------------------------------------------
-  async function openCropper({ pdf, page, box, title, askNo }) {
-    const { canvas } = await Detect.renderPage(pdf, page);
-    const W = canvas.width, H = canvas.height, src = canvas.toDataURL('image/jpeg', 0.85); canvas.width = 0;
+  // image: { src, W, H } verilirse PDF yerine bu resim kullanılır (fotoğrafla ekleme)
+  async function openCropper({ pdf, page, box, title, askNo, image, hint, okLabel }) {
+    let W, H, src;
+    if (image) ({ W, H, src } = image);
+    else {
+      const { canvas } = await Detect.renderPage(pdf, page);
+      W = canvas.width; H = canvas.height; src = canvas.toDataURL('image/jpeg', 0.85); canvas.width = 0;
+    }
     let b = box ? { ...box } : { x: W * 0.08, y: H * 0.15, w: W * 0.42, h: H * 0.3 };
     return new Promise(resolve => {
       openModal(`<div class="row between"><b>${esc(title)} · kırpma</b><button data-close id="cr-x">Kapat</button></div>
-        <p class="muted small">Kutuyu sürükle, köşelerinden boyutlandır. Sorunun tamamı kutunun içinde kalsın.</p>
+        <p class="muted small">${hint ? esc(hint) : 'Kutuyu sürükle, köşelerinden boyutlandır. Sorunun tamamı kutunun içinde kalsın.'}</p>
         <div class="crop-wrap"><div class="cropper" id="cr"><img id="cr-img" src="${src}" alt=""><div class="crop-box" id="cr-box"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
-        <div class="row between" style="margin-top:12px">${askNo ? '<label>Soru no <input id="cr-no" type="number" min="1" max="200" style="width:110px"></label>' : '<span></span>'}<button class="primary" id="cr-ok">Kaydet</button></div>`, 'wide locked');
+        <div class="row between" style="margin-top:12px">${askNo ? '<label>Soru no <input id="cr-no" type="number" min="1" max="200" style="width:110px"></label>' : '<span></span>'}<button class="primary" id="cr-ok">${esc(okLabel || 'Kaydet')}</button></div>`, 'wide locked');
       const img = $('#cr-img'), el = $('#cr-box');
       const sc = () => img.clientWidth / W;
       const draw = () => { const s = sc(); Object.assign(el.style, { left: b.x * s + 'px', top: b.y * s + 'px', width: b.w * s + 'px', height: b.h * s + 'px' }); };
@@ -795,6 +808,158 @@
       });
     });
   }
+
+  // =====================================================================
+  // FOTOĞRAFLA SORU EKLE — tamamen cihazda çalışır, fotoğraf hiçbir yere gönderilmez.
+  // Akış: fotoğraf çek / galeriden seç → soruyu çerçevele → ders, konu, kaynak, şıklar → kaydet.
+  // =====================================================================
+  // work: küçültülmüş fotoğraf (canvas) · box: çerçeve · out: kesilmiş soru (JPEG Blob)
+  // mine: senin cevabın (undefined = seçilmedi, null = boş bıraktım) · ans: doğru cevap
+  const PH = { work: null, box: null, out: null, url: '', mine: undefined, ans: null, ch: 5, wrongTouched: false, busy: false, last: null };
+  const PH_WORK_MAX = 2400, PH_OUT_MAX = 1600;
+  const canvasBlob = (c, q = 0.88) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Resim hazırlanamadı (cihazda bellek yetmemiş olabilir).')), 'image/jpeg', q));
+
+  // fotoğrafı çalışma boyutuna küçültür; telefonun yön bilgisini (yan çekim) tarayıcı uygular
+  async function photoToCanvas(f) {
+    const u = URL.createObjectURL(f);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Fotoğraf açılamadı. Başka bir fotoğraf dene.')); i.src = u; });
+      const w0 = img.naturalWidth, h0 = img.naturalHeight;
+      if (!w0 || !h0) throw new Error('Fotoğraf okunamadı.');
+      const k = Math.min(1, PH_WORK_MAX / Math.max(w0, h0));
+      const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    } finally { URL.revokeObjectURL(u); }
+  }
+  async function cropToBlob(c, b) {
+    const k = Math.min(1, PH_OUT_MAX / Math.max(b.w, b.h));
+    const o = document.createElement('canvas'); o.width = Math.max(1, Math.round(b.w * k)); o.height = Math.max(1, Math.round(b.h * k));
+    const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, b.x, b.y, b.w, b.h, 0, 0, o.width, o.height);
+    try { return await canvasBlob(o); } finally { o.width = 0; }
+  }
+  // çerçeveleme penceresi; vazgeçilirse false döner ve önceki kesim aynen kalır
+  async function phCrop() {
+    const c = PH.work; if (!c) return false;
+    const W = c.width, H = c.height, src = URL.createObjectURL(await canvasBlob(c, 0.85));
+    try {
+      const box = await openCropper({ image: { src, W, H }, box: PH.box || { x: W * 0.03, y: H * 0.03, w: W * 0.94, h: H * 0.94 }, title: 'Fotoğraf', okLabel: 'Tamam',
+        hint: 'Kutuyu eklemek istediğin sorunun üstüne getir. Soru metni ve şıkların hepsi içinde kalsın; sayfadaki diğer sorular dışarıda kalsın.' });
+      if (!box) return false;
+      const out = await cropToBlob(c, box);
+      PH.box = box; PH.out = out;
+      if (PH.url) URL.revokeObjectURL(PH.url);
+      PH.url = URL.createObjectURL(out); $('#ph-img').src = PH.url;
+      return true;
+    } finally { URL.revokeObjectURL(src); }
+  }
+  async function phPick(e) {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f || PH.busy) return;
+    const st = $('#ph-status'); PH.busy = true;
+    const prev = { work: PH.work, box: PH.box };
+    try {
+      if (f.type && !f.type.startsWith('image/')) throw new Error('Seçilen dosya bir fotoğraf değil.');
+      st.textContent = 'Fotoğraf hazırlanıyor…';
+      PH.work = await photoToCanvas(f); PH.box = null;
+      const cropped = await phCrop(); st.textContent = '';
+      if (cropped) { if (prev.work) prev.work.width = 0; phOpenForm(); }
+      else { PH.work.width = 0; PH.work = prev.work; PH.box = prev.box; } // vazgeçildi: önceki fotoğraf (varsa) kalır
+    } catch (err) {
+      console.error(err); st.textContent = '';
+      if (PH.work && PH.work !== prev.work) PH.work.width = 0;
+      PH.work = prev.work; PH.box = prev.box;
+      toast(err.message, 5000);
+    } finally { PH.busy = false; }
+  }
+  $('#ph-cam').addEventListener('change', phPick);
+  $('#ph-gal').addEventListener('change', phPick);
+  $('#ph-gal2').addEventListener('change', phPick);
+  $('#ph-recrop').addEventListener('click', async () => { if (PH.busy) return; PH.busy = true; try { await phCrop(); } catch (e) { toast(e.message, 5000); } finally { PH.busy = false; } });
+  $('#ph-img').addEventListener('click', () => openViewer(PH.url));
+
+  function phOpenForm() {
+    const form = $('#ph-form'), first = form.classList.contains('hidden');
+    form.classList.remove('hidden'); $('#ph-start').classList.add('hidden');
+    if (first) {
+      // son kaydettiğin sorunun ders/kaynak/konusu hazır gelir (aynı kitaptan art arda eklemek kolay olsun)
+      const L = PH.last || {};
+      if (!pickerValue('ph-ders') && L.ders) { setPicker('ph-ders', L.ders); setPicker('ph-kaynak', L.kaynak || ''); setPicker('ph-konu', L.konu || ''); }
+      phRender();
+    }
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function phVerdict() {
+    if (PH.mine === null) return { wrong: true, cls: 'bad', text: 'Boş bırakmışsın: yanlış olarak eklenecek.' };
+    if (PH.mine && PH.ans) return PH.mine === PH.ans
+      ? { wrong: false, cls: 'ok', text: 'Doğru yapmışsın. Yine de tekrar listesine eklenir; önemliyse yıldızla.' }
+      : { wrong: true, cls: 'bad', text: `Yanlış: senin cevabın ${PH.mine}, doğrusu ${PH.ans}.` };
+    if (PH.mine && !PH.ans) return { wrong: true, cls: 'info', text: 'Doğru cevabı girmezsen soru yanlış olarak eklenir; cevap ilk tekrarında sorulur.' };
+    return { wrong: true, cls: 'info', text: 'Kendi cevabını seç; boş bıraktıysan "Boş"a dokun.' };
+  }
+  function phRender() {
+    const L = LETTERS.slice(0, PH.ch);
+    if (PH.mine && !L.includes(PH.mine)) PH.mine = undefined;
+    if (PH.ans && !L.includes(PH.ans)) PH.ans = null;
+    $$('#ph-ch button').forEach(b => b.classList.toggle('on', +b.dataset.ch === PH.ch));
+    $('#ph-mine').innerHTML = L.map(l => `<button type="button" data-l="${l}" class="${PH.mine === l ? 'on' : ''}">${l}</button>`).join('') +
+      `<button type="button" data-l="" class="blank ${PH.mine === null ? 'on' : ''}">Boş</button>`;
+    $('#ph-ans').innerHTML = L.map(l => `<button type="button" data-l="${l}" class="${PH.ans === l ? 'on' : ''}">${l}</button>`).join('');
+    const v = phVerdict(), el = $('#ph-verdict');
+    el.className = 'ph-verdict ' + v.cls; el.textContent = v.text;
+    if (!PH.wrongTouched) $('#ph-wrong').checked = v.wrong;
+  }
+  $('#ph-ch').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) { PH.ch = +b.dataset.ch; phRender(); } });
+  $('#ph-mine').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const v = b.dataset.l || null; PH.mine = PH.mine === v ? undefined : v; phRender(); });
+  $('#ph-ans').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; PH.ans = PH.ans === b.dataset.l ? null : b.dataset.l; phRender(); });
+  $('#ph-wrong').addEventListener('change', () => { PH.wrongTouched = true; });
+
+  // keep: kaydettikten sonra ders/kaynak/konu, şık sayısı ve sayfa kalır (sıradaki soru için)
+  function phReset(keep) {
+    if (PH.work) PH.work.width = 0;
+    if (PH.url) URL.revokeObjectURL(PH.url);
+    Object.assign(PH, { work: null, box: null, out: null, url: '', mine: undefined, ans: null, wrongTouched: false });
+    $('#ph-img').removeAttribute('src'); $('#ph-no').value = ''; $('#ph-star').checked = false;
+    if (!keep) { $('#ph-page').value = ''; }
+    $('#ph-form').classList.add('hidden'); $('#ph-start').classList.remove('hidden');
+    phRender();
+  }
+  $('#ph-cancel').addEventListener('click', () => {
+    if (PH.busy) return;
+    if (PH.out && !confirm('Bu soru kaydedilmeden silinsin mi?')) return;
+    phReset(true);
+  });
+  $('#ph-save').addEventListener('click', async () => {
+    if (PH.busy) return;
+    const ders = pickerValue('ph-ders'), konu = pickerValue('ph-konu'), kaynak = pickerValue('ph-kaynak');
+    if (!PH.out) return toast('Önce fotoğraf çek ya da seç.');
+    if (!ders) return toast('Ders seç.');
+    if (!konu) return toast('Konu seç.');
+    if (PH.mine === undefined) return toast('Kendi cevabını seç (boş bıraktıysan "Boş").');
+    const no = parseInt($('#ph-no').value, 10), pg = parseInt($('#ph-page').value, 10);
+    const btn = $('#ph-save'); PH.busy = true; btn.disabled = true;
+    try {
+      const now = Date.now(), id = `foto|${now.toString(36)}|${Math.random().toString(36).slice(2, 8)}`;
+      const q = normalizeQ({
+        id, source: 'foto', ders, kaynak, konu, test: null, no: no > 0 ? no : null, printed: pg > 0 ? pg : null, page: null, file: null, bookId: null, crop: null,
+        answer: PH.ans || null, myAnswer: PH.mine || null, choices: PH.ch, wrong: $('#ph-wrong').checked, star: $('#ph-star').checked, hasImg: true,
+        ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now, history: [], created: now, updated: now, deleted: null
+      });
+      try { await DB.saveQuestions([{ q, blob: PH.out }]); } // soru + resim tek işlemde: ya ikisi de yazılır ya hiçbiri
+      catch (e) {
+        console.error(e);
+        return toast('Kaydedilemedi: ' + (e && e.name === 'QuotaExceededError' ? 'cihazda yer kalmadı.' : e.message), 6000);
+      }
+      // kayıt kesinleşti: form hemen temizlenir (sonraki adımlar başarısız olsa da aynı soru ikinci kez kaydedilmesin)
+      PH.last = { ders, kaynak, konu };
+      phReset(true);
+      toast('Soru kaydedildi. Sıradakini çekebilirsin.', 3000);
+      for (const step of [() => markChanged(1), () => DB.setMeta('photoLast', PH.last), reload]) {
+        try { await step(); } catch (e) { console.warn('Kayıt sonrası adım başarısız', e); }
+      }
+    } finally { PH.busy = false; btn.disabled = false; }
+  });
 
   // =====================================================================
   // SORULAR
@@ -837,12 +1002,12 @@
       const words = rest.split(/\s+/).filter(Boolean);
       list = list.filter(q => {
         for (const k in num) if (q[k] !== num[k]) return false;
-        const hay = lower(`${q.ders} ${q.kaynak} ${q.konu} ${q.answer || ''} ${q.history.map(h => reasonLabel(h.r)).join(' ')}`);
+        const hay = lower(`${q.ders} ${q.kaynak} ${q.konu} ${q.answer || ''} ${q.source === 'foto' ? 'fotoğraf' : ''} ${q.history.map(h => reasonLabel(h.r)).join(' ')}`);
         return words.every(w => hay.includes(w));
       });
     }
     const sorters = {
-      konu: (a, b) => trSort(a.ders, b.ders) || trSort(a.konu, b.konu) || (a.test ?? 0) - (b.test ?? 0) || a.no - b.no,
+      konu: (a, b) => trSort(a.ders, b.ders) || trSort(a.konu, b.konu) || (a.test ?? 0) - (b.test ?? 0) || (a.no ?? 0) - (b.no ?? 0) || (a.created || 0) - (b.created || 0),
       new: (a, b) => (b.created || 0) - (a.created || 0),
       due: (a, b) => (a.due || 0) - (b.due || 0),
       weak: (a, b) => weakness(b) - weakness(a)
@@ -878,9 +1043,11 @@
       <div class="row">
         <div class="field" style="min-width:220px;flex:1">Konu <button type="button" class="picker" id="md-konu"></button></div>
         <label>Doğru cevap <select id="md-ans"><option value="">?</option>${LETTERS.map(l => `<option ${q.answer === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label>Şık sayısı <select id="md-ch"><option value="5" ${q.choices !== 4 ? 'selected' : ''}>5 (A–E)</option><option value="4" ${q.choices === 4 ? 'selected' : ''}>4 (A–D)</option></select></label>
         <label class="inline"><input type="checkbox" id="md-wrong" ${q.wrong ? 'checked' : ''}> Yanlış</label>
         <label class="inline"><input type="checkbox" id="md-star" ${q.star ? 'checked' : ''}> Yıldızlı</label>
       </div>
+      ${q.source === 'foto' ? `<p class="muted small">Fotoğrafla eklendi${q.created ? ' · ' + new Date(q.created).toLocaleDateString('tr-TR') : ''} · ilk cevabın: <b>${q.myAnswer ? esc(q.myAnswer) : 'boş'}</b></p>` : ''}
       <p class="muted">${s.tries} deneme · ${s.wrong} yanlış · ort. süre ${fmtSec(s.avgMs)} · aralık ${q.ivl || 0} gün · kolaylık ${(q.ease || 2.3).toFixed(2)} · sıradaki tekrar ${isDue(q) ? 'şimdi' : new Date(q.due).toLocaleDateString('tr-TR')}</p>
       <details><summary>Çözüm geçmişi</summary><div class="hist">${hist}</div></details>
       <div class="row between" style="margin-top:12px">
@@ -895,7 +1062,11 @@
     });
     $('#md-img').onclick = () => openViewer(src);
     $('#md-save').onclick = async () => {
-      q.answer = $('#md-ans').value || null; q.wrong = $('#md-wrong').checked; q.star = $('#md-star').checked;
+      const ch = +$('#md-ch').value, ans = $('#md-ans').value || null;
+      if (ch === 4 && ans === 'E') return toast('4 şıklı soruda doğru cevap E olamaz.');
+      q.answer = ans; q.wrong = $('#md-wrong').checked; q.star = $('#md-star').checked;
+      if (ch === 4 || q.choices != null) q.choices = ch;
+      if (ch === 4 && q.myAnswer === 'E') q.myAnswer = null;
       await saveQ(q); closeModal(); await reload(); renderList(true); toast('Kaydedildi.');
     };
     $('#md-del').onclick = async () => { q.deleted = Date.now(); await saveQ(q); closeModal(); await reload(); renderList(true); toast('Çöp kutusuna taşındı (30 gün içinde geri alabilirsin).'); };
@@ -1065,7 +1236,7 @@
   $('#bk-export').addEventListener('click', exportBackup);
 
   // Birleştirme: çözüm geçmişleri birleşir; bilgi alanlarında en son düzenlenen, tekrar durumunda en son çözülen kazanır.
-  const META_KEYS = ['ders', 'kaynak', 'konu', 'answer', 'wrong', 'star', 'deleted', 'crop', 'test', 'printed', 'no', 'bookId', 'bookPage', 'page', 'file', 'created', 'updated'];
+  const META_KEYS = ['ders', 'kaynak', 'konu', 'answer', 'myAnswer', 'choices', 'source', 'wrong', 'star', 'deleted', 'crop', 'test', 'printed', 'no', 'bookId', 'bookPage', 'page', 'file', 'created', 'updated'];
   const SRS_KEYS = ['ivl', 'ease', 'due', 'lapses', 'reps', 'last'];
   // "Geçmişi sıfırla" zamanı (resetAt) birleştirmede korunur: sıfırlamadan önceki geçmiş eski bir yedekten geri gelmez
   const lastT = (q) => Math.max(q.last || 0, q.resetAt || 0, ...(q.history || []).map(h => h.t));
@@ -1122,7 +1293,7 @@
         }
         delete n.img; if (blob || localImgs.has(n.id)) n.hasImg = true;
         if (o) prevQ.push(o); else added.push(n.id);
-        writes.push({ q: mergeQ(o, n), blob });
+        writes.push({ q: normalizeQ(mergeQ(o, n)), blob }); // birleşen alanlar da tutarlı olsun (ör. 4 şık + E cevabı)
         if (i % 50 === 0) { st.textContent = `Yedek doğrulanıyor… ${i + 1}/${incoming.length}`; await tick(); }
       }
       const bookWrites = [], prevBooks = [], addedBooks = [];
@@ -1206,14 +1377,17 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     let applying = false; // sayfa SADECE bilerek uygulanan güncellemede yenilenir (ilk kurulumda değil)
     // meşgul: çalışma oturumu, içe aktarma incelemesi, açık pencere ya da süren tarama/kitap okuma/kaydetme (düğmesi kilitli)
-    const busy = () => S.phase !== 'idle' || !!IM || !$('#modal').classList.contains('hidden') || !$('#viewer').classList.contains('hidden') ||
+    const busy = () => S.phase !== 'idle' || !!IM || PH.busy || !!PH.work || !$('#modal').classList.contains('hidden') || !$('#viewer').classList.contains('hidden') ||
       $('#im-run').disabled || $('#ba-run').disabled || $('#im-save').disabled && !$('#im-review').classList.contains('hidden');
     let autoApplyUntil = 0; // uygulamaya dönüşte başlayan kontrol kısa süre içinde yeni sürüm bulursa, boştaysa hemen uygula
     const apply = (w) => { if (!w || applying) return; applying = true; w.postMessage('skipWaiting'); };
     const offer = (w) => {
       if (!w || !navigator.serviceWorker.controller) return; // ilk kurulumda bildirim gerekmez
       $('#update-banner').classList.remove('hidden');
-      $('#update-go').onclick = () => { $('#update-go').disabled = true; apply(w); };
+      $('#update-go').onclick = () => {
+        if (PH.work && !confirm('Fotoğrafla eklediğin soru henüz kaydedilmedi. Güncellersen kaybolacak. Yine de güncellensin mi?')) return;
+        $('#update-go').disabled = true; apply(w);
+      };
     };
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (applying) location.reload(); });
     navigator.serviceWorker.register('sw.js').then(reg => {
@@ -1241,6 +1415,7 @@
       const p = await DB.getMeta('prefs', null);
       if (p) PREFS = { fav: { ...PREFS.fav, ...p.fav }, recent: { ...PREFS.recent, ...p.recent }, custom: { ders: p.custom?.ders || [], konu: p.custom?.konu || {}, kaynak: p.custom?.kaynak || {} } };
       BACKUP = await DB.getMeta('backup', BACKUP);
+      const pl = await DB.getMeta('photoLast', null); if (pl && typeof pl === 'object') PH.last = pl;
       Q = await DB.all(); await purgeTrash();
       await reload(); await loadBooks();
       show('study');
