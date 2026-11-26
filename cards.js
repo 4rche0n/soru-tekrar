@@ -85,7 +85,9 @@
   }
   function queue() {
     const now = Date.now(), pool = byFilter();
-    const due = pool.filter(c => isDue(c, now)).sort((a, b) => a.f.due - b.f.due);
+    // vadesi gelen tekrarlar karışık sırada: konular birbirine karışır (karışık tekrar, benzer kavramları ayırt etmeyi çalıştırır)
+    const due = pool.filter(c => isDue(c, now));
+    for (let i = due.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [due[i], due[j]] = [due[j], due[i]]; }
     const fresh = pool.filter(isNew).sort(deckOrder).slice(0, newLeft());
     // yeni kartlar tekrarların arasına serpiştirilir (karışık çalışma)
     const out = [], step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0;
@@ -134,6 +136,7 @@
     .replace(/[₀-₉]/g, ch => String(ch.charCodeAt(0) - 0x2080)).split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
   function keyTerms(c) {
     if (c.back.includes('\n')) return null; // çok satırlı karşılaştırma kartları: yazmak çok uzun sürer
+    if (/^Doğru mu\?/.test(c.front)) return null; // doğru/yanlış yargı kartı: içinden karar vermek yeter
     if (c.back.replace(/\(.*?\)/g, '').replace(/\*\*/g, '').trim().length > 60) return null; // açıklamalı uzun cevap: kalınlar vurgu, cevabın kendisi değil
     const terms = [...c.back.matchAll(/\*\*(.+?)\*\*/g)]
       .flatMap(m => m[1].replace(/\(.*?\)/g, '').split(/,| ve | ile | veya /))
