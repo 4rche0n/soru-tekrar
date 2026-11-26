@@ -47,6 +47,7 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6l7-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.3-1.7A1.5 1.5 0 0 1 10.8 3.7h2.4a1.5 1.5 0 0 1 1.2.6L15.7 6h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9.5" r="1.7"/><path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-chev"viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -54,6 +55,7 @@
   <div class="brand"><span class="logo">S</span><span>Soru Tekrar</span></div>
   <nav id="tabs">
     <button data-view="study" class="active"><svg><use href="#i-play"/></svg><span>Çalış</span></button>
+    <button data-view="cards"><svg><use href="#i-cards"/></svg><span>Kartlar</span></button>
     <button data-view="import"><svg><use href="#i-plus"/></svg><span>Soru Ekle</span></button>
     <button data-view="list"><svg><use href="#i-grid"/></svg><span>Sorular</span></button>
     <button data-view="stats"><svg><use href="#i-chart"/></svg><span>Analiz</span></button>
@@ -137,6 +139,76 @@
     </div>
 
     <div id="study-done" class="panel hidden"></div>
+  </section>
+
+  <!-- KARTLAR -->
+  <section id="view-cards" class="view">
+    <div id="cd-setup">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Bilgi kartları</p>
+          <h1>Ezberi kalıcı yap</h1>
+          <p id="cd-count" class="muted"></p>
+        </div>
+        <button id="cd-start" class="btn primary xl"><svg><use href="#i-play"/></svg>Başla</button>
+      </div>
+      <div id="cd-today" class="tiles compact-tiles"></div>
+      <div class="panel">
+        <div class="grid-2">
+          <label class="field">Ders <select id="cd-ders"></select></label>
+          <label class="field">Konu <select id="cd-konu"></select></label>
+        </div>
+        <div class="seg-row">
+          <span class="muted">Günlük yeni kart</span>
+          <select id="cd-newlim" class="compact"><option>0</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+          <span class="muted small">Fazlası birkaç hafta sonra tekrar yığını yapar.</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Hazır desteler</h2>
+        <p class="muted">Ders kitabına dayanarak hazırlandı. Düzeltme gelirse "Güncelle" çıkar; ilerlemen korunur.</p>
+        <div id="cd-decks" class="decks"></div>
+      </div>
+      <div class="panel">
+        <h2>Kart ekle</h2>
+        <p class="muted">Tek kart, tek bilgi: kısa soru, kısa cevap. Kalın yazmak için iki yıldız kullan: **böyle**.</p>
+        <div class="grid-2">
+          <div class="field">Ders <button type="button" class="picker" id="cd-new-ders" data-kind="ders"></button></div>
+          <div class="field">Konu <button type="button" class="picker" id="cd-new-konu" data-kind="konu" data-ders-from="cd-new-ders"></button></div>
+        </div>
+        <label class="field">Ön yüz (soru) <textarea id="cd-new-front" rows="2" placeholder="Ör. Ribozomun zarı var mıdır?"></textarea></label>
+        <label class="field">Arka yüz (cevap) <textarea id="cd-new-back" rows="3" placeholder="Ör. Hayır, zarsızdır."></textarea></label>
+        <div class="actions"><button id="cd-add" class="btn primary">Kartı kaydet</button></div>
+      </div>
+      <div class="panel">
+        <div class="row-between"><h2>Kartlarım</h2><span class="search"><svg><use href="#i-search"/></svg><input id="cd-q" type="search" placeholder="Kartlarda ara" autocomplete="off"></span></div>
+        <div id="cd-list" class="kart-list"></div>
+        <div class="center"><button id="cd-more" class="btn soft hidden">Daha fazla göster</button></div>
+      </div>
+    </div>
+
+    <div id="cd-run" class="hidden">
+      <div class="runbar">
+        <div class="runinfo">
+          <span id="cd-meta" class="muted small"></span>
+          <div class="progress"><i id="cd-bar"></i></div>
+        </div>
+        <span id="cd-progress" class="pill"></span>
+        <button id="cd-stop" class="btn ghost">Bitir</button>
+      </div>
+      <div class="flash">
+        <div id="cd-front" class="flash-front"></div>
+        <div id="cd-img" class="flash-img hidden"></div>
+        <p id="cd-hint" class="muted small flash-hint">Önce cevabı içinden söyle ya da kâğıda yaz, sonra çevir.</p>
+        <div id="cd-back" class="flash-back hidden"></div>
+      </div>
+      <div class="dock">
+        <button id="cd-show" class="btn primary lg wide">Cevabı göster</button>
+        <div id="cd-grade" class="grade hidden"></div>
+      </div>
+    </div>
+
+    <div id="cd-done" class="panel hidden"></div>
   </section>
 
   <!-- PDF EKLE -->
@@ -310,6 +382,8 @@
 <div id="update-banner" class="update-banner hidden"><span>Yeni sürüm hazır.</span><button class="btn primary sm" id="update-go">Güncelle</button></div>
 <div id="toast" class="toast hidden"></div>
 
+<script src="fsrs.js"></script>
+<script src="cards.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

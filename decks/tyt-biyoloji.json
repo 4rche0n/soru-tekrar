@@ -1,0 +1,2281 @@
+{
+ "id": "tyt-bio",
+ "ver": 2,
+ "ders": "TYT Biyoloji",
+ "title": "TYT Biyoloji",
+ "source": "MEB Biyoloji 9. Sınıf Ders Kitabı (tymm.meb.gov.tr); kartları Claude yazdı, Codex kitapla karşılaştırdı",
+ "cards": [
+  {
+   "k": "b001",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Canlıların yapı ve görev birimi nedir?",
+   "back": "**Hücre**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b002",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Bitki ve hayvanlar gibi gelişmiş çok hücrelilerde organizasyon basamaklarını küçükten büyüğe sırala.",
+   "back": "Hücre → doku → organ → sistem → organizma",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b003",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Tek hücreli bir canlıda doku, organ ve sistem bulunur mu?",
+   "back": "Hayır. Tek hücre, canlının bütün yaşamsal olaylarını tek başına yürütür: **hücre = organizma**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b004",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Metabolizma nedir?",
+   "back": "Canlıda gerçekleşen **yapım (anabolizma)** ve **yıkım (katabolizma)** tepkimelerinin tamamı.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b005",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Protein sentezi ve fotosentez, metabolizmanın hangi kısmına örnektir?",
+   "back": "**Anabolizma** (yapım): küçük moleküllerden büyük moleküller yapılır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b006",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Hücresel solunum ve sindirim, metabolizmanın hangi kısmına örnektir?",
+   "back": "**Katabolizma** (yıkım): büyük moleküller küçük moleküllere parçalanır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b007",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Bir canlının büyüyebilmesi için yapım ve yıkım tepkimeleri arasında nasıl bir ilişki olmalıdır?",
+   "back": "Yapım (anabolizma), yıkımdan (katabolizma) **fazla** olmalıdır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b008",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Büyüme ile gelişme arasındaki fark nedir?",
+   "back": "**Büyüme:** hücre sayısının ya da hacminin artması.\n**Gelişme:** yapı ve işlevlerde farklılaşma, olgunlaşma.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b009",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Üreme, bireyin mi yoksa türün mü devamı için zorunludur?",
+   "back": "**Türün** devamı için. Birey üremeden de yaşayabilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b010",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Eşeysiz üremeyle oluşan yavrular atasına göre genetik olarak nasıldır?",
+   "back": "Atasıyla **aynıdır** (mutasyon olmadıkça).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b011",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Eşeyli üremenin eşeysiz üremeye göre en önemli avantajı nedir?",
+   "back": "Kalıtsal **çeşitlilik** sağlar; değişen ortama uyum şansı artar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b012",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Homeostazi nedir?",
+   "back": "Vücudun iç ortamının (sıcaklık, pH, su, kan şekeri vb.) dış ortam değişse de **belirli sınırlarda sabit tutulması**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b013",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Ototrof canlı nedir?",
+   "back": "İnorganik maddelerden kendi **organik besinini üretebilen** canlı (fotosentez ya da kemosentezle).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b014",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Heterotrof canlı nedir?",
+   "back": "Kendi besinini üretemeyen, organik besinleri **hazır alan** canlı.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b015",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Fotosentez ve kemosentez, kullandıkları enerji kaynağına göre nasıl ayrılır?",
+   "back": "**Fotosentez:** ışık enerjisi.\n**Kemosentez:** inorganik maddelerin oksitlenmesiyle elde edilen kimyasal enerji (bazı bakteri ve arkeler).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b016",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Canlıların hücrede kullandığı ortak enerji molekülü hangisidir?",
+   "back": "**ATP**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b017",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Boşaltım nedir?",
+   "back": "Metabolizma sonucu oluşan atıkların (CO₂, amonyak, üre vb.) ve **fazla suyun** vücuttan **uzaklaştırılması**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b018",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Bitkilerin ışığa doğru yönelmesi, canlıların hangi ortak özelliğine örnektir?",
+   "back": "**Uyarılara tepki** (çevreden gelen uyarıları algılayıp cevap verme).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b019",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Varyasyon nedir?",
+   "back": "Aynı türün bireyleri arasındaki **farklılıklar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b020",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Adaptasyon nedir?",
+   "back": "Canlının bulunduğu ortamda **yaşama ve üreme şansını artıran kalıtsal** özellik.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b021",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Adaptasyonlar kalıtsal mıdır?",
+   "back": "**Evet.** Kalıtsaldır ve döllere aktarılır.",
+   "note": "Çevre etkisiyle ortaya çıkan, kalıtsal olmayan değişim ise modifikasyondur.",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b022",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Virüslerin canlı olup olmadığı neden tartışmalıdır?",
+   "back": "**Hücresel yapıları ve kendi metabolizmaları yoktur** (cansız özelliği); ancak canlı bir hücrenin içinde **çoğalabilirler** (canlı özelliği).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 41-43"
+  },
+  {
+   "k": "b023",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Bir virüsün temel yapısı nelerden oluşur?",
+   "back": "**Nükleik asit** (DNA ya da RNA) ve onu saran **protein kılıf** (kapsit).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 41-43"
+  },
+  {
+   "k": "b024",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Bir virüste DNA ve RNA aynı anda bulunur mu?",
+   "back": "Hayır. Virüste **ya DNA ya da RNA** bulunur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 41-43"
+  },
+  {
+   "k": "b025",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Virüsler canlı hücre dışında çoğalabilir mi?",
+   "back": "Hayır. Virüsler **zorunlu hücre içi parazittir**; çoğalmak için konak hücrenin enzim, ribozom ve ATP'sini kullanır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 41-43"
+  },
+  {
+   "k": "b026",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Virüslerin canlılarla ortak olan özellikleri nelerdir?",
+   "back": "**Kalıtım materyali** taşırlar, konak hücrede **çoğalırlar** ve **mutasyona** uğrayabilirler.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 41-43"
+  },
+  {
+   "k": "b027",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Antibiyotikler virüslere etki eder mi?",
+   "back": "Hayır. Antibiyotikler bakterilere etki eder, **virüslere etkisizdir**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 41-43"
+  },
+  {
+   "k": "b028",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Canlıların yapısındaki inorganik bileşikler hangileridir?",
+   "back": "**Su, mineraller, asitler, bazlar ve tuzlar.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b029",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İnorganik maddeler sindirime uğrar mı?",
+   "back": "Hayır. Molekülleri küçük olduğu için sindirilmeden **doğrudan emilir**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b030",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Su ve mineraller besin olarak enerji verir mi?",
+   "back": "Hayır. **Enerji vermez**; yapıya katılır ve düzenleyici görev yapar.",
+   "note": "İstisna: kemosentez yapan bazı bakteri ve arkeler, inorganik maddeleri oksitleyerek enerji elde eder. Ama besin olarak su ve mineraller enerji vermez.",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b031",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Canlılar inorganik maddeleri kendileri üretebilir mi?",
+   "back": "Genellikle hayır, **dışarıdan hazır alınır**.",
+   "note": "İstisna: su, solunum ve dehidrasyon sentezi sırasında metabolizmada da oluşur.",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b032",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Hücrede en fazla bulunan molekül hangisidir?",
+   "back": "**Su**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b033",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Metabolizması hızlı olan bir hücrede su oranı yüksek mi düşük mü olur?",
+   "back": "**Yüksek.** Su, kimyasal tepkimelerin gerçekleştiği ortamdır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b034",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İnsan yaşlandıkça vücuttaki su oranı nasıl değişir?",
+   "back": "**Azalır.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b035",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Suyun iyi bir çözücü olmasının nedeni nedir?",
+   "back": "Su molekülünün **polar** olması: kısmi + ve – uçları, iyonları ve polar molekülleri çevreleyip çözer.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b036",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Su moleküllerini birbirine bağlayan bağ türü hangisidir?",
+   "back": "**Hidrojen bağı**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b037",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Suyun özgül ısısının yüksek olması canlılar için neden önemlidir?",
+   "back": "Suyun sıcaklığını değiştirmek için **çok fazla ısı** alması ya da vermesi gerekir; bu, vücut sıcaklığının **ani değişmesini önler**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b038",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Göller neden yüzeyden donar ve bu canlılar için neden önemlidir?",
+   "back": "Buzun yoğunluğu sudan **azdır**, buz yüzer. Yüzeydeki buz tabakası ısı kaybını azaltır; altta sıvı su kalır ve canlılar yaşamaya devam eder.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b039",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Suyun bitkilerde ince borularda yükselmesini sağlayan özellikler hangileridir?",
+   "back": "**Kohezyon** (su molekülleri arası çekim) ve **adezyon** (suyun başka yüzeylere tutunması): kılcallık.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b040",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Demir (Fe) eksikliğinde hangi rahatsızlık görülür? Neden?",
+   "back": "**Kansızlık (anemi).** Demir, oksijen taşıyan **hemoglobinin** yapısına katılır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b041",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İyot (I) eksikliğinde hangi rahatsızlık görülür? Neden?",
+   "back": "**Guatr.** İyot, tiroit bezinin ürettiği **tiroksin** hormonunun yapısına katılır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b042",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Kalsiyumun (Ca) vücuttaki görevleri nelerdir?",
+   "back": "**Kemik ve diş** yapısı, **kanın pıhtılaşması**, **kas kasılması**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b043",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Klorofilin yapısında hangi mineral bulunur?",
+   "back": "**Magnezyum (Mg)**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b044",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Sodyum (Na) ve potasyum (K) hangi olaylarda görev alır?",
+   "back": "**Sinirsel iletim**, kas kasılması ve vücudun **su-tuz dengesi**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b045",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Fosfor (P) hangi moleküllerin yapısına katılır?",
+   "back": "**ATP, DNA, RNA, fosfolipit**; ayrıca kemik ve diş yapısı.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b046",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "pH değeri 7'den küçük olan çözelti nasıldır?",
+   "back": "**Asidik.** (7 nötr, 7'den büyük bazik)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b047",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bir asit ile bir baz tepkimeye girdiğinde ne oluşur?",
+   "back": "**Tuz ve su** (nötrleşme tepkimesi).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b048",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Tampon sistemlerin canlılardaki görevi nedir?",
+   "back": "Ortamın **pH değerinin ani değişmesini önlemek**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b049",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Organik bileşiklerin hepsinde bulunan temel element hangisidir?",
+   "back": "**Karbon (C)**",
+   "note": "Organik bileşikler karbon iskeletli moleküllerdir; karbona çoğunlukla H ve O, bazılarında N, P, S bağlanır.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b050",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Dehidrasyon sentezi nedir?",
+   "back": "Küçük moleküllerin (monomerlerin) birleşerek büyük molekül oluşturması; bu sırada **su açığa çıkar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b051",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Hidroliz nedir?",
+   "back": "Büyük moleküllerin **su harcanarak** küçük moleküllere ayrılması. Canlılarda bu tepkimeleri genellikle **enzimler** gerçekleştirir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b052",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Dehidrasyon sentezinde su açığa çıkar mı, harcanır mı?",
+   "back": "**Açığa çıkar.** (Hidrolizde su harcanır.)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b053",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Karbonhidratların yapısında hangi elementler bulunur?",
+   "back": "**C, H, O**",
+   "note": "Kitin gibi bazı karbonhidratların yapısında ayrıca azot (N) bulunur.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b054",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Hücrelerin enerji için ilk tercih ettiği organik molekül hangisidir?",
+   "back": "**Karbonhidratlar** (özellikle glikoz).",
+   "note": "YKS'de kabul edilen genel sıra: önce karbonhidrat, sonra yağ, en son protein. Gerçekte oran, hücre tipine ve koşullara göre değişir.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b055",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Başlıca 5 karbonlu (pentoz) monosakkaritler hangileridir ve nerede bulunur?",
+   "back": "**Riboz:** RNA ve ATP'de.\n**Deoksiriboz:** DNA'da.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b056",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Canlılarda yaygın 6 karbonlu (heksoz) monosakkaritler hangileridir?",
+   "back": "**Glikoz, fruktoz, galaktoz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b057",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Maltoz hangi monosakkaritlerden oluşur?",
+   "back": "**Glikoz + glikoz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b058",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Sakkaroz (sükroz) hangi monosakkaritlerden oluşur?",
+   "back": "**Glikoz + fruktoz**",
+   "note": "Şeker pancarı ve şeker kamışında bulunur (bitkisel).",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b059",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Laktoz hangi monosakkaritlerden oluşur?",
+   "back": "**Glikoz + galaktoz**",
+   "note": "Sütte bulunur (hayvansal kökenli süt şekeri).",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b060",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İki monosakkaritten bir disakkarit oluşurken kaç su açığa çıkar ve kaç bağ kurulur?",
+   "back": "**1 su** açığa çıkar, **1 glikozit bağı** kurulur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b061",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "n tane glikozdan bir polisakkarit oluşurken kaç su açığa çıkar?",
+   "back": "**n − 1** su (ve n − 1 glikozit bağı).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b062",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bitkilerde depo polisakkarit hangisidir?",
+   "back": "**Nişasta**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b063",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Hayvanlarda ve mantarlarda depo polisakkarit hangisidir? Hayvanlarda nerede depolanır?",
+   "back": "**Glikojen.** Hayvanlarda özellikle **karaciğer ve kas** hücrelerinde depolanır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b064",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bitki hücre çeperinin temel yapısını oluşturan polisakkarit hangisidir?",
+   "back": "**Selüloz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b065",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Kitin nerede bulunur?",
+   "back": "Eklem bacaklıların (böcek vb.) **dış iskeletinde** ve **mantarların hücre çeperinde**.",
+   "note": "Kitin, yapısında azot (N) bulunduran bir polisakkarittir.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b066",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Monomeri glikoz olan polisakkaritler hangileridir?",
+   "back": "**Nişasta, glikojen, selüloz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b067",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İnsan selülozu sindirebilir mi? Selüloz yemek neden yine de faydalıdır?",
+   "back": "Sindiremez, selülozu parçalayan **enzim yoktur**. Lif olarak **bağırsak hareketlerini düzenler**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b068",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bir trigliserit (nötral yağ) molekülü nelerden oluşur?",
+   "back": "**1 gliserol + 3 yağ asidi**",
+   "note": "Oluşurken 3 su açığa çıkar, 3 ester bağı kurulur.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b069",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Doymuş yağ asitlerinin özellikleri nelerdir?",
+   "back": "Karbon zincirinde **çift bağ yoktur** (hepsi tek bağ). Bu yağ asitlerince zengin yağlar (ör. tereyağı) oda sıcaklığında genellikle **katıdır**; çoğunlukla hayvansaldır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b070",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Doymamış yağ asitlerinin özellikleri nelerdir?",
+   "back": "Karbon zincirinde **en az bir çift bağ** vardır. Bu yağ asitlerince zengin yağlar (ör. zeytinyağı) oda sıcaklığında genellikle **sıvıdır**; çoğunlukla bitkiseldir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b071",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Eşit kütledeki yağ ve karbonhidrattan hangisi daha fazla enerji verir?",
+   "back": "**Yağ**, yaklaşık **2 katı** enerji verir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b072",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Eşit kütle karşılaştırıldığında, yıkımı sonucunda en fazla metabolik su oluşturan organik molekül hangisidir?",
+   "back": "**Yağlar**",
+   "note": "Bu yüzden deve hörgücündeki yağ hem enerji hem su kaynağıdır.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b073",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Yağlar suda çözünür mü?",
+   "back": "Suda **çok az** çözünür; **organik çözücülerde** (eter, kloroform, benzin vb.) çözünür.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b074",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Hücre zarının temel yapısını oluşturan lipit hangisidir?",
+   "back": "**Fosfolipit**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b075",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Fosfolipitin hangi kısmı suyu sever (hidrofilik), hangi kısmı suyu sevmez (hidrofobik)?",
+   "back": "**Fosfatlı baş:** hidrofilik.\n**Yağ asidi kuyrukları:** hidrofobik.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b076",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Steroit yapılı moleküllere örnek ver.",
+   "back": "**Kolesterol**, eşeyli üreme hormonları (testosteron, östrojen), **D vitamini**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b077",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Kolesterol hangi hücrelerin zarında bulunur?",
+   "back": "**Hayvan** hücrelerinin zarında bulunur.",
+   "note": "YKS'de kolesterol hayvan hücre zarına özgü kabul edilir (bazı bitki zarlarında çok az bulunabilse de).",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b078",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Proteinlerin yapı birimi (monomeri) nedir?",
+   "back": "**Amino asit**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b079",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Protein sentezinde kullanılan kaç çeşit (standart) amino asit vardır?",
+   "back": "**20**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b080",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bir amino asidin genel yapısında merkez karbona bağlı gruplar nelerdir?",
+   "back": "**Amino grubu (–NH₂), karboksil grubu (–COOH), hidrojen (H) ve değişken grup (R)**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b081",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Amino asitleri birbirinden ayıran kısım hangisidir?",
+   "back": "**R grubu** (değişken grup)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b082",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İki amino asit arasında kurulan bağın adı nedir?",
+   "back": "**Peptit bağı**",
+   "note": "İki amino asit birleşince 1 su açığa çıkar ve dipeptit oluşur.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b083",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Temel (zorunlu) amino asit nedir?",
+   "back": "Vücutta **üretilemeyen**, besinlerle **dışarıdan alınması gereken** amino asit.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b084",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Proteinlerin birbirinden farklı olması nelere bağlıdır?",
+   "back": "Amino asitlerin **çeşidi, sayısı ve diziliş sırası**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b085",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Denatürasyon nedir?",
+   "back": "Yüksek sıcaklık, pH değişimi gibi etkilerle proteinin **üç boyutlu yapısının bozulması** ve işlevini kaybetmesi.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b086",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Proteinlerin yapısında C, H, O dışında mutlaka bulunan element hangisidir?",
+   "back": "**Azot (N)**",
+   "note": "Bazı amino asitlerde kükürt (S) de bulunur.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b087",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Proteinler amino asitlere parçalandıktan sonra, amino asitlerin yıkımında oluşan azotlu atık hangisidir?",
+   "back": "**Amonyak** (insanda karaciğerde **üreye** dönüştürülür).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b088",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Hemoglobin, antikor, enzimlerin çoğu ve insülin hangi organik molekül grubundandır?",
+   "back": "**Protein**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b089",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Enzim nedir?",
+   "back": "Kimyasal tepkimeleri **hızlandıran** biyolojik katalizör. Enzimlerin çoğu **protein** yapılıdır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b090",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Enzimler tepkimeyi nasıl hızlandırır?",
+   "back": "**Aktivasyon enerjisini düşürerek.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b091",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Enzim tepkime sonunda değişir mi?",
+   "back": "Hayır. **Değişmeden çıkar** ve tekrar tekrar kullanılabilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b092",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Aktif bölge ile substratın şeklinin bağlanmadan önce birbirine uyduğunu varsayan model hangisidir?",
+   "back": "**Anahtar–kilit** modeli: substrat, enzimin **aktif bölgesine** uyar.",
+   "note": "Kitap, bağlanma sırasında enzimin şeklinin biraz değiştiğini anlatan \"indüklenmiş uyum\" modelinden de söz eder.",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b093",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Enzimlerin adı genellikle nasıl verilir?",
+   "back": "Etki ettiği maddenin (substratın) adının sonuna **-az** eklenir. Ör. maltoz → maltaz, lipit → lipaz.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b094",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Holoenzim (bileşik enzim) hangi kısımlardan oluşur?",
+   "back": "**Apoenzim** (protein kısım) + **kofaktör** (protein olmayan yardımcı kısım)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b095",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Kofaktör ve koenzim nedir?",
+   "back": "**Kofaktör:** enzimin çalışmasına yardımcı olan protein olmayan kısım (ör. mineraller).\n**Koenzim:** organik yapılı kofaktör (ör. vitaminler).",
+   "note": "Bazı kaynaklar kofaktörü yalnızca inorganik yardımcı için kullanır. Soruda hangisi kastediliyor, ona dikkat et.",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b096",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Sıcaklık optimumun çok üzerine çıkarsa enzime ne olur?",
+   "back": "Enzim **denatüre** olur, aktivitesini kaybeder; bu genellikle **geri dönüşsüzdür**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b097",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Düşük sıcaklıkta enzim aktivitesi neden azalır, enzim bozulur mu?",
+   "back": "Moleküllerin hareketi yavaşlar, aktivite azalır; ama enzim **bozulmaz**, sıcaklık yükselince yeniden çalışır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b098",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Her enzimin en iyi çalıştığı pH aynı mıdır?",
+   "back": "Hayır. Her enzimin kendine özgü **optimum pH** değeri vardır. Ör. midede pepsin **asidik**, ince bağırsakta tripsin **bazik** ortamda çalışır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b099",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Enzim miktarı sabitken substrat miktarı artırılırsa tepkime hızı nasıl değişir?",
+   "back": "Önce **artar**; tüm enzimler dolunca (doygunluk) **sabit kalır**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b100",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Yeterli substrat varken enzim miktarı artırılırsa tepkime hızı nasıl değişir?",
+   "back": "**Artar.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b101",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İnhibitör nedir?",
+   "back": "Enzimin aktif bölgesine ya da yapısına bağlanarak enzim **aktivitesini azaltan veya durduran** madde (ör. ağır metaller, bazı zehirler).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b102",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Enzimler hücre dışında da çalışabilir mi?",
+   "back": "**Evet.** Uygun ortam varsa çalışır (ör. sindirim kanalındaki enzimler, deney tüpündeki enzim).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b103",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Yüksek ateş neden tehlikelidir?",
+   "back": "Vücut sıcaklığı çok yükselirse enzimler **denatüre** olur; metabolik tepkimeler aksar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b104",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bir nükleotit hangi üç kısımdan oluşur?",
+   "back": "**Fosfat + 5 karbonlu şeker + organik baz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b105",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "DNA'da bulunan organik bazlar hangileridir?",
+   "back": "**Adenin (A), timin (T), guanin (G), sitozin (C)**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b106",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "RNA'da timin yerine hangi baz bulunur?",
+   "back": "**Urasil (U)**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b107",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "DNA ve RNA'daki şekerler hangileridir?",
+   "back": "**DNA:** deoksiriboz.\n**RNA:** riboz.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b108",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "DNA ve RNA zincir sayısına göre nasıl ayrılır?",
+   "back": "**DNA:** genellikle çift zincirli (sarmal).\n**RNA:** genellikle tek zincirli.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b109",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "DNA'da adenin ile timin, guanin ile sitozin arasında kaçar hidrojen bağı bulunur?",
+   "back": "**A = T:** 2 hidrojen bağı.\n**G ≡ C:** 3 hidrojen bağı.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b110",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Çift zincirli bir DNA'da adenin sayısı ile timin sayısı arasındaki ilişki nedir?",
+   "back": "**Eşittir** (A = T). Aynı şekilde G = C.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b111",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Pürin ve pirimidin bazları hangileridir?",
+   "back": "**Pürin (çift halkalı):** adenin, guanin.\n**Pirimidin (tek halkalı):** sitozin, timin, urasil.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b112",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Ökaryot hücrelerde DNA hangi yapılarda bulunabilir?",
+   "back": "**Çekirdek** (DNA'nın çoğu), **mitokondri** ve hücrede varsa **plastitler** (kloroplast vb.).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b113",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Protein sentezinde görev alan RNA çeşitleri nelerdir?",
+   "back": "**mRNA** (mesajcı), **tRNA** (taşıyıcı), **rRNA** (ribozomal)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b114",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bir nükleotit zincirinde ardışık nükleotitler arasındaki bağ hangisidir?",
+   "back": "**Fosfodiester bağı**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b115",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "ATP molekülü nelerden oluşur?",
+   "back": "**Adenin + riboz + 3 fosfat**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b116",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "ATP'nin enerjisi molekülün neresinde depolanır?",
+   "back": "Fosfat grupları arasındaki **yüksek enerjili bağlarda**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b117",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "ATP bir hücreden başka bir hücreye taşınıp kullanılabilir mi?",
+   "back": "Hayır. ATP **üretildiği hücrede** kullanılır ve **depolanmaz**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b118",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Yağda çözünen vitaminler hangileridir?",
+   "back": "**A, D, E, K**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b119",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Suda çözünen vitaminler hangileridir?",
+   "back": "**B grubu ve C**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b120",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Vitaminler sindirime uğrar mı, enerji verir mi?",
+   "back": "Sindirilmeden **doğrudan emilir**, **enerji vermez**. Düzenleyicidir, bir kısmı koenzim olarak görev yapar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b121",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Yağda çözünen vitaminler fazla alınırsa ne olur?",
+   "back": "Yağ dokusu ve karaciğerde **depolanır**, aşırısı zehirlenmeye yol açabilir.",
+   "note": "Suda çözünenlerin fazlası genellikle idrarla atılır.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b122",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "A vitamini eksikliğinde hangi rahatsızlık görülür?",
+   "back": "**Gece körlüğü**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b123",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "D vitamini eksikliğinde hangi rahatsızlık görülür?",
+   "back": "Çocuklarda **raşitizm** (kemiklerde yumuşama, şekil bozukluğu); yetişkinlerde kemik yumuşaması (osteomalazi).",
+   "note": "D vitamini güneş ışığı etkisiyle deride de üretilebilir.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b124",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "K vitamini hangi olayda görev alır? Hangi canlılar tarafından da üretilir?",
+   "back": "**Kanın pıhtılaşmasında.** Kalın bağırsaktaki **bakteriler** tarafından da üretilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b125",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "C vitamini eksikliğinde hangi rahatsızlık görülür?",
+   "back": "**İskorbüt** (diş eti kanaması, yaraların geç iyileşmesi)",
+   "note": "C vitamini ısıya duyarlıdır, pişirmekle kolayca bozulur.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b126",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "B1 vitamini eksikliğinde hangi rahatsızlık görülür?",
+   "back": "**Beriberi**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b127",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Nişastanın varlığı hangi ayıraçla belirlenir, renk ne olur?",
+   "back": "**İyot (Lugol) çözeltisi:** **mavi-mor** renk.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 74-78"
+  },
+  {
+   "k": "b128",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Glikoz gibi basit şekerlerin varlığı hangi ayıraçla belirlenir?",
+   "back": "**Benedict** (ya da Fehling) çözeltisi: ısıtılınca **kiremit/tuğla kırmızısı** renk.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 74-78"
+  },
+  {
+   "k": "b129",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Proteinin varlığı hangi ayıraçla belirlenir, renk ne olur?",
+   "back": "**Biüre** ayıracı: **mor** renk.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 74-78"
+  },
+  {
+   "k": "b130",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Lipitlerin varlığı hangi ayıraçla belirlenir?",
+   "back": "**Sudan III** (ya da Sudan IV): kırmızı-turuncu renk.",
+   "note": "Lipit, kâğıtta yarı saydam yağ lekesi de bırakır.",
+   "ref": "MEB Biyoloji 9 s. 74-78"
+  },
+  {
+   "k": "b131",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre teorisinin üç temel ilkesi nedir?",
+   "back": "1) Bütün canlılar **hücrelerden** oluşur.\n2) Hücre canlının **yapı ve görev birimidir**.\n3) Hücreler, **var olan hücrelerin bölünmesiyle** oluşur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b132",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücreyi ilk kez gözleyip \"hücre\" adını veren bilim insanı kimdir?",
+   "back": "**Robert Hooke.** Şişe mantarından (mantar meşesi kabuğu) aldığı ince kesitteki ölü hücreleri gözledi.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b133",
+   "konu": "Hücre ve Organelleri",
+   "front": "\"Her hücre, var olan bir hücreden oluşur.\" görüşü hangi bilim insanına aittir?",
+   "back": "**Rudolf Virchow**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b134",
+   "konu": "Hücre ve Organelleri",
+   "front": "Prokaryot hücreyi ökaryot hücreden ayıran temel özellik nedir?",
+   "back": "Prokaryotlarda **çekirdek zarı ve zarlı organeller yoktur**; DNA sitoplazmada bulunur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b135",
+   "konu": "Hücre ve Organelleri",
+   "front": "Tipik bir prokaryot ve ökaryot hücrede ortak bulunan yapılar nelerdir?",
+   "back": "**Hücre zarı, sitoplazma, ribozom ve DNA**",
+   "note": "İstisna: memelilerin olgun alyuvarında çekirdek (DNA) ve ribozom yoktur.",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b136",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bakteri, bitki ve mantar hücre çeperleri hangi maddelerden yapılmıştır?",
+   "back": "**Bakteri:** peptidoglikan.\n**Bitki:** selüloz.\n**Mantar:** kitin.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b137",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresinde hücre çeperi bulunur mu?",
+   "back": "**Hayır.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b138",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarının yapısını açıklayan model hangisidir?",
+   "back": "**Akıcı mozaik model:** fosfolipit çift tabaka içinde hareket edebilen proteinler.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b139",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarı hangi moleküllerden oluşur?",
+   "back": "**Fosfolipit** (çift tabaka), **protein**, karbonhidrat (glikoprotein, glikolipit) ve hayvan hücrelerinde **kolesterol**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b140",
+   "konu": "Hücre ve Organelleri",
+   "front": "Glikokaliksin görevi nedir?",
+   "back": "Hücrelerin birbirini **tanıması**; doku uyuşmazlığı ve bağışıklık tepkilerinde rol oynar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b141",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarının \"seçici geçirgen\" olması ne demektir?",
+   "back": "Bazı maddelerin geçişine **izin verir**, bazılarının geçişini **engeller** ya da sınırlar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b142",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ribozomun görevi nedir?",
+   "back": "**Protein sentezi**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b143",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ribozomun zarı var mıdır? Hangi hücrelerde bulunur?",
+   "back": "**Zarsızdır.** Prokaryot ve ökaryot hücrelerin hemen hemen **hepsinde** bulunur.",
+   "note": "İstisna: memelilerin olgun alyuvarı.",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b144",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ribozom hangi moleküllerden oluşur?",
+   "back": "**rRNA ve protein**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b145",
+   "konu": "Hücre ve Organelleri",
+   "front": "Mitokondrinin görevi nedir?",
+   "back": "**Oksijenli solunumla ATP üretmek.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b146",
+   "konu": "Hücre ve Organelleri",
+   "front": "Kas ve sinir hücrelerinde mitokondri sayısı neden fazladır?",
+   "back": "Bu hücreler **çok enerji (ATP) harcar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b147",
+   "konu": "Hücre ve Organelleri",
+   "front": "Mitokondrinin iç zarının oluşturduğu kıvrımlara ne ad verilir?",
+   "back": "**Krista**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b148",
+   "konu": "Hücre ve Organelleri",
+   "front": "Kendi DNA'sı, RNA'sı ve ribozomu bulunan organeller hangileridir?",
+   "back": "**Mitokondri ve kloroplast** (plastitler)",
+   "note": "Bu sayede kendi proteinlerinin bir kısmını üretebilir ve kendilerini eşleyebilirler.",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b149",
+   "konu": "Hücre ve Organelleri",
+   "front": "Çift zarlı organeller hangileridir?",
+   "back": "**Mitokondri** ve **plastitler** (kloroplast vb.); çekirdek de çift zarla (çekirdek zarfı) çevrilidir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b150",
+   "konu": "Hücre ve Organelleri",
+   "front": "Kloroplastın görevi nedir, hangi canlılarda bulunur?",
+   "back": "**Fotosentez.** Bitkilerde, alglerde ve öglena gibi bazı protistlerde bulunur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b151",
+   "konu": "Hücre ve Organelleri",
+   "front": "Kloroplastta klorofilin bulunduğu zar keseciklerine ne ad verilir?",
+   "back": "**Tilakoit.** Üst üste dizilen tilakoitler **granumu** oluşturur; kloroplastın içini dolduran sıvı ise **stromadır**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b152",
+   "konu": "Hücre ve Organelleri",
+   "front": "Kromoplastın görevi nedir? Örnek ver.",
+   "back": "Bitki kısımlarına **kırmızı, sarı, turuncu** renk veren pigmentleri taşır. Ör. havuç, olgun domates.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b153",
+   "konu": "Hücre ve Organelleri",
+   "front": "Lökoplastın görevi nedir? Örnek ver.",
+   "back": "**Renksizdir**, nişasta gibi **besinleri depolar**. Ör. patates yumrusu.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b154",
+   "konu": "Hücre ve Organelleri",
+   "front": "Granüllü (ribozomlu) endoplazmik retikulumun görevi nedir?",
+   "back": "Üzerindeki ribozomlarda **protein sentezi** ve bu proteinlerin **taşınması**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b155",
+   "konu": "Hücre ve Organelleri",
+   "front": "Granülsüz endoplazmik retikulumun görevleri nelerdir?",
+   "back": "**Lipit (steroit) sentezi**, karaciğerde **zehirli maddelerin etkisizleştirilmesi**, kas hücresinde **kalsiyum depolama**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b156",
+   "konu": "Hücre ve Organelleri",
+   "front": "Golgi cisminin (Golgi aygıtı) görevi nedir?",
+   "back": "ER'den gelen protein ve lipitleri **işler, paketler ve gideceği yere gönderir**; salgılama ve lizozom oluşumunda görev alır.",
+   "note": "Salgı yapan hücrelerde (bez hücreleri) çok gelişmiştir.",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b157",
+   "konu": "Hücre ve Organelleri",
+   "front": "Lizozomun içinde ne bulunur, görevi nedir?",
+   "back": "**Hidrolitik enzimler** içerir. Hücre içi sindirim yapar, yaşlanmış organelleri parçalar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b158",
+   "konu": "Hücre ve Organelleri",
+   "front": "Lizozom hangi organelden kopan keseciklerle oluşur?",
+   "back": "**Golgi cisminden** (Golgi aygıtı)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b159",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücrelerindeki büyük merkezi kofulun görevi nedir?",
+   "back": "**Su ve madde depolamak**, hücreye dolgunluk (turgor) kazandırmak.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b160",
+   "konu": "Hücre ve Organelleri",
+   "front": "Kontraktil (vurgan) koful hangi canlılarda bulunur ve görevi nedir?",
+   "back": "**Tatlı suda yaşayan birçok protistte** (ör. terliksi hayvan, amip). Osmozla hücreye giren **fazla suyu dışarı atar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b161",
+   "konu": "Hücre ve Organelleri",
+   "front": "Sentrozomun görevi nedir?",
+   "back": "Hücre bölünmesinde **iğ ipliklerinin** oluşumunu sağlar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b162",
+   "konu": "Hücre ve Organelleri",
+   "front": "Sentrozom hangi hücrelerde bulunur?",
+   "back": "**Hayvan hücreleri** ve bazı alglerde; çiçekli bitki hücrelerinde **bulunmaz**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b163",
+   "konu": "Hücre ve Organelleri",
+   "front": "Zarsız organeller hangileridir?",
+   "back": "**Ribozom ve sentrozom**",
+   "note": "Bu kitap ribozom ve sentrozomu \"zarsız hücresel yapı\" olarak anar; YKS soruları genellikle \"zarsız organel\" der.",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b164",
+   "konu": "Hücre ve Organelleri",
+   "front": "Peroksizomun görevi nedir?",
+   "back": "Bazı yağ asidi ve amino asitlerin yıkımında görev alır; bu sırada oluşan zehirli **hidrojen peroksiti (H₂O₂)** katalaz enzimiyle su ve oksijene parçalar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b165",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre iskeletinin görevleri nelerdir?",
+   "back": "Hücreye **şekil ve destek** verir, organellerin ve hücrenin **hareketini** sağlar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b166",
+   "konu": "Hücre ve Organelleri",
+   "front": "Çekirdek zarının özellikleri nelerdir?",
+   "back": "Çekirdek **iki zarla** (çekirdek zarfı) çevrilidir ve üzerinde madde alışverişini sağlayan **porlar** bulunur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b167",
+   "konu": "Hücre ve Organelleri",
+   "front": "Çekirdekçiğin görevi nedir?",
+   "back": "**rRNA sentezi** ve ribozom alt birimlerinin oluşumu.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b168",
+   "konu": "Hücre ve Organelleri",
+   "front": "Kromatin nedir?",
+   "back": "Çekirdekteki **DNA ile proteinlerin** (histon) oluşturduğu yapı. Bölünme sırasında kısalıp kalınlaşarak **kromozomu** oluşturur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b169",
+   "konu": "Hücre ve Organelleri",
+   "front": "Çekirdeksiz hücreye örnek ver. Bu hücre bölünebilir mi?",
+   "back": "Memelilerin **olgun alyuvarı.** Çekirdeği olmadığı için **bölünemez**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b170",
+   "konu": "Hücre ve Organelleri",
+   "front": "Çok çekirdekli hücreye örnek ver.",
+   "back": "**İskelet kası (çizgili kas) hücresi**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b171",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücresinde bulunup hayvan hücresinde bulunmayan yapılar hangileridir?",
+   "back": "**Hücre çeperi (selüloz), kloroplast (plastitler)** ve **büyük merkezi koful**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b172",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresinde bulunup çiçekli bitki hücresinde bulunmayan yapılar hangileridir?",
+   "back": "**Sentrozom** ve **lizozom** (çiçekli bitki hücrelerinde bulunmaz); zarda **kolesterol** de hayvan hücresinin özelliği kabul edilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b173",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Pasif taşımanın özellikleri nelerdir?",
+   "back": "**ATP harcanmaz**; taşınan madde, **kendi derişiminin yüksek olduğu** yerden **düşük olduğu** yere geçer.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b174",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Pasif taşıma çeşitleri hangileridir?",
+   "back": "**Basit difüzyon, kolaylaştırılmış difüzyon, osmoz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b175",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Sıcaklık artarsa difüzyon hızı nasıl değişir?",
+   "back": "**Artar.** (Moleküllerin hareketi hızlanır.)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b176",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "İki ortam arasındaki yoğunluk farkı artarsa difüzyon hızı nasıl değişir?",
+   "back": "**Artar.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b177",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Molekül büyüklüğü arttıkça difüzyon hızı nasıl değişir?",
+   "back": "**Azalır.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b178",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Hücre zarından en kolay hangi tür maddeler geçer?",
+   "back": "**Küçük**, **yağda çözünen** ve **yüksüz (apolar)** moleküller. Ör. O₂, CO₂.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b179",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Kolaylaştırılmış difüzyon nedir?",
+   "back": "Maddenin zardaki **taşıyıcı ya da kanal proteinleri** yardımıyla, **ATP harcanmadan** çok yoğundan az yoğuna geçmesi. Ör. glikozun alyuvara girişi.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b180",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Osmoz nedir?",
+   "back": "**Suyun** seçici geçirgen zardan, **çözünen madde derişimi düşük** (su oranı yüksek) taraftan **çözünen madde derişimi yüksek** tarafa geçmesi.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b181",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Hücre hipertonik (daha yoğun) bir ortama konursa ne olur?",
+   "back": "Osmozla **su kaybeder** ve büzülür.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b182",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Bitki hücresinin hipertonik ortamda su kaybederek sitoplazmasının çeperden ayrılmasına ne denir?",
+   "back": "**Plazmoliz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b183",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Deplazmoliz nedir?",
+   "back": "Plazmolize uğramış bitki hücresinin **kendisinden daha az yoğun (hipotonik)** bir ortama konunca su alarak eski hâline dönmesi.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b184",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Alyuvar hipotonik (daha az yoğun) bir ortama konursa ne olur?",
+   "back": "Su alır ve şişer; ortam yeterince hipotonikse zarı yırtılıp **patlar** (hemoliz).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b185",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Bitki hücresi hipotonik ortamda neden patlamaz?",
+   "back": "Sağlam **hücre çeperi** hücrenin aşırı şişmesini engeller.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b186",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Turgor basıncı nedir?",
+   "back": "Hücreye giren suyun, sitoplazmayı **hücre çeperine doğru bastırmasıyla** oluşan basınç.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b187",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Hücre içindeki madde yoğunluğu arttıkça osmotik basınç nasıl değişir?",
+   "back": "**Artar**; hücrenin su alma isteği yükselir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b188",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "İzotonik ortam nedir?",
+   "back": "Hücre içiyle **aynı yoğunlukta** olan ortam: hücreye giren ve çıkan su miktarı eşittir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b189",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Aktif taşımanın özellikleri nelerdir?",
+   "back": "**Enerji (ATP)** ve **taşıyıcı protein** gerekir; madde **derişimin düşük olduğu yerden yüksek olduğu yere** taşınabilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b190",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Sodyum–potasyum pompası hangi taşıma türüne örnektir?",
+   "back": "**Aktif taşıma**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b191",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ölü bir hücrede aktif taşıma olur mu? Neden?",
+   "back": "Hayır. Aktif taşıma **ATP gerektirir**, ölü hücrede ATP üretilmez.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b192",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Endositoz nedir?",
+   "back": "Hücre dışındaki büyük moleküllerin ya da parçacıkların, hücre zarının oluşturduğu **keseciklerle hücre içine alınması** (enerji harcanır).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b193",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Fagositoz ile pinositoz arasındaki fark nedir?",
+   "back": "**Fagositoz:** katı parçacıkların alınması (\"hücre yemesi\").\n**Pinositoz:** sıvı damlacıkların alınması (\"hücre içmesi\").",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b194",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ekzositoz nedir?",
+   "back": "Salgı ya da atık gibi maddelerin keseciklerle **hücre dışına atılması** (enerji harcanır).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b195",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Endositoz ve ekzositozda hücre zarının yüzeyi nasıl değişir?",
+   "back": "**Endositoz:** zar yüzeyi **azalır**.\n**Ekzositoz:** zar yüzeyi **artar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b196",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Akyuvarların bakterileri yutması hangi madde alış yöntemine örnektir?",
+   "back": "**Fagositoz** (endositoz)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b197",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Su molekülünde oksijen kısmi ___ yüklü, hidrojenler kısmi ___ yüklüdür.",
+   "back": "Oksijen kısmi **negatif (−)**, hidrojenler kısmi **pozitif (+)**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b198",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Mineraller vücutta genellikle ___ hâlinde bulunur ve görev yapar.",
+   "back": "**İyon**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b199",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İnsan kanının pH değeri yaklaşık ___ olup hafif baziktir.",
+   "back": "**7,4**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 44-53"
+  },
+  {
+   "k": "b200",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "İki monosakkarit arasında kurulan bağa ___ bağı denir.",
+   "back": "**Glikozit**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b201",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Gliserol ile yağ asitleri arasında kurulan bağa ___ bağı denir.",
+   "back": "**Ester**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b202",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Yağların sindirimi sonucunda ___ ve ___ oluşur.",
+   "back": "**Yağ asitleri** ve **gliserol**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b203",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Proteinlerin sindirimi sonucunda ___ açığa çıkar.",
+   "back": "**Amino asitler**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b204",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Monosakkaritler sindirime uğramadan ___ .",
+   "back": "**doğrudan emilir** (yapı birimi oldukları için parçalanmaları gerekmez).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b205",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "DNA'nın iki zinciri, karşılıklı bazlar arasındaki ___ bağlarıyla birbirine bağlanır.",
+   "back": "**Hidrojen**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b206",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "ATP'den bir fosfat ayrılınca ___ oluşur ve enerji açığa çıkar.",
+   "back": "**ADP** (adenozin difosfat)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b207",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "ADP'ye fosfat eklenerek ATP üretilmesine ___ denir.",
+   "back": "**Fosforilasyon**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b208",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Bütün canlılarda kalıtım materyali ___ dir.",
+   "back": "**DNA**",
+   "note": "Bazı virüslerde kalıtım materyali RNA'dır; ama virüsler hücresel canlı sayılmaz.",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b209",
+   "konu": "Hücre ve Organelleri",
+   "front": "Prokaryot hücrelerde DNA'nın bulunduğu, zarla çevrili olmayan bölgeye ___ denir.",
+   "back": "**Nükleoit**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b210",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bakterilerde ana DNA dışında bulunan küçük halkasal DNA parçalarına ___ denir.",
+   "back": "**Plazmit**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b211",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarının yapısında en fazla bulunan iki molekül ___ ve ___ dir.",
+   "back": "**Fosfolipit** ve **protein**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b212",
+   "konu": "Hücre ve Organelleri",
+   "front": "Fosfolipit ve proteinler zarda yer değiştirebildiği için hücre zarı ___ bir yapıdadır.",
+   "back": "**Akıcı** (esnek)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b213",
+   "konu": "Hücre ve Organelleri",
+   "front": "Lizozom enzimlerinin hücrenin kendisini sindirmesine ___ denir.",
+   "back": "**Otoliz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b214",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Tuzlu suya konan marul yapraklarının pörsümesi, hücrelerin ___ ile su kaybetmesi ve ___ basıncının azalmasındandır.",
+   "back": "**Osmoz** ile su kaybı, **turgor** basıncının azalması.",
+   "note": "Plazmoliz ancak hücre zarının çeperden ayrıldığı gözlenirse söylenebilir; pörsüme tek başına turgor kaybını gösterir.",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b215",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Susuz kalan bitkinin yapraklarının sarkması ___ basıncının azalmasındandır.",
+   "back": "**Turgor**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b216",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Hücrede O₂ ve CO₂ gibi gazların zardan geçişi ___ ile olur.",
+   "back": "**Difüzyon** (basit difüzyon)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b217",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: difüzyon ile osmoz",
+   "back": "**Difüzyon:** çözünen madde (ve gazlar) yüksek derişimden düşük derişime geçer.\n**Osmoz:** **suyun seçici geçirgen zardan** geçişidir; çözünen derişimi düşük taraftan yüksek tarafa.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b218",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: kolaylaştırılmış difüzyon ile aktif taşıma",
+   "back": "**Kolaylaştırılmış difüzyon:** **kanal veya taşıyıcı protein** kullanır; ATP harcanmaz, yüksek → düşük derişim.\n**Aktif taşıma:** **enerji kullanan taşıyıcı protein**; ATP harcanır, düşük → yüksek derişime de taşıyabilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b219",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: plazmoliz ile hemoliz",
+   "back": "**Plazmoliz:** bitki hücresi **hipertonik** ortamda su kaybeder; **hücre zarı sitoplazmayla birlikte çeperden ayrılır**.\n**Hemoliz:** alyuvar **yeterince hipotonik** ortamda su alıp şişer, zarı yırtılırsa **patlar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b220",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: hücre çeperi ile hücre zarının geçirgenliği",
+   "back": "**Hücre çeperi:** cansız ve **tam geçirgendir**.\n**Hücre zarı:** canlı ve **seçici geçirgendir**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b221",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Ayırt et: nişasta, glikojen ve selüloz",
+   "back": "Üçünün de monomeri **glikozdur**.\n**Nişasta:** bitkide depo. **Glikojen:** hayvan ve mantarda depo. **Selüloz:** bitki çeperinin yapısı (depo değildir).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b222",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Ayırt et: riboz ile deoksiriboz",
+   "back": "İkisi de 5 karbonludur. **Deoksiriboz, ribozdan bir oksijen eksiktir.**\nRiboz: RNA, ATP. Deoksiriboz: DNA.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b223",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Ayırt et: fosfolipit ile nötral yağ (trigliserit)",
+   "back": "**Trigliserit:** gliserol + **3 yağ asidi** (enerji deposu).\n**Fosfolipit:** gliserol + **2 yağ asidi + fosfat grubu** (zarın yapısı).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b224",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Ayırt et: anabolizma ile katabolizma (su ve enerji yönünden)",
+   "back": "**Anabolizma (yapım):** enerji (ATP) **harcanır**. Ör. dehidrasyon sentezinde su **açığa çıkar**.\n**Katabolizma (yıkım):** enerji **açığa çıkar**. Ör. hidrolizde su **harcanır**; oksijenli solunumda ise su da **açığa çıkar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b225",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Ayırt et: enzim için yüksek sıcaklık ile düşük sıcaklığın etkisi",
+   "back": "**Yeterince yüksek sıcaklık:** enzim **denatüre** olur; bu değişim çoğunlukla **kalıcıdır**.\n**Düşük sıcaklık:** aktivite azalır ama enzim bozulmaz; sıcaklık yükselince **geri döner**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83"
+  },
+  {
+   "k": "b226",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Ayırt et: yağda çözünen ile suda çözünen vitaminler (depolanma)",
+   "back": "**Yağda çözünenler (A, D, E, K):** vücutta depolanır, aşırısı zararlı olabilir.\n**Suda çözünenler (B, C):** genellikle depolanmaz, fazlası idrarla atılır; düzenli alınmalıdır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b227",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Ayırt et: adaptasyon ile modifikasyon",
+   "back": "**Adaptasyon:** belirli bir çevrede **yaşama veya üreme başarısını artıran kalıtsal** özellik; döllere geçer.\n**Modifikasyon:** çevre etkisiyle oluşan, **kalıtsal olmayan** değişim; döllere geçmez.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 33-40"
+  },
+  {
+   "k": "b228",
+   "konu": "Canlıların Ortak Özellikleri",
+   "front": "Ayırt et: virüs ile bakteri",
+   "back": "**Bakteri:** hücreli, prokaryot canlı; kendi metabolizması var; antibiyotik, **kendisine duyarlı** bakterileri etkiler.\n**Virüs:** hücresel yapısı yok; yalnızca konak hücrede çoğalır; antibiyotikler virüslere **etki etmez**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 41-43"
+  },
+  {
+   "k": "b229",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ayırt et: mitokondri ile kloroplastın ortak özellikleri",
+   "back": "İkisi de **çift zarlıdır**, kendi **DNA, RNA ve ribozomu** vardır ve **ATP üretir**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b230",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ayırt et: mitokondri ile kloroplastın farkları",
+   "back": "**Mitokondri:** oksijenli solunum; hemen hemen tüm ökaryotlarda.\n**Kloroplast:** fotosentez; yalnızca bitki, alg ve bazı protistlerde.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b231",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ayırt et: granüllü ER ile granülsüz ER'yi ayıran yapı nedir?",
+   "back": "Granüllü ER'nin yüzeyinde **ribozomlar** bulunur; granülsüzde bulunmaz.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b232",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ayırt et: kloroplast, kromoplast ve lökoplast",
+   "back": "**Kloroplast:** yeşil, fotosentez.\n**Kromoplast:** kırmızı-sarı-turuncu renk.\n**Lökoplast:** renksiz depo plastiti; türüne göre **nişasta, yağ veya protein** depolar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b233",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ayırt et: lizozom ile peroksizom",
+   "back": "**Lizozom:** hidrolitik enzimlerle hücre içi sindirim.\n**Peroksizom:** H₂O₂'yi katalazla parçalar, bazı yağ asitlerini yıkar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b234",
+   "konu": "Hücre ve Organelleri",
+   "front": "Ayırt et: prokaryot ve ökaryot hücrede DNA",
+   "back": "**Prokaryot:** sitoplazmada; ana kromozom genellikle **tek ve halkasal**, bazılarında ayrıca **plazmit** bulunur.\n**Ökaryot:** çoğu **çekirdekte**, **doğrusal** kromozomlar hâlinde (ayrıca mitokondride ve varsa plastitlerde).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b235",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Hücre zarı.** Seçici geçirgendir, madde alışverişini denetler.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 1
+  },
+  {
+   "k": "b236",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Çekirdek.** Kalıtım materyalini (DNA) taşır, hücreyi yönetir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 2
+  },
+  {
+   "k": "b237",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Çekirdekçik.** rRNA sentezi ve ribozom alt birimlerinin oluşumu.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 3
+  },
+  {
+   "k": "b238",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Mitokondri.** Oksijenli solunumla ATP üretir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 4
+  },
+  {
+   "k": "b239",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Golgi cismi.** Maddeleri işler, paketler, salgılar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 5
+  },
+  {
+   "k": "b240",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Granüllü (ribozomlu) endoplazmik retikulum.** Protein sentezi ve taşınması.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 6
+  },
+  {
+   "k": "b241",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Lizozom.** Hidrolitik enzimlerle hücre içi sindirim.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 7
+  },
+  {
+   "k": "b242",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Sentrozom (sentrioller).** Bölünmede iğ ipliklerinin oluşumu.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 8
+  },
+  {
+   "k": "b243",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hayvan hücresi şemasında vurgulanan küçük noktalar nedir?",
+   "back": "**Ribozomlar** (sitoplazmada serbest). Protein sentezi.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hayvan-hucresi.svg",
+   "hl": 9
+  },
+  {
+   "k": "b244",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücresi şemasında vurgulanan kalın dış katman nedir?",
+   "back": "**Hücre çeperi.** Selülozdan yapılmıştır; hücreye destek verir, tam geçirgendir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/bitki-hucresi.svg",
+   "hl": 1
+  },
+  {
+   "k": "b245",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücresi şemasında vurgulanan, çeperin hemen içindeki ince katman nedir?",
+   "back": "**Hücre zarı.** Seçici geçirgendir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/bitki-hucresi.svg",
+   "hl": 2
+  },
+  {
+   "k": "b246",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücresi şemasında vurgulanan yeşil organel nedir?",
+   "back": "**Kloroplast.** Fotosentez yapar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/bitki-hucresi.svg",
+   "hl": 3
+  },
+  {
+   "k": "b247",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücresi şemasında vurgulanan büyük yapı nedir?",
+   "back": "**Merkezi koful.** Su ve madde depolar, turgor sağlar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/bitki-hucresi.svg",
+   "hl": 4
+  },
+  {
+   "k": "b248",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Çekirdek**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/bitki-hucresi.svg",
+   "hl": 5
+  },
+  {
+   "k": "b249",
+   "konu": "Hücre ve Organelleri",
+   "front": "Bitki hücresi şemasında vurgulanan yapı nedir?",
+   "back": "**Mitokondri.** Bitki hücreleri de oksijenli solunum yapar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/bitki-hucresi.svg",
+   "hl": 6
+  },
+  {
+   "k": "b250",
+   "konu": "Hücre ve Organelleri",
+   "front": "Şemadaki A ve B organelleri hangileridir?",
+   "back": "**A:** mitokondri. **B:** kloroplast.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/mitokondri-kloroplast.svg",
+   "hl": 0
+  },
+  {
+   "k": "b251",
+   "konu": "Hücre ve Organelleri",
+   "front": "A organelinde vurgulanan yapı nedir?",
+   "back": "Mitokondrinin **dış zarı**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/mitokondri-kloroplast.svg",
+   "hl": 1
+  },
+  {
+   "k": "b252",
+   "konu": "Hücre ve Organelleri",
+   "front": "A organelinde vurgulanan, iç zarın çevrelediği sıvı kısım nedir?",
+   "back": "**Matriks**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/mitokondri-kloroplast.svg",
+   "hl": 2
+  },
+  {
+   "k": "b253",
+   "konu": "Hücre ve Organelleri",
+   "front": "A organelinde vurgulanan kıvrımlar nedir?",
+   "back": "**Krista** (iç zarın kıvrımları; yüzeyi artırır)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/mitokondri-kloroplast.svg",
+   "hl": 3
+  },
+  {
+   "k": "b254",
+   "konu": "Hücre ve Organelleri",
+   "front": "B organelinde vurgulanan üst üste dizili yapı nedir?",
+   "back": "**Granum** (tilakoit yığını; klorofil burada)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/mitokondri-kloroplast.svg",
+   "hl": 4
+  },
+  {
+   "k": "b255",
+   "konu": "Hücre ve Organelleri",
+   "front": "B organelinde vurgulanan, granaların çevresindeki sıvı kısım nedir?",
+   "back": "**Stroma**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/mitokondri-kloroplast.svg",
+   "hl": 5
+  },
+  {
+   "k": "b256",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarı şemasında vurgulanan kısım nedir? Suyu sever mi?",
+   "back": "Fosfolipitin **fosfatlı başı.** **Hidrofiliktir** (suyu sever), bu yüzden dışa ve içe bakar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hucre-zari.svg",
+   "hl": 1
+  },
+  {
+   "k": "b257",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarı şemasında vurgulanan kısım nedir? Suyu sever mi?",
+   "back": "Fosfolipitin **yağ asidi kuyrukları.** **Hidrofobiktir** (suyu sevmez), zarın ortasında toplanır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hucre-zari.svg",
+   "hl": 2
+  },
+  {
+   "k": "b258",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarı şemasında vurgulanan açıklığı hangi yapı oluşturur?",
+   "back": "**Kanal proteini.** İyonların ve bazı küçük moleküllerin geçişini sağlar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hucre-zari.svg",
+   "hl": 3
+  },
+  {
+   "k": "b259",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarı şemasında vurgulanan, proteine bağlı zincir nedir? Görevi?",
+   "back": "**Karbonhidrat zinciri.** Hücrelerin birbirini **tanımasında** görev alır. Protein ve bağlı karbonhidrat birlikte **glikoproteini** oluşturur (glikokaliks).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hucre-zari.svg",
+   "hl": 4
+  },
+  {
+   "k": "b260",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre zarı şemasında vurgulanan molekül nedir? Hangi hücrelerde bulunur?",
+   "back": "**Kolesterol.** Hayvan hücre zarında bulunur, zara esneklik ve dayanıklılık verir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/hucre-zari.svg",
+   "hl": 5
+  },
+  {
+   "k": "b261",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Şemadaki A ve B hangi moleküllerin yapı birimidir?",
+   "back": "**A:** nükleotit (nükleik asitlerin yapı birimi).\n**B:** amino asit (proteinlerin yapı birimi).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 0
+  },
+  {
+   "k": "b262",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "A molekülünde vurgulanan kısım nedir?",
+   "back": "**Fosfat** grubu",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 1
+  },
+  {
+   "k": "b263",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "A molekülünde vurgulanan beşgen kısım nedir?",
+   "back": "**5 karbonlu şeker** (riboz ya da deoksiriboz)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 2
+  },
+  {
+   "k": "b264",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "A molekülünde vurgulanan kısım nedir?",
+   "back": "**Organik baz** (A, T, G, C ya da U)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 3
+  },
+  {
+   "k": "b265",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "B molekülünde vurgulanan grup nedir?",
+   "back": "**Amino grubu** (–NH₂)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 4
+  },
+  {
+   "k": "b266",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "B molekülünde vurgulanan grup nedir?",
+   "back": "**Karboksil grubu** (–COOH)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 5
+  },
+  {
+   "k": "b267",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "B molekülünde vurgulanan R nedir?",
+   "back": "**Değişken grup.** Amino asitleri birbirinden ayıran kısımdır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 6
+  },
+  {
+   "k": "b268",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Şemada normal şekilli X alyuvarı hangi ortamdadır?",
+   "back": "**İzotonik** ortam (giren ve çıkan su eşit)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123",
+   "img": "decks/img/ortamlar.svg",
+   "hl": 0
+  },
+  {
+   "k": "b269",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Şemada büzülmüş Y alyuvarı hangi ortamdadır?",
+   "back": "**Hipertonik** ortam (hücre osmozla su kaybetmiş)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123",
+   "img": "decks/img/ortamlar.svg",
+   "hl": 0
+  },
+  {
+   "k": "b270",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Şemada şişmiş Z alyuvarı hangi ortamdadır? Ne olabilir?",
+   "back": "**Hipotonik** ortam. Su almaya devam ederse **patlar** (hemoliz).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123",
+   "img": "decks/img/ortamlar.svg",
+   "hl": 0
+  },
+  {
+   "k": "b271",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Şemadaki L bitki hücresinde görülen olayın adı nedir? Hücre hangi ortamdadır?",
+   "back": "**Plazmoliz.** Hücre **hipertonik** ortamdadır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123",
+   "img": "decks/img/ortamlar.svg",
+   "hl": 0
+  },
+  {
+   "k": "b272",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "A grafiğinde t sıcaklığı neyi gösterir?",
+   "back": "Enzimin en hızlı çalıştığı **optimum sıcaklığı**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83",
+   "img": "decks/img/enzim-grafikleri.svg",
+   "hl": 0
+  },
+  {
+   "k": "b273",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "A grafiğinde P bölümünde tepkime hızı neden hızla düşer?",
+   "back": "Sıcaklık optimumu aşınca enzim **denatüre olur** (yapısı bozulur).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83",
+   "img": "decks/img/enzim-grafikleri.svg",
+   "hl": 0
+  },
+  {
+   "k": "b274",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "B grafiğinde S bölümünde tepkime hızı neden artmıyor? Hızı artırmak için ne yapılmalı?",
+   "back": "Bütün enzimler substratla **doymuştur.** Hızı artırmak için **enzim miktarı artırılmalıdır** (sıcaklık ve pH uygunsa).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83",
+   "img": "decks/img/enzim-grafikleri.svg",
+   "hl": 0
+  }
+ ]
+}

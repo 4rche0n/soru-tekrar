@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" font-family="Inter, Arial, sans-serif">
+  <title>Bitki hücresi</title>
+  <rect width="640" height="440" rx="18" fill="#ffffff"/>
+  <!-- hücre çeperi (dış, kalın) ve zar (iç) -->
+  <rect x="90" y="40" width="460" height="360" rx="22" fill="#e3f1d6" stroke="#4f8a2b" stroke-width="12"/>
+  <rect x="104" y="54" width="432" height="332" rx="14" fill="#f4fbea" stroke="#d07a55" stroke-width="3.5"/>
+  <!-- merkezi koful -->
+  <path d="M200 120 C260 96 420 100 460 140 C492 176 480 290 430 316 C370 344 250 340 214 304 C176 266 160 150 200 120 Z" fill="#d7ecfb" stroke="#4a8cc7" stroke-width="3.5"/>
+  <!-- çekirdek -->
+  <circle cx="150" cy="320" r="38" fill="#ece5fb" stroke="#7b5fc9" stroke-width="3.5" stroke-dasharray="18 4"/>
+  <circle cx="160" cy="314" r="11" fill="#6d4fc2"/>
+  <!-- kloroplastlar -->
+  <g id="klp">
+    <ellipse rx="36" ry="18" fill="#7cc35a" stroke="#2f6e1c" stroke-width="3"/>
+    <g fill="#2f6e1c"><rect x="-22" y="-8" width="9" height="16" rx="2"/><rect x="-6" y="-8" width="9" height="16" rx="2"/><rect x="10" y="-8" width="9" height="16" rx="2"/></g>
+  </g>
+  <use href="#klp" transform="translate(170 82) rotate(-6)"/>
+  <use href="#klp" transform="translate(500 110) rotate(70)"/>
+  <use href="#klp" transform="translate(500 300) rotate(-70)"/>
+  <use href="#klp" transform="translate(300 362) rotate(4)"/>
+  <!-- mitokondri -->
+  <g transform="translate(410 362) rotate(-8) scale(.7)">
+    <ellipse rx="44" ry="21" fill="#ffd6c2" stroke="#c4552c" stroke-width="4"/>
+    <path d="M-32 0 l7 -12 7 24 7 -24 7 24 7 -24 7 24 7 -24 7 24 7 -12" fill="none" stroke="#c4552c" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <!-- numaralar -->
+  <g font-size="19" font-weight="700" text-anchor="middle" stroke="#3d4456" stroke-width="2">
+    <g data-n="1"><line x1="96" y1="200" x2="36" y2="200"/><circle cx="26" cy="200" r="16" fill="#fff"/><text x="26" y="207" fill="#141824" stroke="none">1</text></g>
+    <g data-n="2"><line x1="536" y1="210" x2="604" y2="210"/><circle cx="614" cy="210" r="16" fill="#fff"/><text x="614" y="217" fill="#141824" stroke="none">2</text></g>
+    <g data-n="3"><line x1="180" y1="78" x2="180" y2="24"/><circle cx="180" cy="20" r="16" fill="#fff"/><text x="180" y="27" fill="#141824" stroke="none">3</text></g>
+    <g data-n="4"><line x1="340" y1="220" x2="420" y2="24"/><circle cx="424" cy="20" r="16" fill="#fff"/><text x="424" y="27" fill="#141824" stroke="none">4</text></g>
+    <g data-n="5"><line x1="126" y1="340" x2="40" y2="400"/><circle cx="30" cy="406" r="16" fill="#fff"/><text x="30" y="413" fill="#141824" stroke="none">5</text></g>
+    <g data-n="6"><line x1="430" y1="368" x2="600" y2="410"/><circle cx="610" cy="414" r="16" fill="#fff"/><text x="610" y="421" fill="#141824" stroke="none">6</text></g>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" font-family="Inter, Arial, sans-serif">
+  <title>Mitokondri ve kloroplast</title>
+  <rect width="640" height="400" rx="18" fill="#ffffff"/>
+  <g font-size="15" font-weight="600" fill="#6b7286" text-anchor="middle"><text x="160" y="372">A</text><text x="470" y="372">B</text></g>
+  <!-- A: mitokondri -->
+  <g transform="translate(160 200)">
+    <ellipse rx="130" ry="78" fill="#ffd6c2" stroke="#c4552c" stroke-width="5"/>
+    <path d="M-112 0 C-112 -50 -60 -62 0 -62 C60 -62 112 -50 112 0 C112 50 60 62 0 62 C-60 62 -112 50 -112 0 Z" fill="#fff0e8" stroke="#c4552c" stroke-width="3"/>
+    <g fill="#ffd6c2" stroke="#c4552c" stroke-width="3">
+      <path d="M-80 -54 v62 h12 v-66"/><path d="M-40 -61 v74 h12 v-74"/><path d="M0 -62 v70 h12 v-70"/><path d="M40 -61 v74 h12 v-74"/>
+      <path d="M-60 56 v-52 h12 v54"/><path d="M-20 62 v-56 h12 v56"/><path d="M20 62 v-50 h12 v50"/><path d="M62 56 v-48 h12 v46"/>
+    </g>
+  </g>
+  <!-- B: kloroplast -->
+  <g transform="translate(470 200)">
+    <ellipse rx="140" ry="82" fill="#cfe9b8" stroke="#2f6e1c" stroke-width="5"/>
+    <ellipse rx="128" ry="71" fill="#e6f5d8" stroke="#2f6e1c" stroke-width="2.5"/>
+    <g id="gr" fill="#5aa83a" stroke="#2f6e1c" stroke-width="1.6">
+      <rect x="-15" y="-24" width="30" height="8" rx="4"/><rect x="-15" y="-14" width="30" height="8" rx="4"/><rect x="-15" y="-4" width="30" height="8" rx="4"/><rect x="-15" y="6" width="30" height="8" rx="4"/><rect x="-15" y="16" width="30" height="8" rx="4"/>
+    </g>
+    <use href="#gr" x="-80" y="-8"/><use href="#gr" x="-36" y="18"/><use href="#gr" x="8" y="-14"/><use href="#gr" x="54" y="12"/><use href="#gr" x="90" y="-18"/>
+    <g fill="none" stroke="#2f6e1c" stroke-width="2"><path d="M-66 -6 L-50 14"/><path d="M-22 16 L-6 -10"/><path d="M22 -8 L40 16"/><path d="M68 10 L76 -14"/></g>
+  </g>
+  <!-- numaralar -->
+  <g font-size="19" font-weight="700" text-anchor="middle" stroke="#3d4456" stroke-width="2">
+    <g data-n="1"><line x1="90" y1="134" x2="44" y2="70"/><circle cx="36" cy="60" r="16" fill="#fff"/><text x="36" y="67" fill="#141824" stroke="none">1</text></g>
+    <g data-n="2"><line x1="146" y1="196" x2="140" y2="46"/><circle cx="140" cy="30" r="16" fill="#fff"/><text x="140" y="37" fill="#141824" stroke="none">2</text></g>
+    <g data-n="3"><line x1="186" y1="214" x2="236" y2="330"/><circle cx="242" cy="342" r="16" fill="#fff"/><text x="242" y="349" fill="#141824" stroke="none">3</text></g>
+    <g data-n="4"><line x1="398" y1="198" x2="390" y2="40"/><circle cx="390" cy="30" r="16" fill="#fff"/><text x="390" y="37" fill="#141824" stroke="none">4</text></g>
+    <g data-n="5"><line x1="486" y1="256" x2="530" y2="328"/><circle cx="534" cy="342" r="16" fill="#fff"/><text x="534" y="349" fill="#141824" stroke="none">5</text></g>
+    <g data-n="6"><line x1="596" y1="176" x2="618" y2="90"/><circle cx="620" cy="78" r="16" fill="#fff"/><text x="620" y="85" fill="#141824" stroke="none">6</text></g>
+  </g>
+</svg>

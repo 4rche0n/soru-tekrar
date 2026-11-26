@@ -1,0 +1,344 @@
+/* Bilgi kartları: ön yüz / arka yüz, FSRS-6 ile aralıklı tekrar, hazır desteler.
+   Kayıt: { id, deck, key, dv (deste sürümü), ord, ders, konu, front, back, note, ref,
+            f: FSRS durumu (null = hiç çalışılmadı), history: [{t, g, ms}], lapses, edited, created, updated, deleted }
+   Sorulardan ayrı depoda (DB.cards) durur; yedek/geri yükleme app.js'teki tek işleme dahildir. */
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const MIN = 60000, DAY = 86400000;
+  const LEECH = 6; // bu kadar kez unutulan kart "zor kart" sayılır: yeniden yazmak gerekir
+  const DECKS = [
+    { id: 'tyt-bio', file: 'decks/tyt-biyoloji.json', title: 'TYT Biyoloji', desc: '9. sınıf: Yaşam Bilimi Biyoloji ve Hücre üniteleri' }
+  ];
+  const GRADES = [
+    { g: 1, cls: 'again', label: 'Bilemedim' }, { g: 2, cls: 'hard', label: 'Zorlandım' },
+    { g: 3, cls: 'good', label: 'Bildim' }, { g: 4, cls: 'easy', label: 'Çok kolay' }];
+
+  let X = null;            // app.js'ten gelen yardımcılar
+  let C = [];              // tüm kartlar (silinenler dahil)
+  let P = { newPerDay: 20, retention: 0.9 };
+  let F = null;            // FSRS zamanlayıcısı
+  const live = () => C.filter(c => !c.deleted);
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+  const str = (v, d = '') => (typeof v === 'string' ? v : v == null ? d : String(v));
+  const trSort = (a, b) => String(a).localeCompare(String(b), 'tr');
+  const lower = (s) => String(s || '').toLocaleLowerCase('tr');
+  const uniq = (a) => [...new Set(a.filter(Boolean))];
+
+  function normalize(c) {
+    c.ders = str(c.ders, 'Diğer'); c.konu = str(c.konu, 'Diğer');
+    c.front = str(c.front); c.back = str(c.back); c.note = str(c.note); c.ref = str(c.ref); c.img = str(c.img); c.hl = num(c.hl, 0);
+    c.history = Array.isArray(c.history) ? c.history.filter(h => h && isFinite(h.t) && [1, 2, 3, 4].includes(h.g)) : [];
+    c.lapses = num(c.lapses, 0); c.ord = num(c.ord, 0);
+    const f = c.f;
+    if (!f || typeof f !== 'object' || ![1, 2, 3].includes(f.st) || !isFinite(f.due)) c.f = null;
+    else if (f.st === 2 && !(f.s > 0 && f.d >= 1)) c.f = null; // bozuk durum: kart yeni sayılır, geçmiş korunur
+    return c;
+  }
+  // kart metni: **kalın** ve satır sonu desteklenir; geri kalan her şey düz metin
+  const fmt = (s) => X.esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_{3,}/g, '<span class="blank">?</span>').replace(/\n/g, '<br>');
+  // şemalı kartlar: SVG metni bir kez indirilir, sayfaya gömülür; sorulan numara (hl) vurgulanır
+  const svgCache = new Map();
+  function svgHTML(src) {
+    if (!/^decks\/img\/[a-z0-9-]+\.svg$/.test(src)) return Promise.resolve('');
+    if (!svgCache.has(src)) svgCache.set(src, fetch(src).then(r => (r.ok ? r.text() : '')).catch(() => ''));
+    return svgCache.get(src);
+  }
+  async function showImg(box, c) {
+    box.innerHTML = ''; box.classList.toggle('hidden', !c.img);
+    if (!c.img) return;
+    const html = await svgHTML(c.img);
+    if (R.cur !== c) return; // bu arada başka karta geçildiyse eski şemayı koyma
+    box.innerHTML = html;
+    if (c.hl) { const g = box.querySelector(`[data-n="${c.hl}"]`); if (g) g.classList.add('hl'); }
+  }
+
+  const isNew = (c) => !c.f;
+  const isDue = (c, now = Date.now()) => !!c.f && c.f.due <= now;
+  const today = () => X.dayKey(Date.now());
+  const firstDay = (c) => c.history.length ? X.dayKey(c.history[0].t) : null;
+  const newToday = () => live().filter(c => firstDay(c) === today()).length;
+  const newLeft = () => Math.max(0, P.newPerDay - newToday());
+  const byFilter = () => { const d = $('#cd-ders').value, k = $('#cd-konu').value; return live().filter(c => (!d || c.ders === d) && (!k || c.konu === k)); };
+  const deckOrder = (a, b) => (a.deck || '').localeCompare(b.deck || '') || a.ord - b.ord || a.created - b.created;
+
+  async function reload() { C = (await DB.cards.all()).map(normalize); refreshFilters(); renderHome(); X.onChange && X.onChange(); }
+  async function save(c) {
+    c.updated = Date.now(); delete c.rv;
+    await DB.cards.put(c); await X.markChanged(1);
+  }
+
+  // ---------------------------------------------------------------------
+  // ana ekran
+  // ---------------------------------------------------------------------
+  function fill(sel, values) {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Hepsi</option>' + values.map(v => `<option>${X.esc(v)}</option>`).join('');
+    if (values.includes(cur)) sel.value = cur;
+  }
+  function refreshFilters() {
+    fill($('#cd-ders'), uniq(live().map(c => c.ders)).sort(trSort));
+    const d = $('#cd-ders').value;
+    fill($('#cd-konu'), uniq(live().filter(c => !d || c.ders === d).map(c => c.konu)).sort(trSort));
+  }
+  function queue() {
+    const now = Date.now(), pool = byFilter();
+    const due = pool.filter(c => isDue(c, now)).sort((a, b) => a.f.due - b.f.due);
+    const fresh = pool.filter(isNew).sort(deckOrder).slice(0, newLeft());
+    // yeni kartlar tekrarların arasına serpiştirilir (karışık çalışma)
+    const out = [], step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0;
+    let j = 0;
+    due.forEach((c, i) => { out.push(c.id); if (step && (i + 1) % step === 0 && j < fresh.length) out.push(fresh[j++].id); });
+    while (j < fresh.length) out.push(fresh[j++].id);
+    return out;
+  }
+  function retention() {
+    const h = live().flatMap(c => c.history.filter(x => x.rev)); // rev: tekrar durumundaki kartın değerlendirmesi
+    return h.length >= 20 ? Math.round(h.filter(x => x.g > 1).length / h.length * 100) + '%' : '–';
+  }
+  function renderHome() {
+    if (!X) return;
+    const L = live(), q = queue(), now = Date.now();
+    const dueN = byFilter().filter(c => isDue(c, now)).length, newN = Math.min(newLeft(), byFilter().filter(isNew).length);
+    $('#cd-count').textContent = L.length ? (q.length ? `Bugün ${dueN} tekrar + ${newN} yeni kart` : 'Bugünlük kart bitti. Yarın görüşürüz.') : 'Henüz kart yok. Aşağıdan hazır bir deste ekle ya da kendi kartını yaz.';
+    $('#cd-start').disabled = !q.length;
+    const doneToday = L.reduce((s, c) => s + c.history.filter(h => X.dayKey(h.t) === today()).length, 0);
+    const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+    $('#cd-today').innerHTML = L.length ? tile(L.filter(c => isDue(c, now)).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün bakılan') +
+      tile(L.filter(c => !isNew(c)).length + ' / ' + L.length, 'Başlanan kart') + tile(retention(), 'Hatırlama oranı') : '';
+    $('#cd-newlim').value = String(P.newPerDay);
+    renderDecks(); renderList(true);
+  }
+  $('#cd-ders').addEventListener('change', () => { refreshFilters(); renderHome(); });
+  $('#cd-konu').addEventListener('change', renderHome);
+  $('#cd-newlim').addEventListener('change', async () => { P.newPerDay = +$('#cd-newlim').value; await DB.setMeta('cardPrefs', P); renderHome(); });
+
+  // ---------------------------------------------------------------------
+  // hazır desteler
+  // ---------------------------------------------------------------------
+  const deckCache = new Map();
+  async function loadDeck(d) {
+    if (deckCache.has(d.id)) return deckCache.get(d.id);
+    const r = await fetch(d.file); if (!r.ok) throw new Error('Deste dosyası açılamadı');
+    const j = await r.json();
+    if (j.id !== d.id || !Array.isArray(j.cards)) throw new Error('Deste dosyası bozuk');
+    deckCache.set(d.id, j); return j;
+  }
+  // destedeki değişiklikler: yeni kartlar, metni düzeltilen kartlar (kullanıcının elle düzenlediklerine dokunulmaz), kaldırılanlar
+  function deckDiff(j) {
+    const mine = new Map(C.filter(c => c.deck === j.id).map(c => [c.key, c]));
+    const add = [], upd = [], del = [];
+    j.cards.forEach((k, i) => {
+      const c = mine.get(k.k);
+      if (!c) add.push([k, i]);
+      else if (!c.edited && (c.dv || 0) < j.ver && (c.front !== k.front || c.back !== k.back || c.konu !== k.konu || c.note !== (k.note || '') || c.ref !== (k.ref || '') || (c.img || '') !== (k.img || '') || (c.hl || 0) !== (k.hl || 0) || c.ord !== i || c.deleted)) upd.push([k, i, c]);
+    });
+    const keys = new Set(j.cards.map(k => k.k));
+    mine.forEach(c => { if (!keys.has(c.key) && !c.deleted && !c.edited) del.push(c); });
+    return { add, upd, del, installed: mine.size > 0 };
+  }
+  async function renderDecks() {
+    const box = $('#cd-decks'); if (!box) return;
+    const rows = [];
+    for (const d of DECKS) {
+      let j = null, diff = null, err = '';
+      try { j = await loadDeck(d); diff = deckDiff(j); } catch (e) { err = e.message; }
+      const n = j ? j.cards.length : 0, mine = C.filter(c => c.deck === d.id && !c.deleted).length;
+      const changes = diff ? diff.add.length + diff.upd.length + diff.del.length : 0;
+      let act = '';
+      if (err) act = `<span class="muted small">${X.esc(err)}</span>`;
+      else if (!diff.installed) act = `<button class="btn primary" data-deck="${d.id}" data-act="add">Desteyi ekle (${n} kart)</button>`;
+      else if (changes) act = `<button class="btn soft" data-deck="${d.id}" data-act="add">Güncelle (${diff.add.length} yeni, ${diff.upd.length} düzeltme${diff.del.length ? ', ' + diff.del.length + ' kaldırılan' : ''})</button>`;
+      else act = '<span class="chip learned">Ekli ve güncel</span>';
+      rows.push(`<div class="deckrow"><div><b>${X.esc(d.title)}</b><div class="muted small">${X.esc(d.desc)}${j ? ' · ' + n + ' kart' + (mine ? ' · sende ' + mine : '') : ''}</div>${j && j.source ? `<div class="muted small">Kaynak: ${X.esc(j.source)}</div>` : ''}</div>${act}</div>`);
+    }
+    box.innerHTML = rows.join('');
+  }
+  $('#cd-decks').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act=add]'); if (!b) return;
+    b.disabled = true;
+    try {
+      const d = DECKS.find(x => x.id === b.dataset.deck), j = await loadDeck(d), { add, upd, del } = deckDiff(j), now = Date.now();
+      const writes = [];
+      for (const [k, i] of add) writes.push(normalize({ id: `${j.id}:${k.k}`, deck: j.id, key: k.k, dv: j.ver, ord: i, ders: j.ders, konu: k.konu, front: k.front, back: k.back, note: k.note || '', ref: k.ref || '', img: k.img || '', hl: k.hl || 0, f: null, history: [], lapses: 0, created: now + i, updated: now, deleted: null }));
+      // düzeltmeler: metin güncellenir, ilerleme (f, geçmiş) korunur
+      for (const [k, i, c] of upd) writes.push({ ...c, dv: j.ver, ord: i, konu: k.konu, front: k.front, back: k.back, note: k.note || '', ref: k.ref || '', img: k.img || '', hl: k.hl || 0, deleted: null, updated: now });
+      for (const c of del) writes.push({ ...c, deleted: now, updated: now });
+      await DB.cards.putMany(writes); await X.markChanged(writes.length);
+      await reload();
+      X.toast(`${add.length} kart eklendi${upd.length ? ', ' + upd.length + ' kart düzeltildi' : ''}${del.length ? ', ' + del.length + ' kart kaldırıldı' : ''}.`);
+    } catch (err) { console.error(err); X.toast('Deste eklenemedi: ' + err.message, 5000); b.disabled = false; }
+  });
+
+  // ---------------------------------------------------------------------
+  // kart ekleme / düzenleme / liste
+  // ---------------------------------------------------------------------
+  $('#cd-add').addEventListener('click', async () => {
+    const ders = $('#cd-new-ders').dataset.value, konu = $('#cd-new-konu').dataset.value;
+    const front = $('#cd-new-front').value.trim(), back = $('#cd-new-back').value.trim();
+    if (!ders || !konu) return X.toast('Ders ve konu seç.');
+    if (!front || !back) return X.toast('Ön ve arka yüzü yaz.');
+    const now = Date.now();
+    const c = normalize({ id: 'k' + now.toString(36) + Math.random().toString(36).slice(2, 7), deck: null, ders, konu, front, back, f: null, history: [], lapses: 0, created: now, updated: now, deleted: null });
+    try { await save(c); } catch (e) { return X.toast('Kaydedilemedi: ' + e.message, 5000); }
+    $('#cd-new-front').value = ''; $('#cd-new-back').value = ''; $('#cd-new-front').focus();
+    await reload(); X.toast('Kart eklendi. Ders ve konu seçili kaldı, sıradakini yazabilirsin.');
+  });
+
+  let listN = 30;
+  function renderList(reset) {
+    if (reset) listN = 30;
+    const q = lower($('#cd-q').value.trim());
+    const all = byFilter().filter(c => !q || lower(c.front + ' ' + c.back).includes(q)).sort(deckOrder);
+    const when = (c) => isNew(c) ? 'yeni' : isDue(c) ? 'tekrar zamanı geldi' : 'tekrar ' + new Date(c.f.due).toLocaleDateString('tr-TR');
+    $('#cd-list').innerHTML = all.length ? all.slice(0, listN).map(c => `<div class="kart-row" data-cid="${X.esc(c.id)}">
+      <div class="kf">${fmt(c.front)}</div><div class="kb muted">${fmt(c.back)}</div>
+      <div class="muted small">${c.img ? 'şemalı · ' : ''}${X.esc(c.konu)} · ${when(c)}${c.lapses >= LEECH ? ' · <b class="bad-text">zor kart: yeniden yazmayı dene</b>' : ''}${c.edited ? ' · düzenlendi' : ''}</div></div>`).join('') : '<p class="muted">Kart yok.</p>';
+    $('#cd-more').classList.toggle('hidden', all.length <= listN);
+  }
+  $('#cd-q').addEventListener('input', () => renderList(true));
+  $('#cd-more').addEventListener('click', () => { listN += 30; renderList(); });
+  $('#cd-list').addEventListener('click', e => { const r = e.target.closest('[data-cid]'); if (r) openEdit(C.find(c => c.id === r.dataset.cid)); });
+
+  function openEdit(c) {
+    if (!c) return;
+    const st = c.f ? `Kalıcılık ${c.f.s.toFixed(1)} gün · zorluk ${c.f.d.toFixed(1)}/10 · ${c.history.length} tekrar · ${c.lapses} kez unutuldu` : 'Henüz çalışılmadı';
+    X.openModal(`<div class="sheet"><div class="row between"><h3>Kartı düzenle</h3><button data-close>Kapat</button></div>
+      <p class="muted small">${X.esc(c.ders)} · ${X.esc(c.konu)}${c.ref ? ' · ' + X.esc(c.ref) : ''}<br>${st}</p>
+      <label class="field">Ön yüz <textarea id="ce-front" rows="3">${X.esc(c.front)}</textarea></label>
+      <label class="field">Arka yüz <textarea id="ce-back" rows="4">${X.esc(c.back)}</textarea></label>
+      <label class="field">Not (isteğe bağlı, cevaptan sonra görünür) <textarea id="ce-note" rows="2">${X.esc(c.note)}</textarea></label>
+      ${c.deck ? '<p class="muted small">Hazır destedeki bir kartı düzenlersen, deste güncellemeleri bu karta artık dokunmaz.</p>' : ''}
+      <div class="actions"><button class="btn primary" id="ce-save">Kaydet</button><button class="btn soft" id="ce-reset">İlerlemeyi sıfırla</button><button class="btn danger" id="ce-del">Sil</button></div></div>`, 'narrow');
+    $('#ce-save').onclick = async () => {
+      const front = $('#ce-front').value.trim(), back = $('#ce-back').value.trim(), note = $('#ce-note').value.trim();
+      if (!front || !back) return X.toast('Ön ve arka yüz boş olamaz.');
+      if (front !== c.front || back !== c.back || note !== c.note) { Object.assign(c, { front, back, note }); if (c.deck) c.edited = true; await save(c); }
+      X.closeModal(); await reload();
+    };
+    $('#ce-reset').onclick = async () => { if (!confirm('Bu kartın tekrar durumu sıfırlansın mı? Yeni kart gibi baştan başlar.')) return; c.f = null; c.lapses = 0; c.resetAt = Date.now(); await save(c); X.closeModal(); await reload(); };
+    $('#ce-del').onclick = async () => { if (!confirm('Bu kart silinsin mi?')) return; c.deleted = Date.now(); await save(c); X.closeModal(); await reload(); X.toast('Kart silindi.'); };
+  }
+
+  // ---------------------------------------------------------------------
+  // çalışma oturumu
+  // ---------------------------------------------------------------------
+  const R = { q: [], i: 0, cur: null, phase: 'idle', t0: 0, results: [], again: new Set() };
+  const fmtStep = (ms) => ms < 60 * MIN ? Math.max(1, Math.round(ms / MIN)) + ' dk' : Math.round(ms / 3600e3) + ' sa';
+  const fmtIvl = (n, now) => n.ivl ? X.fmtDays(n.ivl) : fmtStep(n.due - now);
+
+  $('#cd-start').addEventListener('click', () => {
+    R.q = queue(); R.i = 0; R.results = []; R.again = new Set();
+    if (!R.q.length) return;
+    $('#cd-setup').classList.add('hidden'); $('#cd-done').classList.add('hidden'); $('#cd-run').classList.remove('hidden');
+    showCard();
+  });
+  $('#cd-stop').addEventListener('click', finish);
+  $('#cd-show').addEventListener('click', reveal);
+  $('#cd-grade').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) grade(+b.dataset.g); });
+  document.addEventListener('keydown', e => {
+    if (!$('#view-cards').classList.contains('active') || $('#cd-run').classList.contains('hidden') || !$('#modal').classList.contains('hidden')) return;
+    if (e.target.matches('input, select, textarea')) return;
+    if (R.phase === 'front' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
+    else if (R.phase === 'back' && ['1', '2', '3', '4'].includes(e.key)) grade(+e.key);
+    else if (R.phase === 'back' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); grade(3); }
+  });
+
+  function showCard() {
+    while (R.i < R.q.length && !C.find(c => c.id === R.q[R.i] && !c.deleted)) R.i++;
+    if (R.i >= R.q.length) return finish();
+    const c = R.cur = C.find(x => x.id === R.q[R.i]);
+    R.phase = 'front'; R.t0 = Date.now();
+    $('#cd-meta').textContent = `${c.ders} · ${c.konu}${isNew(c) ? ' · yeni kart' : ''}`;
+    $('#cd-progress').textContent = `${R.i + 1} / ${R.q.length}`;
+    $('#cd-bar').style.width = `${Math.round(R.i / R.q.length * 100)}%`;
+    $('#cd-front').innerHTML = fmt(c.front);
+    showImg($('#cd-img'), c);
+    $('#cd-back').innerHTML = ''; $('#cd-back').classList.add('hidden');
+    $('#cd-hint').classList.remove('hidden');
+    $('#cd-show').classList.remove('hidden'); $('#cd-grade').className = 'grade hidden';
+    window.scrollTo({ top: 0 });
+  }
+  function reveal() {
+    if (R.phase !== 'front') return;
+    const c = R.cur, now = Date.now();
+    R.phase = 'back'; R.ms = now - R.t0;
+    $('#cd-back').innerHTML = fmt(c.back) + (c.note ? `<div class="knote">${fmt(c.note)}</div>` : '') + (c.ref ? `<div class="muted small kref">${X.esc(c.ref)}</div>` : '');
+    $('#cd-back').classList.remove('hidden'); $('#cd-hint').classList.add('hidden'); $('#cd-show').classList.add('hidden');
+    $('#cd-grade').innerHTML = `<div class="q">Ne kadar hatırladın? Dürüst ol: algoritma buna göre zamanlar.</div><div class="grade-btns four">${GRADES.map(x =>
+      `<button class="${x.cls}" data-g="${x.g}">${x.label}<small>${fmtIvl(F.preview(c.f, x.g, now), now)}</small></button>`).join('')}</div>`;
+    $('#cd-grade').className = 'grade';
+  }
+  async function grade(g) {
+    if (R.phase !== 'back') return;
+    R.phase = 'saving';
+    const c = R.cur, now = Date.now(), before = { f: c.f, history: c.history.slice(), lapses: c.lapses, updated: c.updated, rv: c.rv };
+    const wasReview = !!c.f && c.f.st === 2;
+    const entry = { t: now, g, ms: R.ms }; if (wasReview) entry.rev = 1;
+    c.f = F.review(c.f, g, now);
+    c.history.push(entry);
+    if (g === 1 && wasReview) c.lapses++;
+    try { await save(c); }
+    catch (e) { Object.assign(c, before); if (before.rv === undefined) delete c.rv; R.phase = 'back'; X.toast('Kaydedilemedi (' + (e.message || 'depolama hatası') + '). Tekrar dene.', 6000); return; }
+    if (!R.again.has(c.id)) R.results.push({ id: c.id, g });
+    // öğrenme adımındaki kart (dakikalar sonra) aynı oturumda yeniden gelir
+    if (c.f.due - now < 30 * MIN) { R.again.add(c.id); R.q.splice(Math.min(R.i + 1 + Math.max(3, Math.round((c.f.due - now) / MIN)), R.q.length), 0, c.id); }
+    R.i++; showCard();
+  }
+  function finish() {
+    R.phase = 'idle';
+    $('#cd-run').classList.add('hidden');
+    const r = R.results, know = r.filter(x => x.g > 1).length;
+    $('#cd-done').innerHTML = `<h2>Oturum bitti</h2><div class="tiles" style="margin-top:14px">
+      <div class="tile"><div class="v">${r.length}</div><div class="k">Kart</div></div>
+      <div class="tile"><div class="v">${know}</div><div class="k">Hatırladığın</div></div>
+      <div class="tile"><div class="v">${r.length - know}</div><div class="k">Bilemediğin</div></div></div>
+      <p class="muted">Bilemediklerin birkaç dakika ve sonra yarın yeniden gelecek. Unutmak öğrenmenin parçası.</p>
+      <p style="margin-top:18px"><button class="btn primary" id="cd-back-home">Tamam</button></p>`;
+    $('#cd-done').classList.remove('hidden');
+    $('#cd-back-home').onclick = () => { $('#cd-done').classList.add('hidden'); $('#cd-setup').classList.remove('hidden'); renderHome(); };
+    renderHome(); X.onChange && X.onChange();
+  }
+
+  // ---------------------------------------------------------------------
+  // yedek birleştirme (app.js kullanır)
+  // ---------------------------------------------------------------------
+  const TEXT_KEYS = ['deck', 'key', 'dv', 'ord', 'ders', 'konu', 'front', 'back', 'note', 'ref', 'img', 'hl', 'edited', 'deleted', 'created', 'updated'];
+  const lastT = (c) => Math.max(c.f ? c.f.last || 0 : 0, c.resetAt || 0, ...c.history.map(h => h.t));
+  function merge(o, n) {
+    if (!o) return n;
+    const resetAt = Math.max(o.resetAt || 0, n.resetAt || 0);
+    const hs = new Map([...o.history, ...n.history].filter(h => h.t > resetAt).map(h => [h.t + '|' + h.g, h]));
+    const out = { ...o, history: [...hs.values()].sort((a, b) => a.t - b.t) };
+    if (resetAt) out.resetAt = resetAt;
+    const m = (n.updated || 0) > (o.updated || 0) ? n : o, s = lastT(n) > lastT(o) ? n : o;
+    TEXT_KEYS.forEach(k => { if (k in m) out[k] = m[k]; });
+    out.f = s.f; out.lapses = s.lapses;
+    return normalize(out);
+  }
+  function prepareRestore(incoming) {
+    if (incoming == null) return { writes: [], added: [], prev: [] };
+    if (!Array.isArray(incoming) || incoming.some(c => !c || typeof c.id !== 'string' || !c.id)) throw new Error('Yedekteki kart kayıtları bozuk');
+    const cur = new Map(C.map(c => [c.id, c])), writes = [], added = [], prev = [];
+    for (const raw of incoming) {
+      const n = normalize(JSON.parse(JSON.stringify(raw))), o = cur.get(n.id);
+      if (o) prev.push(o); else added.push(n.id);
+      writes.push(merge(o, n));
+    }
+    return { writes, added, prev };
+  }
+
+  async function init(ctx) {
+    X = ctx;
+    const p = await DB.getMeta('cardPrefs', null);
+    if (p && typeof p === 'object') P = { newPerDay: num(p.newPerDay, 20), retention: Math.min(0.97, Math.max(0.7, num(p.retention, 0.9))) };
+    F = FSRS.create({ retention: P.retention, dayAlign: X.dayStart });
+    await reload();
+  }
+  window.Cards = {
+    init, reload, renderHome, prepareRestore, merge,
+    all: () => C, dueCount: () => live().filter(c => isDue(c)).length, count: () => live().length,
+    busy: () => R.phase !== 'idle'
+  };
+})();

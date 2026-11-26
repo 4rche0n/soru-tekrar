@@ -1,9 +1,10 @@
 /* IndexedDB katmanı.
    Depolar: questions (soru bilgisi + geçmiş, resimsiz), images (soru resmi, Blob),
    books (kitap sayfa dizini), bookfiles (kitap PDF'i), meta (ayarlar, favoriler, yedek tarihi).
-   Sürüm 3: resimler sorulardan ayrıldı (bellek ve hız için); eski kayıtlar otomatik taşınır. */
+   Sürüm 3: resimler sorulardan ayrıldı (bellek ve hız için); eski kayıtlar otomatik taşınır.
+   Sürüm 4: cards (bilgi kartları, FSRS ile tekrar) deposu eklendi; var olan veriye dokunulmaz. */
 (function (global) {
-  const NAME = 'soru-tekrar', VER = 3;
+  const NAME = 'soru-tekrar', VER = 4;
   let dbp = null;
 
   function dataURLToBlob(u) {
@@ -20,7 +21,7 @@
       const r = indexedDB.open(NAME, VER);
       r.onupgradeneeded = (ev) => {
         const db = r.result, tx = r.transaction;
-        for (const [n, key] of [['questions', 'id'], ['books', 'id'], ['bookfiles', 'id'], ['images', 'id'], ['meta', 'key']])
+        for (const [n, key] of [['questions', 'id'], ['books', 'id'], ['bookfiles', 'id'], ['images', 'id'], ['meta', 'key'], ['cards', 'id']])
           if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: key });
         if (ev.oldVersion > 0 && ev.oldVersion < 3) {
           // v1/v2 → v3: resmi ayrı depoya taşı, tekrar verisini yeni modele çevir
@@ -68,7 +69,7 @@
 
   const meta = store('meta');
   global.DB = Object.assign(store('questions'), {
-    books: store('books'), bookfiles: store('bookfiles'), images: store('images'), meta,
+    books: store('books'), bookfiles: store('bookfiles'), images: store('images'), cards: store('cards'), meta,
     getMeta: async (key, def) => { const r = await meta.get(key); return r ? r.value : def; },
     setMeta: (key, value) => meta.put({ key, value }),
     // soru + resim tek işlemde (yarım kayıt kalmaz)
@@ -78,19 +79,20 @@
     }),
     // geri yükleme: sorular, resimler, kitaplar ve ayarlar TEK işlemde yazılır.
     // Herhangi bir hata (ör. yer kalmadı) olursa hiçbiri yazılmaz.
-    applyRestore: ({ questions = [], books = [], meta = [] }) => tx(['questions', 'images', 'books', 'meta'], 'readwrite', t => {
-      const qs = t.objectStore('questions'), im = t.objectStore('images'), bs = t.objectStore('books'), ms = t.objectStore('meta');
+    applyRestore: ({ questions = [], books = [], meta = [], cards = [] }) => tx(['questions', 'images', 'books', 'meta', 'cards'], 'readwrite', t => {
+      const qs = t.objectStore('questions'), im = t.objectStore('images'), bs = t.objectStore('books'), ms = t.objectStore('meta'), cs = t.objectStore('cards');
       for (const { q, blob } of questions) { qs.put(q); if (blob) im.put({ id: q.id, blob }); }
-      books.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m));
+      books.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); cards.forEach(c => cs.put(c));
     }),
     // geri yüklemeyi geri alma: silinecekler, geri konacak kayıtlar ve resimler tek işlemde
-    applyUndo: ({ delQ = [], putQ = [], putImg = [], delImg = [], delBooks = [], putBooks = [], meta = [], delMeta = [] }) => tx(['questions', 'images', 'books', 'meta'], 'readwrite', t => {
-      const qs = t.objectStore('questions'), im = t.objectStore('images'), bs = t.objectStore('books'), ms = t.objectStore('meta');
+    applyUndo: ({ delQ = [], putQ = [], putImg = [], delImg = [], delBooks = [], putBooks = [], meta = [], delMeta = [], delCards = [], putCards = [] }) => tx(['questions', 'images', 'books', 'meta', 'cards'], 'readwrite', t => {
+      const qs = t.objectStore('questions'), im = t.objectStore('images'), bs = t.objectStore('books'), ms = t.objectStore('meta'), cs = t.objectStore('cards');
+      delCards.forEach(id => cs.delete(id)); putCards.forEach(c => cs.put(c));
       delQ.forEach(id => { qs.delete(id); im.delete(id); }); putQ.forEach(q => qs.put(q)); putImg.forEach(r => im.put(r)); delImg.forEach(id => im.delete(id));
       delBooks.forEach(id => bs.delete(id)); putBooks.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); delMeta.forEach(k => ms.delete(k));
     }),
     deleteQuestionHard: (id) => tx(['questions', 'images'], 'readwrite', t => { t.objectStore('questions').delete(id); t.objectStore('images').delete(id); }),
-    clearAll: () => tx(['questions', 'images', 'books', 'bookfiles', 'meta'], 'readwrite', t => { for (const n of ['questions', 'images', 'books', 'bookfiles', 'meta']) t.objectStore(n).clear(); }),
+    clearAll: () => tx(['questions', 'images', 'books', 'bookfiles', 'meta', 'cards'], 'readwrite', t => { for (const n of ['questions', 'images', 'books', 'bookfiles', 'meta', 'cards']) t.objectStore(n).clear(); }),
     dataURLToBlob
   });
 })(window);

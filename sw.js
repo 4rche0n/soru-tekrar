@@ -4,11 +4,14 @@
    - Yeni sürüm arka planda TAMAMEN ve taze (?v=SÜRÜM) indirilir; bir dosya bile eksikse kurulum iptal olur, eski sürüm sürer.
    - Yeni sürüm bekler; kullanıcı "Güncelle"ye dokunduğunda ya da uygulamaya yarım iş yokken geri döndüğünde devreye girer.
    VERSION, surum-guncelle.ps1 ile dosyaların içeriğinden otomatik üretilir; elle değiştirme. */
-const VERSION = 'ce77454ccdab';
+const VERSION = 'e522e51ce9db';
 // önbellek adı kurulumun adresini (scope) de içerir: aynı sitedeki başka bir kurulumun önbelleğine dokunulmaz
 const PREFIX = 'soru-tekrar:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'db.js', 'catalog.js', 'zip.js', 'pad.js', 'detect.js', 'manifest.webmanifest',
+  'fsrs.js', 'cards.js', 'decks/tyt-biyoloji.json',
+  'decks/img/hayvan-hucresi.svg', 'decks/img/bitki-hucresi.svg', 'decks/img/mitokondri-kloroplast.svg', 'decks/img/hucre-zari.svg',
+  'decks/img/nukleotit-aminoasit.svg', 'decks/img/ortamlar.svg', 'decks/img/enzim-grafikleri.svg',
   'vendor/pdfjs4.min.js', 'vendor/pdfjs4.worker.min.js', 'vendor/perfect-freehand.js', 'fonts/inter-latin.woff2', 'fonts/inter-latin-ext.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

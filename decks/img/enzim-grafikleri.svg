@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" font-family="Inter, Arial, sans-serif">
+  <title>Enzim aktivitesi grafikleri</title>
+  <rect width="640" height="340" rx="18" fill="#ffffff"/>
+  <g font-size="14" font-weight="600" fill="#6b7286" text-anchor="middle">
+    <text x="170" y="320">Sıcaklık</text><text x="470" y="320">Substrat miktarı</text>
+    <text x="30" y="160" transform="rotate(-90 30 160)">Tepkime hızı</text><text x="330" y="160" transform="rotate(-90 330 160)">Tepkime hızı</text>
+    <text x="170" y="30">A</text><text x="470" y="30">B</text>
+  </g>
+  <g stroke="#3d4456" stroke-width="3" fill="none">
+    <path d="M50 50 V290 H290"/><path d="M350 50 V290 H600"/>
+  </g>
+  <!-- A: optimum eğrisi -->
+  <path d="M60 282 C120 270 150 160 196 92 C210 76 222 82 230 110 C240 150 250 240 262 284" fill="none" stroke="#c4552c" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="208" y1="84" x2="208" y2="290" stroke="#c4552c" stroke-width="2" stroke-dasharray="6 5"/>
+  <!-- B: doygunluk -->
+  <path d="M360 286 C400 180 430 120 480 104 C520 94 560 92 590 92" fill="none" stroke="#2f6fa8" stroke-width="4.5" stroke-linecap="round"/>
+  <g font-size="20" font-weight="800" fill="#141824" text-anchor="middle">
+    <text x="208" y="310">t</text>
+    <text x="248" y="180">P</text>
+    <text x="560" y="80">S</text>
+  </g>
+</svg>

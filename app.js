@@ -136,6 +136,7 @@
     if (view === 'stats') renderStats();
     if (view === 'study') { updateStudyCount(); updateHome(); }
     if (view === 'backup') renderBackup();
+    if (view === 'cards' && window.Cards) Cards.renderHome();
     window.scrollTo({ top: 0 });
   }
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
@@ -279,6 +280,7 @@
     const doneToday = L.reduce((s, q) => s + q.history.filter(h => dayKey(h.t) === today).length, 0);
     const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
     $('#st-today').innerHTML = L.length ? tile(L.filter(isDue).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün çözülen') + tile(streak() + ' gün', 'Seri') + tile(L.length, 'Toplam soru') : '';
+    if (window.Cards && Cards.count()) $('#st-today').insertAdjacentHTML('beforeend', `<button class="tile tile-link" data-go="cards"><div class="v">${Cards.dueCount()}</div><div class="k">Bekleyen kart →</div></button>`);
     // yedek hatırlatıcı
     const ban = $('#backup-banner'), age = Date.now() - (BACKUP.last || 0);
     const need = L.length && BACKUP.changes > 0 && (!BACKUP.last || age > 7 * DAY || BACKUP.changes >= 60);
@@ -286,6 +288,7 @@
     if (need) ban.innerHTML = `<span>${BACKUP.last ? `Son yedeğin ${Math.floor(age / DAY)} gün önce alındı` : 'Henüz hiç yedek almadın'} · ${BACKUP.changes} değişiklik yedekte değil.</span><button class="btn primary" id="ban-go">Şimdi yedek al</button>`;
   }
   $('#backup-banner').addEventListener('click', e => { if (e.target.closest('#ban-go')) exportBackup(); });
+  $('#st-today').addEventListener('click', e => { if (e.target.closest('[data-go=cards]')) show('cards'); });
   $('#st-ders').addEventListener('change', () => { refreshKonu('#st-ders', '#st-konu'); updateStudyCount(); });
   $('#st-konu').addEventListener('change', updateStudyCount);
   $('#st-mode').addEventListener('change', updateStudyCount);
@@ -1202,17 +1205,18 @@
       const r = await DB.images.get(q.id); if (!r || !r.blob) continue;
       const name = `img/${++n}.jpg`; imgMap[q.id] = name; entries.push({ name, data: r.blob });
     }
-    entries.unshift({ name: 'data.json', data: JSON.stringify({ app: 'soru-tekrar', v: 3, exported: Date.now(), questions: qs, books, prefs: PREFS, imgMap }) });
-    return { blob: await Zip.write(entries, onProgress), qs, n };
+    const cards = await DB.cards.all();
+    entries.unshift({ name: 'data.json', data: JSON.stringify({ app: 'soru-tekrar', v: 4, exported: Date.now(), questions: qs, books, prefs: PREFS, imgMap, cards }) });
+    return { blob: await Zip.write(entries, onProgress), qs, n, cards };
   }
   async function exportBackup() {
     const st = $('#bk-status');
     try {
       st.textContent = 'Yedek hazırlanıyor…';
-      const { blob, qs, n } = await buildBackup((i, t) => { st.textContent = `Yedek hazırlanıyor… ${i}/${t}`; });
+      const { blob, qs, n, cards } = await buildBackup((i, t) => { st.textContent = `Yedek hazırlanıyor… ${i}/${t}`; });
       const fname = `soru-tekrar-yedek-${new Date().toISOString().slice(0, 10)}.zip`;
       const file = new File([blob], fname, { type: 'application/zip' });
-      const info = `${qs.length} soru, ${n} resim (${(blob.size / 1048576).toFixed(1)} MB)`;
+      const info = `${qs.length} soru, ${n} resim${cards.length ? `, ${cards.length} kart` : ''} (${(blob.size / 1048576).toFixed(1)} MB)`;
       const done = async () => {
         BACKUP = { last: Date.now(), changes: 0 }; await DB.setMeta('backup', BACKUP);
         st.textContent = `Yedek alındı: ${info}.`; updateHome(); renderBackup();
@@ -1301,6 +1305,7 @@
         const old = BOOKS.find(x => x.id === b.id);
         if (!old || (b.updated || 0) > (old.updated || 0)) { bookWrites.push(old ? { ...b, hasFile: old.hasFile } : { ...b, hasFile: false }); old ? prevBooks.push(old) : addedBooks.push(b.id); }
       }
+      const cardPrep = Cards.prepareRestore(data.cards); // bilgi kartları (eski yedeklerde yok)
       const prevPrefs = JSON.parse(JSON.stringify(PREFS)), newPrefs = JSON.parse(JSON.stringify(PREFS));
       if (data.prefs) {
         for (const k of ['ders', 'kaynak', 'konu']) { newPrefs.fav[k] = uniq([...newPrefs.fav[k], ...(data.prefs.fav?.[k] || [])]); newPrefs.recent[k] = uniq([...newPrefs.recent[k], ...(data.prefs.recent?.[k] || [])]).slice(0, 12); }
@@ -1311,20 +1316,22 @@
       // written: bu geri yüklemenin yazdığı her kaydın damgası; geri alırken "sonradan değişmiş mi" kesin anlaşılır
       writes.forEach(w => { w.q.rv = now; });
       bookWrites.forEach(b => { b.rv = now; });
-      const restorePoint = { t: now, added, prevQ, prevImg, addedImg, addedBooks, prevBooks, prevPrefs, newPrefs: JSON.stringify(newPrefs) };
+      cardPrep.writes.forEach(c => { c.rv = now; });
+      const restorePoint = { t: now, added, prevQ, prevImg, addedImg, addedBooks, prevBooks, prevPrefs, newPrefs: JSON.stringify(newPrefs), addedCards: cardPrep.added, prevCards: cardPrep.prev };
 
       // 2) YAZMA — tek işlem: ya hepsi yazılır ya hiçbiri
       st.textContent = 'Geri yükleniyor…';
-      await DB.applyRestore({ questions: writes, books: bookWrites, meta: [{ key: 'prefs', value: newPrefs }, { key: 'restorePoint', value: restorePoint }] });
+      await DB.applyRestore({ questions: writes, books: bookWrites, cards: cardPrep.writes, meta: [{ key: 'prefs', value: newPrefs }, { key: 'restorePoint', value: restorePoint }] });
       PREFS = newPrefs;
       imgCache.forEach((u) => URL.revokeObjectURL(u)); imgCache.clear();
-      await reload(); await loadBooks();
-      st.textContent = `Geri yüklendi: ${added.length} yeni soru, ${prevQ.length} soru birleştirildi, ${imgs} resim${bookWrites.length ? `, ${bookWrites.length} kitap dizini` : ''}.` + ((data.books || []).length ? ' Kitaplardan yeni bölüm eklemek için kitap PDF\'ini bu cihazda bir kez seçmen gerekebilir.' : '');
+      await reload(); await loadBooks(); await Cards.reload();
+      st.textContent = `Geri yüklendi: ${added.length} yeni soru, ${prevQ.length} soru birleştirildi, ${imgs} resim${bookWrites.length ? `, ${bookWrites.length} kitap dizini` : ''}${cardPrep.writes.length ? `, ${cardPrep.writes.length} kart` : ''}.` + ((data.books || []).length ? ' Kitaplardan yeni bölüm eklemek için kitap PDF\'ini bu cihazda bir kez seçmen gerekebilir.' : '');
       renderBackup();
     } catch (err) { console.error(err); st.textContent = 'Geri yüklenemedi: ' + err.message + ' (Hiçbir şey değiştirilmedi.)'; }
   });
   $('#bk-undo').addEventListener('click', async () => {
     const rp = await DB.getMeta('restorePoint', null); if (!rp || !rp.added) return;
+    if (Cards.busy()) return toast('Önce kart oturumunu bitir.');
     if (!confirm(`${new Date(rp.t).toLocaleString('tr-TR')} tarihli geri yükleme geri alınsın mı? Geri yüklemeden sonra üzerinde çalıştığın sorulara dokunulmaz.`)) return;
     // geri yüklemeden SONRA değiştirilen (çözülen, düzenlenen) kayıtlar korunur
     const cur = new Map(Q.map(q => [q.id, q]));
@@ -1344,18 +1351,21 @@
     // ayarlar: geri yüklemeden sonra değiştirilmediyse eski haline döner (değiştiyse sonraki hali korunur)
     const prefsSame = JSON.stringify(PREFS) === rp.newPrefs;
     const undoMeta = prefsSame ? [{ key: 'prefs', value: rp.prevPrefs }] : [];
-    await DB.applyUndo({ delQ, putQ, putImg, delBooks, putBooks, meta: undoMeta, delMeta: ['restorePoint'], delImg });
+    // kartlar: aynı kural (geri yüklemeden sonra çalışılan kart korunur)
+    const cmap = new Map(Cards.all().map(c => [c.id, c])), cardUntouched = (id) => cmap.get(id) && cmap.get(id).rv === rp.t;
+    const delCards = (rp.addedCards || []).filter(cardUntouched), putCards = (rp.prevCards || []).filter(c => cardUntouched(c.id));
+    await DB.applyUndo({ delQ, putQ, putImg, delBooks, putBooks, meta: undoMeta, delMeta: ['restorePoint'], delImg, delCards, putCards });
     if (prefsSame) PREFS = rp.prevPrefs;
     imgCache.forEach((u) => URL.revokeObjectURL(u)); imgCache.clear();
-    await reload(); await loadBooks(); renderBackup();
+    await reload(); await loadBooks(); await Cards.reload(); renderBackup();
     toast('Geri yükleme geri alındı.' + (kept ? ` Sonradan üzerinde çalıştığın ${kept} soru korundu.` : ''), 5000);
   });
   $('#bk-wipe').addEventListener('click', async () => {
-    const t = prompt('Tüm sorular, geçmiş ve kitaplar silinecek. Onaylamak için SİL yaz.');
+    const t = prompt('Tüm sorular, kartlar, geçmiş ve kitaplar silinecek. Onaylamak için SİL yaz.');
     if (!t || t.trim().toLocaleUpperCase('tr') !== 'SİL') return toast('Silme iptal edildi.');
     await DB.clearAll(); bookPdfCache.clear(); imgCache.forEach(u => URL.revokeObjectURL(u)); imgCache.clear();
     BACKUP = { last: 0, changes: 0 };
-    await reload(); await loadBooks(); renderBackup(); toast('Tüm veriler silindi.');
+    await reload(); await loadBooks(); await Cards.reload(); renderBackup(); toast('Tüm veriler silindi.');
   });
 
   // ---------------------------------------------------------------------
@@ -1377,7 +1387,7 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     let applying = false; // sayfa SADECE bilerek uygulanan güncellemede yenilenir (ilk kurulumda değil)
     // meşgul: çalışma oturumu, içe aktarma incelemesi, açık pencere ya da süren tarama/kitap okuma/kaydetme (düğmesi kilitli)
-    const busy = () => S.phase !== 'idle' || !!IM || PH.busy || !!PH.work || !$('#modal').classList.contains('hidden') || !$('#viewer').classList.contains('hidden') ||
+    const busy = () => S.phase !== 'idle' || (window.Cards && Cards.busy()) || !!IM || PH.busy || !!PH.work || !$('#modal').classList.contains('hidden') || !$('#viewer').classList.contains('hidden') ||
       $('#im-run').disabled || $('#ba-run').disabled || $('#im-save').disabled && !$('#im-review').classList.contains('hidden');
     let autoApplyUntil = 0; // uygulamaya dönüşte başlayan kontrol kısa süre içinde yeni sürüm bulursa, boştaysa hemen uygula
     const apply = (w) => { if (!w || applying) return; applying = true; w.postMessage('skipWaiting'); };
@@ -1418,6 +1428,7 @@
       const pl = await DB.getMeta('photoLast', null); if (pl && typeof pl === 'object') PH.last = pl;
       Q = await DB.all(); await purgeTrash();
       await reload(); await loadBooks();
+      await Cards.init({ esc, toast, openModal, closeModal, dayStart, dayKey, markChanged, fmtDays, onChange: updateHome });
       show('study');
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (e) {

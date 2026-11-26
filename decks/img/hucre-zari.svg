@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="Inter, Arial, sans-serif">
+  <title>Hücre zarı (akıcı mozaik model)</title>
+  <rect width="640" height="330" rx="18" fill="#ffffff"/>
+  <g font-size="14" font-weight="600" fill="#6b7286"><text x="24" y="70">Hücre dışı</text><text x="24" y="316">Hücre içi (sitoplazma)</text></g>
+  <defs>
+    <g id="pl">
+      <path d="M-3 9 q-4 20 1 40 M3 9 q5 20 -1 40" fill="none" stroke="#d1a04a" stroke-width="3" stroke-linecap="round"/>
+      <circle r="10" fill="#4a8cc7"/>
+    </g>
+    <g id="pl2">
+      <path d="M-3 -9 q-4 -20 1 -40 M3 -9 q5 -20 -1 -40" fill="none" stroke="#d1a04a" stroke-width="3" stroke-linecap="round"/>
+      <circle r="10" fill="#4a8cc7"/>
+    </g>
+  </defs>
+  <!-- iki fosfolipit tabakası: kuyruklar ortada buluşur -->
+  <g>
+    <use href="#pl" x="40" y="130"/><use href="#pl" x="64" y="130"/><use href="#pl" x="88" y="130"/><use href="#pl" x="112" y="130"/><use href="#pl" x="136" y="130"/>
+    <use href="#pl" x="248" y="130"/><use href="#pl" x="272" y="130"/><use href="#pl" x="296" y="130"/><use href="#pl" x="320" y="130"/><use href="#pl" x="344" y="130"/><use href="#pl" x="368" y="130"/>
+    <use href="#pl" x="490" y="130"/><use href="#pl" x="514" y="130"/><use href="#pl" x="562" y="130"/><use href="#pl" x="586" y="130"/><use href="#pl" x="610" y="130"/>
+  </g>
+  <g>
+    <use href="#pl2" x="40" y="232"/><use href="#pl2" x="64" y="232"/><use href="#pl2" x="88" y="232"/><use href="#pl2" x="112" y="232"/><use href="#pl2" x="136" y="232"/>
+    <use href="#pl2" x="248" y="232"/><use href="#pl2" x="272" y="232"/><use href="#pl2" x="296" y="232"/><use href="#pl2" x="320" y="232"/><use href="#pl2" x="344" y="232"/><use href="#pl2" x="368" y="232"/>
+    <use href="#pl2" x="490" y="232"/><use href="#pl2" x="514" y="232"/><use href="#pl2" x="538" y="232"/><use href="#pl2" x="562" y="232"/><use href="#pl2" x="586" y="232"/><use href="#pl2" x="610" y="232"/>
+  </g>
+  <!-- kanal proteini (ortasında açıklık) -->
+  <g fill="#9d7fe0" stroke="#5b3fb0" stroke-width="3">
+    <rect x="160" y="110" width="30" height="142" rx="14"/><rect x="204" y="110" width="30" height="142" rx="14"/>
+  </g>
+  <!-- glikoprotein: protein + karbonhidrat zinciri -->
+  <path d="M400 112 C392 140 392 220 404 250 C420 264 452 264 462 248 C474 220 474 140 466 112 C456 94 410 94 400 112 Z" fill="#9d7fe0" stroke="#5b3fb0" stroke-width="3"/>
+  <g fill="#f2b33d" stroke="#b07a10" stroke-width="2">
+    <circle cx="432" cy="88" r="7"/><circle cx="424" cy="72" r="7"/><circle cx="436" cy="57" r="7"/><circle cx="450" cy="70" r="7"/>
+  </g>
+  <!-- kolesterol: üst tabakanın kuyrukları arasında -->
+  <g transform="translate(538 150)" fill="#f7d36b" stroke="#a07a00" stroke-width="2.5">
+    <path d="M-9 -12 l9 -5 9 5 v10 l-9 5 -9 -5 Z"/><path d="M-9 8 l9 -5 9 5 v10 l-9 5 -9 -5 Z"/>
+  </g>
+  <!-- numaralar -->
+  <g font-size="19" font-weight="700" text-anchor="middle" stroke="#3d4456" stroke-width="2">
+    <g data-n="1"><line x1="88" y1="122" x2="88" y2="44"/><circle cx="88" cy="30" r="16" fill="#fff"/><text x="88" y="37" fill="#141824" stroke="none">1</text></g>
+    <g data-n="2"><line x1="293" y1="164" x2="262" y2="44"/><circle cx="262" cy="30" r="16" fill="#fff"/><text x="262" y="37" fill="#141824" stroke="none">2</text></g>
+    <g data-n="3"><line x1="197" y1="200" x2="197" y2="284"/><circle cx="197" cy="296" r="16" fill="#fff"/><text x="197" y="303" fill="#141824" stroke="none">3</text></g>
+    <g data-n="4"><line x1="446" y1="66" x2="520" y2="34"/><circle cx="532" cy="30" r="16" fill="#fff"/><text x="532" y="37" fill="#141824" stroke="none">4</text></g>
+    <g data-n="5"><line x1="538" y1="158" x2="600" y2="290"/><circle cx="606" cy="300" r="16" fill="#fff"/><text x="606" y="307" fill="#141824" stroke="none">5</text></g>
+  </g>
+</svg>
