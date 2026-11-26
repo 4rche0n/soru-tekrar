@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Inter, Arial, sans-serif">
-  <title>Nükleotit ve amino asit</title>
+  <title>Şema: A ve B</title>
   <rect width="640" height="360" rx="18" fill="#ffffff"/>
   <g font-size="15" font-weight="600" fill="#6b7286" text-anchor="middle"><text x="160" y="336">A</text><text x="470" y="336">B</text></g>
   <!-- A: nükleotit -->

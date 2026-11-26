@@ -2,7 +2,8 @@
    Resmî py-fsrs 6.3.3 (open-spaced-repetition) Scheduler.review_card'ın birebir JavaScript karşılığı;
    testler/fsrs-ref/karsilastir.* ile referansa karşı doğrulanır.
    Kart durumu: { st: 1 öğrenme | 2 tekrar | 3 yeniden öğrenme, step, s: kalıcılık (gün), d: zorluk (1–10), due, last } (zamanlar ms).
-   Not: tek fark isteğe bağlı `dayAlign`: tekrar durumundaki kart, aralık bittiği günün başında (gece 04:00) açılır. */
+   Not: tek fark isteğe bağlı `dayAlign`: tekrar durumundaki kart, aralık bittiği günün başında (gece 04:00) açılır
+   ve geçen süre takvim günü farkıyla sayılır (dayAlign verilmezse py-fsrs ile birebir aynı). */
 (function (root) {
   'use strict';
   const W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
@@ -28,9 +29,11 @@
     const initD = (g, clamp) => { const d = w[4] - Math.exp(w[5] * (g - 1)) + 1; return clamp ? clampD(d) : d; };
     // Python timedelta.days: aşağı yuvarlanmış tam gün
     const wholeDays = (ms) => Math.floor(ms / DAY);
+    // geçen gün: dayAlign varsa takvim günü farkı (Anki gibi: 23:00'te bakılıp ertesi sabah açılan kart 1 gün sayılır)
+    const elapsed = (now, last) => dayAlign ? Math.round((dayAlign(now) - dayAlign(last)) / DAY) : wholeDays(now - last);
     const retrievability = (c, now) => {
       if (c.last == null || c.s == null) return 0;
-      const t = Math.max(0, wholeDays(now - c.last));
+      const t = Math.max(0, elapsed(now, c.last));
       return Math.pow(1 + FACTOR * t / c.s, DECAY);
     };
     const pyRound = (x) => { // Python round(): yarımlarda çifte yuvarlar
@@ -69,7 +72,7 @@
     function review(c, g, now = Date.now()) {
       if (![AGAIN, HARD, GOOD, EASY].includes(g)) throw new Error('Geçersiz puan: ' + g);
       c = { st: LEARNING, step: 0, s: null, d: null, due: now, last: null, ...(c || {}) };
-      const since = c.last != null ? wholeDays(now - c.last) : null;
+      const since = c.last != null ? elapsed(now, c.last) : null;
       let ivlMs = null, ivlDays = null; // biri dolar: dakika adımı ya da gün aralığı
       const toReview = () => { c.st = REVIEW; c.step = null; ivlDays = nextInterval(c.s); };
       const steps = c.st === LEARNING ? learning : relearning;

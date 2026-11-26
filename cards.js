@@ -12,7 +12,7 @@
     { id: 'tyt-bio', file: 'decks/tyt-biyoloji.json', title: 'TYT Biyoloji', desc: '9. sınıf: Yaşam Bilimi Biyoloji ve Hücre üniteleri' }
   ];
   const GRADES = [
-    { g: 1, cls: 'again', label: 'Bilemedim' }, { g: 2, cls: 'hard', label: 'Zorlandım' },
+    { g: 1, cls: 'again', label: 'Bilemedim' }, { g: 2, cls: 'hard', label: 'Zor hatırladım' },
     { g: 3, cls: 'good', label: 'Bildim' }, { g: 4, cls: 'easy', label: 'Çok kolay' }];
 
   let X = null;            // app.js'ten gelen yardımcılar
@@ -57,8 +57,9 @@
   const isNew = (c) => !c.f;
   const isDue = (c, now = Date.now()) => !!c.f && c.f.due <= now;
   const today = () => X.dayKey(Date.now());
-  const firstDay = (c) => c.history.length ? X.dayKey(c.history[0].t) : null;
-  const newToday = () => live().filter(c => firstDay(c) === today()).length;
+  // yeni kart kotası: bugün ilk kez (ya da sıfırlandıktan sonra ilk kez) çalışılanlar; sonradan silinenler de sayılır
+  const firstDay = (c) => { const h = c.history.find(x => x.t > (c.resetAt || 0)); return h ? X.dayKey(h.t) : null; };
+  const newToday = () => C.filter(c => firstDay(c) === today()).length;
   const newLeft = () => Math.max(0, P.newPerDay - newToday());
   const byFilter = () => { const d = $('#cd-ders').value, k = $('#cd-konu').value; return live().filter(c => (!d || c.ders === d) && (!k || c.konu === k)); };
   const deckOrder = (a, b) => (a.deck || '').localeCompare(b.deck || '') || a.ord - b.ord || a.created - b.created;
@@ -93,23 +94,28 @@
     while (j < fresh.length) out.push(fresh[j++].id);
     return out;
   }
+  // son 30 günde, vadesi gelmiş (tekrar durumundaki) kartlarda doğru hatırlama oranı
   function retention() {
-    const h = live().flatMap(c => c.history.filter(x => x.rev)); // rev: tekrar durumundaki kartın değerlendirmesi
+    const from = Date.now() - 30 * DAY;
+    const h = live().flatMap(c => c.history.filter(x => x.rev && x.t > from));
     return h.length >= 20 ? Math.round(h.filter(x => x.g > 1).length / h.length * 100) + '%' : '–';
   }
-  function renderHome() {
+  function renderTop() {
     if (!X) return;
     const L = live(), q = queue(), now = Date.now();
     const dueN = byFilter().filter(c => isDue(c, now)).length, newN = Math.min(newLeft(), byFilter().filter(isNew).length);
     $('#cd-count').textContent = L.length ? (q.length ? `Bugün ${dueN} tekrar + ${newN} yeni kart` : 'Bugünlük kart bitti. Yarın görüşürüz.') : 'Henüz kart yok. Aşağıdan hazır bir deste ekle ya da kendi kartını yaz.';
     $('#cd-start').disabled = !q.length;
-    const doneToday = L.reduce((s, c) => s + c.history.filter(h => X.dayKey(h.t) === today()).length, 0);
+    const doneToday = L.filter(c => c.history.some(h => X.dayKey(h.t) === today())).length;
     const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
-    $('#cd-today').innerHTML = L.length ? tile(L.filter(c => isDue(c, now)).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün bakılan') +
-      tile(L.filter(c => !isNew(c)).length + ' / ' + L.length, 'Başlanan kart') + tile(retention(), 'Hatırlama oranı') : '';
+    $('#cd-today').innerHTML = L.length ? tile(L.filter(c => isDue(c, now)).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün çalışılan kart') +
+      tile(L.filter(c => !isNew(c)).length + ' / ' + L.length, 'Başlanan kart') + tile(retention(), 'Hatırlama (son 30 gün)') : '';
     $('#cd-newlim').value = String(P.newPerDay);
-    renderDecks(); renderList(true);
   }
+  function renderHome() { if (!X) return; renderTop(); renderDecks(); renderList(true); }
+  // ekran açık beklerken vadesi gelen kartlar ve 04:00 gün dönümü için sayaçları tazele
+  const tick = () => { if (X && R.phase === 'idle' && document.visibilityState === 'visible' && $('#view-cards').classList.contains('active')) renderTop(); };
+  document.addEventListener('visibilitychange', tick); setInterval(tick, 60000);
   $('#cd-ders').addEventListener('change', () => { refreshFilters(); renderHome(); });
   $('#cd-konu').addEventListener('change', renderHome);
   $('#cd-newlim').addEventListener('change', async () => { P.newPerDay = +$('#cd-newlim').value; await DB.setMeta('cardPrefs', P); renderHome(); });
@@ -218,7 +224,7 @@
       X.closeModal(); await reload();
     };
     $('#ce-reset').onclick = async () => { if (!confirm('Bu kartın tekrar durumu sıfırlansın mı? Yeni kart gibi baştan başlar.')) return; c.f = null; c.lapses = 0; c.resetAt = Date.now(); await save(c); X.closeModal(); await reload(); };
-    $('#ce-del').onclick = async () => { if (!confirm('Bu kart silinsin mi?')) return; c.deleted = Date.now(); await save(c); X.closeModal(); await reload(); X.toast('Kart silindi.'); };
+    $('#ce-del').onclick = async () => { if (!confirm('Bu kart silinsin mi?')) return; c.deleted = Date.now(); if (c.deck) c.edited = true; /* deste güncellemesi geri getirmesin */ await save(c); X.closeModal(); await reload(); X.toast('Kart silindi.'); };
   }
 
   // ---------------------------------------------------------------------
@@ -231,6 +237,9 @@
   $('#cd-start').addEventListener('click', () => {
     R.q = queue(); R.i = 0; R.results = []; R.again = new Set();
     if (!R.q.length) return;
+    // önceki oturumdan kalan, birkaç dakika içinde vadesi dolacak öğrenme adımları da bu oturuma alınır
+    const now = Date.now();
+    byFilter().filter(c => c.f && c.f.st !== 2 && c.f.due > now && c.f.due - now < 30 * MIN).forEach(c => R.q.push(c.id));
     $('#cd-setup').classList.add('hidden'); $('#cd-done').classList.add('hidden'); $('#cd-run').classList.remove('hidden');
     showCard();
   });
@@ -242,13 +251,38 @@
     if (e.target.matches('input, select, textarea')) return;
     if (R.phase === 'front' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
     else if (R.phase === 'back' && ['1', '2', '3', '4'].includes(e.key)) grade(+e.key);
-    else if (R.phase === 'back' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); grade(3); }
   });
 
+  // sıradaki hazır kart: yeni kart ya da vadesi gelmiş kart. Dakika adımındaki kart vaktinden önce gösterilmez
+  // (birkaç saniye sonra tekrar sormak kısa süreli belleği ölçer, kalıcı öğrenmeyi değil).
+  let waitT = null;
+  function pickNext() {
+    const now = Date.now();
+    for (let j = R.i; j < R.q.length; j++) {
+      const c = C.find(x => x.id === R.q[j] && !x.deleted);
+      if (!c) continue;
+      if (!c.f || c.f.due <= now + 15000) { if (j !== R.i) { R.q.splice(j, 1); R.q.splice(R.i, 0, c.id); } return c; }
+    }
+    return null;
+  }
+  function wait() {
+    R.phase = 'wait'; R.cur = null;
+    const now = Date.now(), rest = R.q.slice(R.i).map(id => C.find(x => x.id === id && !x.deleted)).filter(Boolean);
+    const left = Math.max(0, Math.min(...rest.map(c => c.f.due)) - now);
+    $('#cd-meta').textContent = 'Kısa ara'; $('#cd-progress').textContent = `${R.i} / ${R.q.length}`;
+    $('#cd-front').innerHTML = `Kalan ${rest.length} kart henüz hazır değil. Hafızan biraz unutsun diye <b>${fmtStep(left)}</b> sonra gelecek.<div class="muted small" style="margin-top:10px">Bekleyebilir ya da “Bitir” diyebilirsin; kartlar bir dahaki açılışta gelir.</div>`;
+    $('#cd-img').innerHTML = ''; $('#cd-img').classList.add('hidden');
+    $('#cd-back').innerHTML = ''; $('#cd-back').classList.add('hidden'); $('#cd-hint').classList.add('hidden');
+    $('#cd-show').classList.add('hidden'); $('#cd-grade').className = 'grade hidden';
+    waitT = setTimeout(showCard, Math.min(left + 500, 30000));
+  }
   function showCard() {
+    clearTimeout(waitT);
     while (R.i < R.q.length && !C.find(c => c.id === R.q[R.i] && !c.deleted)) R.i++;
     if (R.i >= R.q.length) return finish();
-    const c = R.cur = C.find(x => x.id === R.q[R.i]);
+    const c = pickNext();
+    if (!c) return wait();
+    R.cur = c;
     R.phase = 'front'; R.t0 = Date.now();
     $('#cd-meta').textContent = `${c.ders} · ${c.konu}${isNew(c) ? ' · yeni kart' : ''}`;
     $('#cd-progress').textContent = `${R.i + 1} / ${R.q.length}`;
@@ -266,7 +300,7 @@
     R.phase = 'back'; R.ms = now - R.t0;
     $('#cd-back').innerHTML = fmt(c.back) + (c.note ? `<div class="knote">${fmt(c.note)}</div>` : '') + (c.ref ? `<div class="muted small kref">${X.esc(c.ref)}</div>` : '');
     $('#cd-back').classList.remove('hidden'); $('#cd-hint').classList.add('hidden'); $('#cd-show').classList.add('hidden');
-    $('#cd-grade').innerHTML = `<div class="q">Ne kadar hatırladın? Dürüst ol: algoritma buna göre zamanlar.</div><div class="grade-btns four">${GRADES.map(x =>
+    $('#cd-grade').innerHTML = `<div class="q">Cevabı çevirmeden hatırlamış mıydın? Hatırlayamadıysan ya da eksik/yanlışsa <b>Bilemedim</b> de; algoritma buna göre zamanlar.</div><div class="grade-btns four">${GRADES.map(x =>
       `<button class="${x.cls}" data-g="${x.g}">${x.label}<small>${fmtIvl(F.preview(c.f, x.g, now), now)}</small></button>`).join('')}</div>`;
     $('#cd-grade').className = 'grade';
   }
@@ -287,14 +321,14 @@
     R.i++; showCard();
   }
   function finish() {
-    R.phase = 'idle';
+    clearTimeout(waitT); R.phase = 'idle';
     $('#cd-run').classList.add('hidden');
     const r = R.results, know = r.filter(x => x.g > 1).length;
     $('#cd-done').innerHTML = `<h2>Oturum bitti</h2><div class="tiles" style="margin-top:14px">
       <div class="tile"><div class="v">${r.length}</div><div class="k">Kart</div></div>
       <div class="tile"><div class="v">${know}</div><div class="k">Hatırladığın</div></div>
       <div class="tile"><div class="v">${r.length - know}</div><div class="k">Bilemediğin</div></div></div>
-      <p class="muted">Bilemediklerin birkaç dakika ve sonra yarın yeniden gelecek. Unutmak öğrenmenin parçası.</p>
+      <p class="muted">Bilemediklerin birkaç dakika sonra yeniden gelir; sonraki tekrar zamanını algoritma belirler. Unutmak öğrenmenin parçası.</p>
       <p style="margin-top:18px"><button class="btn primary" id="cd-back-home">Tamam</button></p>`;
     $('#cd-done').classList.remove('hidden');
     $('#cd-back-home').onclick = () => { $('#cd-done').classList.add('hidden'); $('#cd-setup').classList.remove('hidden'); renderHome(); };

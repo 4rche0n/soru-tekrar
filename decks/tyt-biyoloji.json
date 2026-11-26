@@ -361,8 +361,8 @@
    "k": "b045",
    "konu": "Canlıların Temel Bileşenleri",
    "front": "Fosfor (P) hangi moleküllerin yapısına katılır?",
-   "back": "**ATP, DNA, RNA, fosfolipit**; ayrıca kemik ve diş yapısı.",
-   "note": "",
+   "back": "**ATP, DNA, RNA ve fosfolipitler**",
+   "note": "Fosfor ayrıca kemik ve diş yapısına katılır.",
    "ref": "MEB Biyoloji 9 s. 44-53"
   },
   {
@@ -928,9 +928,9 @@
   {
    "k": "b116",
    "konu": "Canlıların Temel Bileşenleri",
-   "front": "ATP'nin enerjisi molekülün neresinde depolanır?",
-   "back": "Fosfat grupları arasındaki **yüksek enerjili bağlarda**.",
-   "note": "",
+   "front": "ATP hangi tepkimeyle hücreye enerji sağlar?",
+   "back": "**Hidroliz:** ATP + su → ADP + fosfat + enerji.",
+   "note": "Fosfatlar arasındaki bağlara \"yüksek enerjili bağ\" denir; enerji, bu bağın hidrolizle koparılıp daha kararlı ürünler oluşmasıyla açığa çıkar.",
    "ref": "MEB Biyoloji 9 s. 54-73"
   },
   {
@@ -1024,9 +1024,9 @@
   {
    "k": "b128",
    "konu": "Canlıların Temel Bileşenleri",
-   "front": "Glikoz gibi basit şekerlerin varlığı hangi ayıraçla belirlenir?",
-   "back": "**Benedict** (ya da Fehling) çözeltisi: ısıtılınca **kiremit/tuğla kırmızısı** renk.",
-   "note": "",
+   "front": "Benedict ayıracı hangi şekerlerin varlığını gösterir?",
+   "back": "**Glikoz** gibi **basit (indirgen) şekerlerin.**",
+   "note": "Fehling ayıracı da aynı amaçla kullanılır.",
    "ref": "MEB Biyoloji 9 s. 74-78"
   },
   {
@@ -1048,9 +1048,9 @@
   {
    "k": "b131",
    "konu": "Hücre ve Organelleri",
-   "front": "Hücre teorisinin üç temel ilkesi nedir?",
-   "back": "1) Bütün canlılar **hücrelerden** oluşur.\n2) Hücre canlının **yapı ve görev birimidir**.\n3) Hücreler, **var olan hücrelerin bölünmesiyle** oluşur.",
-   "note": "",
+   "front": "Hücre teorisine göre yeni hücreler nasıl oluşur?",
+   "back": "**Var olan hücrelerin bölünmesiyle.**",
+   "note": "Teorinin diğer ilkeleri: bütün canlılar hücrelerden oluşur; hücre, canlının yapı ve görev birimidir.",
    "ref": "MEB Biyoloji 9 s. 98-109"
   },
   {
@@ -1425,8 +1425,8 @@
    "k": "b178",
    "konu": "Hücre Zarından Madde Geçişi",
    "front": "Hücre zarından en kolay hangi tür maddeler geçer?",
-   "back": "**Küçük**, **yağda çözünen** ve **yüksüz (apolar)** moleküller. Ör. O₂, CO₂.",
-   "note": "",
+   "back": "**Küçük** ve **apolar** (yağda çözünen) moleküller. Ör. O₂, CO₂.",
+   "note": "İyonlar (Na⁺ gibi) küçük olsa da yüklü oldukları için fosfolipit tabakadan doğrudan geçemez; kanal ya da taşıyıcı protein kullanır.",
    "ref": "MEB Biyoloji 9 s. 110-123"
   },
   {
@@ -1504,16 +1504,16 @@
   {
    "k": "b188",
    "konu": "Hücre Zarından Madde Geçişi",
-   "front": "İzotonik ortam nedir?",
-   "back": "Hücre içiyle **aynı yoğunlukta** olan ortam: hücreye giren ve çıkan su miktarı eşittir.",
+   "front": "İzotonik ortama konan alyuvarın hacmi nasıl değişir? Neden?",
+   "back": "**Değişmez.** Ortamın çözünen derişimi hücre içiyle aynıdır; giren ve çıkan su miktarı eşittir (net su geçişi olmaz).",
    "note": "",
    "ref": "MEB Biyoloji 9 s. 110-123"
   },
   {
    "k": "b189",
    "konu": "Hücre Zarından Madde Geçişi",
-   "front": "Aktif taşımanın özellikleri nelerdir?",
-   "back": "**Enerji (ATP)** ve **taşıyıcı protein** gerekir; madde **derişimin düşük olduğu yerden yüksek olduğu yere** taşınabilir.",
+   "front": "Aktif taşıma, maddeyi derişim farkına karşı (düşükten yükseğe) taşıyabilir mi?",
+   "back": "**Evet.** Bu yüzden **enerji (ATP)** harcanır.",
    "note": "",
    "ref": "MEB Biyoloji 9 s. 110-123"
   },
@@ -1744,8 +1744,8 @@
   {
    "k": "b218",
    "konu": "Hücre Zarından Madde Geçişi",
-   "front": "Ayırt et: kolaylaştırılmış difüzyon ile aktif taşıma",
-   "back": "**Kolaylaştırılmış difüzyon:** **kanal veya taşıyıcı protein** kullanır; ATP harcanmaz, yüksek → düşük derişim.\n**Aktif taşıma:** **enerji kullanan taşıyıcı protein**; ATP harcanır, düşük → yüksek derişime de taşıyabilir.",
+   "front": "Ayırt et: Glikoz, zardaki proteinden yüksek derişimden düşüğe, ATP harcanmadan geçiyor. Bu hangi taşıma?",
+   "back": "**Kolaylaştırılmış difüzyon** (kanal veya taşıyıcı protein; ATP harcanmaz).",
    "note": "",
    "ref": "MEB Biyoloji 9 s. 110-123"
   },
@@ -1768,9 +1768,9 @@
   {
    "k": "b221",
    "konu": "Canlıların Temel Bileşenleri",
-   "front": "Ayırt et: nişasta, glikojen ve selüloz",
-   "back": "Üçünün de monomeri **glikozdur**.\n**Nişasta:** bitkide depo. **Glikojen:** hayvan ve mantarda depo. **Selüloz:** bitki çeperinin yapısı (depo değildir).",
-   "note": "",
+   "front": "Ayırt et: nişasta, glikojen ve selülozdan hangisi depo görevi yapmaz?",
+   "back": "**Selüloz.** Bitki çeperinin yapısına katılır.",
+   "note": "Üçünün de monomeri glikozdur. Nişasta bitkide, glikojen hayvan ve mantarda depo polisakkarittir.",
    "ref": "MEB Biyoloji 9 s. 54-73"
   },
   {
@@ -1792,9 +1792,9 @@
   {
    "k": "b224",
    "konu": "Canlıların Temel Bileşenleri",
-   "front": "Ayırt et: anabolizma ile katabolizma (su ve enerji yönünden)",
-   "back": "**Anabolizma (yapım):** enerji (ATP) **harcanır**. Ör. dehidrasyon sentezinde su **açığa çıkar**.\n**Katabolizma (yıkım):** enerji **açığa çıkar**. Ör. hidrolizde su **harcanır**; oksijenli solunumda ise su da **açığa çıkar**.",
-   "note": "",
+   "front": "Ayırt et: anabolizma ile katabolizmada enerji",
+   "back": "**Anabolizma (yapım):** enerji **harcanır**.\n**Katabolizma (yıkım):** enerji **açığa çıkar**.",
+   "note": "Su: dehidrasyon sentezinde açığa çıkar, hidrolizde harcanır.",
    "ref": "MEB Biyoloji 9 s. 54-73"
   },
   {
@@ -1856,9 +1856,9 @@
   {
    "k": "b232",
    "konu": "Hücre ve Organelleri",
-   "front": "Ayırt et: kloroplast, kromoplast ve lökoplast",
-   "back": "**Kloroplast:** yeşil, fotosentez.\n**Kromoplast:** kırmızı-sarı-turuncu renk.\n**Lökoplast:** renksiz depo plastiti; türüne göre **nişasta, yağ veya protein** depolar.",
-   "note": "",
+   "front": "Ayırt et: Patates yumrusunda nişasta depolayan renksiz plastit hangisidir?",
+   "back": "**Lökoplast**",
+   "note": "Lökoplastlar türüne göre nişasta, yağ veya protein depolar. Kloroplast yeşildir (fotosentez); kromoplast kırmızı, sarı, turuncu renk verir.",
    "ref": "MEB Biyoloji 9 s. 98-109"
   },
   {
@@ -1872,9 +1872,9 @@
   {
    "k": "b234",
    "konu": "Hücre ve Organelleri",
-   "front": "Ayırt et: prokaryot ve ökaryot hücrede DNA",
-   "back": "**Prokaryot:** sitoplazmada; ana kromozom genellikle **tek ve halkasal**, bazılarında ayrıca **plazmit** bulunur.\n**Ökaryot:** çoğu **çekirdekte**, **doğrusal** kromozomlar hâlinde (ayrıca mitokondride ve varsa plastitlerde).",
-   "note": "",
+   "front": "Ayırt et: prokaryot ve ökaryot hücrede DNA'nın şekli",
+   "back": "**Prokaryot:** ana kromozom genellikle **halkasal**.\n**Ökaryot (çekirdekte):** **doğrusal** kromozomlar.",
+   "note": "Bazı bakterilerde ayrıca küçük halkasal plazmitler bulunur. Ökaryotta mitokondride ve varsa plastitlerde de DNA vardır.",
    "ref": "MEB Biyoloji 9 s. 98-109"
   },
   {
@@ -2030,8 +2030,8 @@
   {
    "k": "b250",
    "konu": "Hücre ve Organelleri",
-   "front": "Şemadaki A ve B organelleri hangileridir?",
-   "back": "**A:** mitokondri. **B:** kloroplast.",
+   "front": "Şemadaki A organeli hangisidir?",
+   "back": "**Mitokondri** (iç zar kıvrımlı: krista).",
    "note": "",
    "ref": "MEB Biyoloji 9 s. 98-109",
    "img": "decks/img/mitokondri-kloroplast.svg",
@@ -2140,8 +2140,8 @@
   {
    "k": "b261",
    "konu": "Canlıların Temel Bileşenleri",
-   "front": "Şemadaki A ve B hangi moleküllerin yapı birimidir?",
-   "back": "**A:** nükleotit (nükleik asitlerin yapı birimi).\n**B:** amino asit (proteinlerin yapı birimi).",
+   "front": "Şemadaki A molekülü hangi molekül grubunun yapı birimidir?",
+   "back": "**Nükleik asitlerin** (DNA, RNA). A bir **nükleotittir**.",
    "note": "",
    "ref": "MEB Biyoloji 9 s. 54-73",
    "img": "decks/img/nukleotit-aminoasit.svg",
@@ -2270,8 +2270,94 @@
   {
    "k": "b274",
    "konu": "Canlıların Temel Bileşenleri",
-   "front": "B grafiğinde S bölümünde tepkime hızı neden artmıyor? Hızı artırmak için ne yapılmalı?",
-   "back": "Bütün enzimler substratla **doymuştur.** Hızı artırmak için **enzim miktarı artırılmalıdır** (sıcaklık ve pH uygunsa).",
+   "front": "B grafiğinde S bölümünde tepkime hızı neden artmıyor?",
+   "back": "Bütün enzimler substratla **doymuştur** (hepsi aynı anda çalışıyor).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 64-67, 79-83",
+   "img": "decks/img/enzim-grafikleri.svg",
+   "hl": 0
+  },
+  {
+   "k": "b275",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Aktif taşımada madde zardan hangi yapıyla geçirilir?",
+   "back": "**Taşıyıcı protein** (ör. Na⁺/K⁺ pompası).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b276",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Benedict testinde basit şeker varsa, ısıtınca hangi renk oluşur?",
+   "back": "**Kiremit (tuğla) kırmızısı**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73"
+  },
+  {
+   "k": "b277",
+   "konu": "Hücre ve Organelleri",
+   "front": "Hücre teorisine göre bütün canlılar neden oluşur?",
+   "back": "**Hücrelerden** (bir ya da daha çok hücre).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b278",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: Bir iyon, taşıyıcı proteinle düşük derişimden yüksek derişime ATP harcanarak geçiyor. Bu hangi taşıma?",
+   "back": "**Aktif taşıma**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b279",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: O₂, protein kullanmadan ve ATP harcamadan fosfolipitlerin arasından geçiyor. Bu hangi taşıma?",
+   "back": "**Basit difüzyon**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b280",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: Bir ak yuvar, bakteriyi zarıyla sarıp kesecik içinde hücreye alıyor. Bu hangi olay?",
+   "back": "**Endositoz** (katı parçacık alındığı için fagositoz).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b281",
+   "konu": "Hücre Zarından Madde Geçişi",
+   "front": "Ayırt et: Su, seçici geçirgen zardan çözünen derişimi düşük taraftan yüksek tarafa geçiyor. Bu hangi olay?",
+   "back": "**Osmoz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 110-123"
+  },
+  {
+   "k": "b282",
+   "konu": "Hücre ve Organelleri",
+   "front": "Şemadaki B organeli hangisidir?",
+   "back": "**Kloroplast** (üst üste dizili granalar).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 98-109",
+   "img": "decks/img/mitokondri-kloroplast.svg",
+   "hl": 0
+  },
+  {
+   "k": "b283",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "Şemadaki B molekülü hangi molekül grubunun yapı birimidir?",
+   "back": "**Proteinlerin.** B bir **amino asittir**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 54-73",
+   "img": "decks/img/nukleotit-aminoasit.svg",
+   "hl": 0
+  },
+  {
+   "k": "b284",
+   "konu": "Canlıların Temel Bileşenleri",
+   "front": "B grafiğinin S bölümünde, substrat yeterliyken tepkime hızını ne artırır?",
+   "back": "**Enzim miktarını artırmak** (sıcaklık ve pH uygunsa).",
    "note": "",
    "ref": "MEB Biyoloji 9 s. 64-67, 79-83",
    "img": "decks/img/enzim-grafikleri.svg",
