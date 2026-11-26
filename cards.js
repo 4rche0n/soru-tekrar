@@ -17,7 +17,7 @@
 
   let X = null;            // app.js'ten gelen yardımcılar
   let C = [];              // tüm kartlar (silinenler dahil)
-  let P = { newPerDay: 20, retention: 0.9 };
+  let P = { newPerDay: 20, retention: 0.9, typed: true };
   let F = null;            // FSRS zamanlayıcısı
   const live = () => C.filter(c => !c.deleted);
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
@@ -111,6 +111,7 @@
     $('#cd-today').innerHTML = L.length ? tile(L.filter(c => isDue(c, now)).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün çalışılan kart') +
       tile(L.filter(c => !isNew(c)).length + ' / ' + L.length, 'Başlanan kart') + tile(retention(), 'Hatırlama (son 30 gün)') : '';
     $('#cd-newlim').value = String(P.newPerDay);
+    $('#cd-typed').checked = P.typed;
   }
   function renderHome() { if (!X) return; renderTop(); renderDecks(); renderList(true); }
   // ekran açık beklerken vadesi gelen kartlar ve 04:00 gün dönümü için sayaçları tazele
@@ -119,6 +120,46 @@
   $('#cd-ders').addEventListener('change', () => { refreshFilters(); renderHome(); });
   $('#cd-konu').addEventListener('change', renderHome);
   $('#cd-newlim').addEventListener('change', async () => { P.newPerDay = +$('#cd-newlim').value; await DB.setMeta('cardPrefs', P); renderHome(); });
+  $('#cd-typed').addEventListener('change', async () => { P.typed = $('#cd-typed').checked; await DB.setMeta('cardPrefs', P); });
+
+  // ---------------------------------------------------------------------
+  // yazarak cevaplama: yalnızca kısa cevaplı kartlarda. Arka yüzde **kalın** yazılan anahtar terimler,
+  // yazılan cevapta aranır (Türkçe ekler, ı/i ve tek harflik yazım hatası tolere edilir).
+  // Anlamı denetleyemez ("düşükten yükseğe" ile "yüksekten düşüğe" aynı kelimeler); son puanı kullanıcı verir.
+  // ---------------------------------------------------------------------
+  // ünsüz yumuşaması da katlanır (asit/asidi, renk/rengi)
+  const FOLD = { 'ç': 'c', 'ğ': 'k', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u', 'd': 't', 'b': 'p', 'g': 'k' };
+  const STOP = new Set(['ve', 'ile', 'veya', 'ya', 'da', 'de', 'bir', 'or', 'vb', 'gibi', 'olarak']);
+  const words = (s) => String(s).toLocaleLowerCase('tr').replace(/[çğıöşüâîûdbg]/g, ch => FOLD[ch])
+    .replace(/[₀-₉]/g, ch => String(ch.charCodeAt(0) - 0x2080)).split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+  function keyTerms(c) {
+    if (c.back.includes('\n')) return null; // çok satırlı karşılaştırma kartları: yazmak çok uzun sürer
+    if (c.back.replace(/\(.*?\)/g, '').replace(/\*\*/g, '').trim().length > 60) return null; // açıklamalı uzun cevap: kalınlar vurgu, cevabın kendisi değil
+    const terms = [...c.back.matchAll(/\*\*(.+?)\*\*/g)]
+      .flatMap(m => m[1].replace(/\(.*?\)/g, '').split(/,| ve | ile | veya /))
+      .map(s => ({ label: s.replace(/[.:;]+\s*$/, '').trim(), w: words(s) })).filter(t => t.w.length);
+    return terms.length && terms.length <= 5 && terms.every(t => t.w.length <= 4) ? terms : null;
+  }
+  const near = (a, b) => { // en fazla bir harf farkı
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++d > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return d + (a.length - i) + (b.length - j) <= 1;
+  };
+  // kök: Türkçe ekler için kelimenin sonu esnek; kısa kelimede yalnız son harf (artar ≠ artmaz)
+  const stem = (w) => w.length <= 3 ? w : w.length <= 5 ? w.slice(0, -1) : w.slice(0, Math.max(4, w.length - 4));
+  const hasWord = (typed, w) => {
+    const p = stem(w);
+    return typed.some(t => t.startsWith(p) || (p.length >= 5 && near(t.slice(0, p.length), p)) || (w.length >= 5 && near(t.slice(0, w.length), w)));
+  };
+  function checkTyped(raw, terms) {
+    const t = words(raw), ok = terms.map(x => x.w.every(w => hasWord(t, w)));
+    return { ok, all: ok.every(Boolean) };
+  }
 
   // ---------------------------------------------------------------------
   // hazır desteler
@@ -248,6 +289,7 @@
   $('#cd-grade').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) grade(+b.dataset.g); });
   document.addEventListener('keydown', e => {
     if (!$('#view-cards').classList.contains('active') || $('#cd-run').classList.contains('hidden') || !$('#modal').classList.contains('hidden')) return;
+    if (e.target.id === 'cd-type' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reveal(); return; }
     if (e.target.matches('input, select, textarea')) return;
     if (R.phase === 'front' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
     else if (R.phase === 'back' && ['1', '2', '3', '4'].includes(e.key)) grade(+e.key);
@@ -273,7 +315,7 @@
     $('#cd-front').innerHTML = `Kalan ${rest.length} kart henüz hazır değil. Hafızan biraz unutsun diye <b>${fmtStep(left)}</b> sonra gelecek.<div class="muted small" style="margin-top:10px">Bekleyebilir ya da “Bitir” diyebilirsin; kartlar bir dahaki açılışta gelir.</div>`;
     $('#cd-img').innerHTML = ''; $('#cd-img').classList.add('hidden');
     $('#cd-back').innerHTML = ''; $('#cd-back').classList.add('hidden'); $('#cd-hint').classList.add('hidden');
-    $('#cd-show').classList.add('hidden'); $('#cd-grade').className = 'grade hidden';
+    $('#cd-show').classList.add('hidden'); $('#cd-grade').className = 'grade hidden'; $('#cd-type').classList.add('hidden');
     waitT = setTimeout(showCard, Math.min(left + 500, 30000));
   }
   function showCard() {
@@ -290,6 +332,10 @@
     $('#cd-front').innerHTML = fmt(c.front);
     showImg($('#cd-img'), c);
     $('#cd-back').innerHTML = ''; $('#cd-back').classList.add('hidden');
+    R.terms = P.typed ? keyTerms(c) : null;
+    const ta = $('#cd-type'); ta.value = ''; ta.classList.toggle('hidden', !R.terms);
+    $('#cd-hint').textContent = R.terms ? 'Cevabını yaz (boş da bırakabilirsin), sonra çevir.' : 'Önce cevabı içinden söyle ya da kâğıda yaz, sonra çevir.';
+    if (R.terms && matchMedia('(pointer: fine)').matches) ta.focus({ preventScroll: true }); // dokunmatikte klavye kendiliğinden açılmasın
     $('#cd-hint').classList.remove('hidden');
     $('#cd-show').classList.remove('hidden'); $('#cd-grade').className = 'grade hidden';
     window.scrollTo({ top: 0 });
@@ -298,10 +344,19 @@
     if (R.phase !== 'front') return;
     const c = R.cur, now = Date.now();
     R.phase = 'back'; R.ms = now - R.t0;
-    $('#cd-back').innerHTML = fmt(c.back) + (c.note ? `<div class="knote">${fmt(c.note)}</div>` : '') + (c.ref ? `<div class="muted small kref">${X.esc(c.ref)}</div>` : '');
+    let typed = '', suggest = 0;
+    const ta = $('#cd-type'), raw = ta.value.trim();
+    ta.classList.add('hidden'); ta.blur();
+    if (R.terms && raw) {
+      const r = checkTyped(raw, R.terms); suggest = r.all ? 3 : 1;
+      typed = `<div class="typed"><div class="muted small">Senin cevabın</div><div>${X.esc(raw)}</div>
+        <div class="chips">${R.terms.map((x, i) => `<span class="chip ${r.ok[i] ? 'hit' : 'miss'}">${r.ok[i] ? '✓' : '✗'} ${X.esc(x.label)}</span>`).join('')}</div>
+        <div class="muted small">${r.all ? 'Anahtar terimler var. Anlam da doğruysa <b>Bildim</b>.' : 'Eksik terim var. Aynı şeyi başka sözcükle yazdıysan kendin karar ver.'}</div></div>`;
+    }
+    $('#cd-back').innerHTML = typed + fmt(c.back) + (c.note ? `<div class="knote">${fmt(c.note)}</div>` : '') + (c.ref ? `<div class="muted small kref">${X.esc(c.ref)}</div>` : '');
     $('#cd-back').classList.remove('hidden'); $('#cd-hint').classList.add('hidden'); $('#cd-show').classList.add('hidden');
     $('#cd-grade').innerHTML = `<div class="q">Cevabı çevirmeden hatırlamış mıydın? Hatırlayamadıysan ya da eksik/yanlışsa <b>Bilemedim</b> de; algoritma buna göre zamanlar.</div><div class="grade-btns four">${GRADES.map(x =>
-      `<button class="${x.cls}" data-g="${x.g}">${x.label}<small>${fmtIvl(F.preview(c.f, x.g, now), now)}</small></button>`).join('')}</div>`;
+      `<button class="${x.cls}${x.g === suggest ? ' on' : ''}" data-g="${x.g}">${x.label}<small>${fmtIvl(F.preview(c.f, x.g, now), now)}</small></button>`).join('')}</div>`;
     $('#cd-grade').className = 'grade';
   }
   async function grade(g) {
@@ -366,7 +421,7 @@
   async function init(ctx) {
     X = ctx;
     const p = await DB.getMeta('cardPrefs', null);
-    if (p && typeof p === 'object') P = { newPerDay: num(p.newPerDay, 20), retention: Math.min(0.97, Math.max(0.7, num(p.retention, 0.9))) };
+    if (p && typeof p === 'object') P = { newPerDay: num(p.newPerDay, 20), retention: Math.min(0.97, Math.max(0.7, num(p.retention, 0.9))), typed: p.typed !== false };
     F = FSRS.create({ retention: P.retention, dayAlign: X.dayStart });
     await reload();
   }

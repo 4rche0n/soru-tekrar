@@ -163,6 +163,7 @@
           <select id="cd-newlim" class="compact"><option>0</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
           <span class="muted small">Fazlası birkaç hafta sonra tekrar yığını yapar.</span>
         </div>
+        <label class="seg-row check-row"><input type="checkbox" id="cd-typed"> <span>Kısa cevaplı kartlarda <b>yazarak cevapla</b> <span class="muted small">(Apple Pencil ile de yazılır; anahtar terimler kontrol edilir)</span></span></label>
       </div>
       <div class="panel">
         <h2>Hazır desteler</h2>
@@ -199,6 +200,7 @@
       <div class="flash">
         <div id="cd-front" class="flash-front"></div>
         <div id="cd-img" class="flash-img hidden"></div>
+        <textarea id="cd-type" class="flash-type hidden" rows="2" placeholder="Cevabını yaz, sonra çevir" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
         <p id="cd-hint" class="muted small flash-hint">Önce cevabı içinden söyle ya da kâğıda yaz, sonra çevir.</p>
         <div id="cd-back" class="flash-back hidden"></div>
       </div>

@@ -452,3 +452,11 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--r
 @keyframes hlpulse { 50% { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .flash-img [data-n].hl circle { animation: none; } }
 .blank { display: inline-block; min-width: 64px; padding: 0 10px; margin: 0 2px; border-bottom: 3px solid var(--accent); color: var(--accent-text); text-align: center; }
+
+/* yazarak cevaplama */
+.check-row { gap: 10px; cursor: pointer; }
+.check-row input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.flash-type { width: 100%; min-height: 58px; font-size: 18px; padding: 10px 12px; border-radius: var(--r-sm); border: 1.5px solid var(--line-2); resize: vertical; }
+.typed { margin-bottom: 14px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
+.chip.hit { background: var(--green-soft); border-color: transparent; color: var(--green); }
+.chip.miss { background: var(--red-soft); border-color: transparent; color: var(--red); }
