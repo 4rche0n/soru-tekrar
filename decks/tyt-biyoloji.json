@@ -2682,6 +2682,942 @@
    "back": "**Sindirim kofulu**",
    "note": "",
    "ref": "MEB Biyoloji 9 s. 98-109"
+  },
+  {
+   "k": "b325",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Sınıflandırmanın doğal ve temel birimi nedir?",
+   "back": "**Tür**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b326",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Tür nedir?",
+   "back": "Ortak özelliklere sahip, birbiriyle çiftleşip **verimli (doğurgan) döl** verebilen canlılar grubu.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b327",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğal (modern, filogenetik) sınıflandırma canlılar arasındaki hangi ilişkiye göre yapılır?",
+   "back": "**Akrabalık** ilişkilerine göre.",
+   "note": "Morfolojik, anatomik, fizyolojik ve genetik (DNA, protein dizisi) özelliklerden yararlanılır.",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b328",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Modern sınıflandırmada morfolojik (dış yapı) özellikler hiç kullanılmaz.",
+   "back": "**Yanlış.** Morfolojik özellikler de kullanılır; ama ölçüt yalnızca bunlar değildir, genetik ve moleküler veriler de kullanılır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b329",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Canlıları sınıflandırmak için gerekli ilke ve ölçütleri belirleyen bilim dalı nedir?",
+   "back": "**Taksonomi**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b330",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Her sınıflandırma kategorisinde yer alan, belirli ortak özelliklere sahip canlı grubuna ne denir?",
+   "back": "**Takson**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b331",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Sınıflandırma kategorilerini türden üst âleme doğru sırala.",
+   "back": "**Tür → cins → aile → takım → sınıf → şube → âlem → üst âlem (domain)**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b332",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Türlerin adlandırılmasında kullanılan ikili adlandırma yöntemini kim önerdi?",
+   "back": "**Carl Linnaeus** (Karl Linne)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b333",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "İkili adlandırmada tür adı hangi iki kelimeden oluşur?",
+   "back": "**Cins adı** + **tamamlayıcı ad**",
+   "note": "Ör. Panthera tigris: Panthera cins adı, tigris tamamlayıcı ad.",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b334",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "İkili adlandırmada tür adı nasıl yazılır?",
+   "back": "Cins adının ilk harfi **büyük**, tamamlayıcı ad **küçük** harfle; ikisi birlikte **eğik (italik)**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b335",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Panthera tigris ve Panthera pardus aynı türdür.",
+   "back": "**Yanlış.** İkisi aynı **cinstedir** (Panthera); tamamlayıcı adları farklı olduğu için farklı türlerdir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b336",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Pinus nigra ve Pinus brutia aynı cinste midir?",
+   "back": "**Evet.** Cins adları aynıdır (Pinus).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b337",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Aynı cinste olan iki tür aynı ailede de bulunur mu?",
+   "back": "**Evet.** Bir cinsin bütün türleri aynı ailede (ve üstündeki bütün kategorilerde) yer alır.",
+   "note": "Tersi geçerli değildir: aynı ailedeki iki tür farklı cinslerde olabilir.",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b338",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Aynı ailedeki iki tür mutlaka aynı cinstedir.",
+   "back": "**Yanlış.** Aynı ailedeki türler **farklı cinslerde** olabilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b339",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Âlemden türe doğru inildikçe birey sayısı nasıl değişir?",
+   "back": "**Azalır**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b340",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Âlemden türe doğru inildikçe akrabalık ve ortak özellik sayısı nasıl değişir?",
+   "back": "**Artar**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b341",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Türden âleme doğru çıkıldıkça çeşitlilik ve farklı gen sayısı nasıl değişir?",
+   "back": "**Artar**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b342",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Türden âleme doğru çıkıldıkça gen ve protein benzerliği nasıl değişir?",
+   "back": "**Azalır**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b343",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Alt kategorilere inildikçe canlılar arasındaki ortak özellik azalır.",
+   "back": "**Yanlış (ters).** Alt kategorilere inildikçe ortak özellik **artar**.",
+   "note": "ÖSYM 2024 TYT'de ortak özelliklerin azalmasını beklenmeyen değişim olarak sordu.",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b344",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Farklı türlerin kromozom sayıları kesinlikle farklıdır.",
+   "back": "**Yanlış.** Farklı türlerin kromozom sayısı **aynı olabilir**; kromozom sayısı tek başına türü belirlemez.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b345",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Hangi kategorideki canlılar arasında akrabalık en fazladır?",
+   "back": "**Tür**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
+  },
+  {
+   "k": "b346",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Günümüzde canlılar hangi üç üst âlemde (domain) sınıflandırılır?",
+   "back": "**Bakteriler**, **arkeler** ve **ökaryotlar**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b347",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Hangi iki domaindeki canlılar prokaryot hücre yapısındadır?",
+   "back": "**Bakteriler** ve **arkeler**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b348",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Prokaryot domainler bakteriler ve protistlerden oluşur.",
+   "back": "**Yanlış.** Prokaryot domainler **bakteriler ve arkelerdir**; protistler ökaryottur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b349",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Canlıların iki âlem (bitki-hayvan) yerine üç domainde sınıflandırılmasına ne yol açtı?",
+   "back": "Mikroskobik canlıların keşfi ve **hücresel ve moleküler (genomik)** farklılıkların ortaya çıkması.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b350",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Prokaryotların genetik materyali nasıldır?",
+   "back": "Genellikle **tek ve halkasal** büyük bir kromozomal DNA.",
+   "note": "Bazılarında ayrıca plazmit bulunur.",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b351",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bazı prokaryotlarda bulunan plazmitler genellikle hangi tür genleri taşır?",
+   "back": "Hücreye avantaj sağlayan genler, ör. **antibiyotik direnci**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b352",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bazı prokaryotların birbirine tutunmasını sağlayan kıl benzeri yapı nedir?",
+   "back": "**Pilus**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b353",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Bütün prokaryotlar kamçılarıyla aktif hareket eder.",
+   "back": "**Yanlış.** Çoğu su ve hava akımıyla **pasif** hareket eder; yalnızca **bazıları** kamçıyla hareket eder.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b354",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bakteri hücre duvarını diğer canlılardan ayıran molekül nedir?",
+   "back": "**Peptidoglikan**",
+   "note": "Kısa amino asit zincirleri (peptit) ile karbohidratların birleşmesinden oluşur.",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b355",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bakteriler tek hücreli mi, çok hücreli mi?",
+   "back": "**Tek hücreli**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b356",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Bütün bakteriler yaşamak için oksijene ihtiyaç duyar.",
+   "back": "**Yanlış.** Bazıları oksijen olmadan yaşayamaz; bazıları **oksijensiz ortamda** da yaşar; bazıları için oksijen **zararlıdır**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b357",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Bakterilerin hiçbiri fotosentez yapamaz.",
+   "back": "**Yanlış.** **Bazı bakteriler** ışık enerjisiyle fotosentez yapabilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b358",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Arkelerin hücre duvarında peptidoglikan bulunur mu?",
+   "back": "**Hayır.**",
+   "note": "Bakterilerde genellikle bulunur. Arkelerin hücre zarında ise başka canlılarda olmayan sıra dışı lipitler vardır.",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b359",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Arkeler moleküler düzeyde hangi gruba daha çok benzer?",
+   "back": "**Ökaryotlara**",
+   "note": "Prokaryot olmalarına rağmen; bazı arkelerin DNA'sı ökaryotlardaki gibi histon proteinine sarılıdır.",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b360",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Arkeler hangi tür ortamlarda yaşayabilmeleriyle bilinir?",
+   "back": "**Ekstrem (zorlu) ortamlar:** çok sıcak, çok soğuk, aşırı asidik ya da bazik, aşırı tuzlu.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b361",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Bütün arkeler ekstrem ortamlarda yaşar.",
+   "back": "**Yanlış.** Ekstrem ortamlarda yaşayanlar **bazı** arkelerdir; sığır bağırsağı, bataklık dibi gibi ortamlarda yaşayan arkeler de vardır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b362",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bakteri ve arkeler hücre duvarı ve ribozom bakımından nasıl ayrılır?",
+   "back": "Bakteri duvarında **peptidoglikan** vardır, arkede yoktur; ribozomlarındaki **RNA dizileri** farklıdır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b363",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Ökaryot hücreleri prokaryotlardan ayıran temel yapılar nelerdir?",
+   "back": "Belirgin (zarla çevrili) **çekirdek** ve **zarlı yapılar**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b364",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Ökaryotların kromozomlarında DNA hangi proteinlere sarılıdır?",
+   "back": "**Histon** proteinleri",
+   "note": "Bu özellik ökaryotları bakterilerden ayırır; bazı arkelerde de histon vardır.",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b365",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Her ökaryot hücrede bütün zarlı organeller bulunur.",
+   "back": "**Yanlış.** Zarlı yapılar hücreden hücreye **farklı olabilir**; hepsi her hücrede bulunmaz.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 130-134"
+  },
+  {
+   "k": "b366",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Ökaryotlar domaini hangi dört âlemi içerir?",
+   "back": "**Protista**, **mantarlar**, **bitkiler**, **hayvanlar**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b367",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Protista âlemindeki canlıların tamamı çok hücrelidir.",
+   "back": "**Yanlış.** Amip, öglena, paramesyum gibi **tek hücreli** protistler de vardır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b368",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Protistleri bakterilerden ayıran en önemli özellik nedir?",
+   "back": "**Ökaryot** hücre yapısına sahip olmaları.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b369",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Öglena ve algler nasıl beslenir?",
+   "back": "**Fotosentez** yaparak kendi besinlerini üretirler (ototrof).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b370",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Amip ve paramesyum nasıl beslenir?",
+   "back": "**Heterotrof:** dışarıdan aldıkları organik maddelerle.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b371",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Hareket edebilen bazı protistler hangi hücre zarı uzantılarıyla hareket eder?",
+   "back": "**Yalancı ayak**, **sil** ya da **kamçı**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b372",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Öglena ve amip fotosentez yaparak beslenir.",
+   "back": "**Yanlış.** Öglena fotosentez yapabilir; amip **heterotroftur**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b373",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Sıtmaya yol açan canlı hangi âlemdendir?",
+   "back": "**Protista**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 144-145"
+  },
+  {
+   "k": "b374",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bitki hücre duvarının temel yapı maddesi nedir?",
+   "back": "**Selüloz**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b375",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bitkileri sınıflandırmada kullanılan iki temel ölçüt nedir?",
+   "back": "**İletim demeti** (damar) olup olmaması ve **tohum** üretip üretmemesi.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b376",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Kara yosunu, ciğer otu ve boynuz otu damarlı mı, damarsız mı?",
+   "back": "**Damarsız** (iletim demetsiz)",
+   "note": "Su ve besini difüzyonla alırlar.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b377",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Eğrelti otunda iletim demeti var mı? Tohum üretir mi?",
+   "back": "İletim demeti **vardır** (damarlı); tohum **üretmez** (tohumsuz).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b378",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Bitkiler âlemindeki bütün canlılar tohumla çoğalır.",
+   "back": "**Yanlış.** Kara yosunu, ciğer otu, eğrelti otu gibi **tohumsuz** bitkiler vardır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b379",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Tohumlu bitkiler tohumun durumuna göre hangi iki gruba ayrılır?",
+   "back": "**Açık tohumlu** ve **kapalı tohumlu**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b380",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Tohumlu bir bitkiyi tanımanın en belirgin yolu nedir?",
+   "back": "**Çiçek**, **meyve** ya da **kozalak** taşıması.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b381",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Tohumsuz bitkiler genellikle nasıl ortamlarda yaşar?",
+   "back": "**Nemli** ortamlarda",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b382",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Mantar hücre duvarını bitkininkinden ayıran madde nedir?",
+   "back": "**Kitin**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b383",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Mantarların tamamı çok hücrelidir.",
+   "back": "**Yanlış.** **Maya** mantarı gibi **tek hücreli** mantarlar da vardır.",
+   "note": "ÖSYM 2022 TYT'de çok hücreliliğin mantarların ortak özelliği olmadığını sordu.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b384",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Mantarlar besinlerini nasıl elde eder?",
+   "back": "**Heterotrof:** kendi besinlerini üretemezler. Çoğu dışarı enzim salgılayıp organik artıkları ayrıştırarak (**çürükçül**) beslenir; bazıları parazittir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b385",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Çok hücreli mantarların vücudunu oluşturan ipliksi yapılara ne ad verilir?",
+   "back": "**Hif**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b386",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Hiflerin bir araya gelerek oluşturduğu ağsı yapıya ne ad verilir?",
+   "back": "**Miselyum**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b387",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Mantarlar genellikle neyle çoğalır? Maya mantarı nasıl çoğalır?",
+   "back": "Genellikle **sporlarla**; maya mantarı **tomurcuklanmayla**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b388",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Liken hangi canlıların birlikteliğidir?",
+   "back": "**Mantar** ile **alg** ya da **siyanobakteri**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b389",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Likenler neden mantarlarla birlikte sınıflandırılır?",
+   "back": "Birliktelikte yalnızca **mantarlar eşeyli üreyebildiği** için.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b390",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Penisilin antibiyotiği hangi canlı grubundan elde edilir?",
+   "back": "**Mantarlardan**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 144-145"
+  },
+  {
+   "k": "b391",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Çürükçül mantarlar ekosistemde hangi rolü üstlenir?",
+   "back": "**Ayrıştırıcı:** organik atıkları ayrıştırıp C, N, P gibi elementlerin döngüsüne katkı sağlar.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 144-145"
+  },
+  {
+   "k": "b392",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Hayvan hücrelerinde hücre duvarı bulunur mu?",
+   "back": "**Hayır.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b393",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Hayvanları bitki ve mantarlardan ayıran beslenme özelliği nedir?",
+   "back": "Besinlerini vücutlarına alıp **vücutlarının içinde sindirmeleri**.",
+   "note": "Mantarlar ise enzimlerini dışarı salgılayıp besini vücut dışında parçalar ve emer.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b394",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Hayvanlar âlemindeki bütün canlılarda yaşamlarının bir döneminde notokord bulunur.",
+   "back": "**Yanlış.** **Omurgasızlarda** notokord yoktur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b395",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Omurgalı embriyosunda notokordun yerini zamanla ne alır?",
+   "back": "**Omurga** (omurga sütunu)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b396",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Omurgasız hayvanlar bilinen hayvan türlerinin yaklaşık yüzde kaçını oluşturur?",
+   "back": "**%95**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b397",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doku ve sistemi bulunmayan, en basit yapılı hayvan grubu hangisidir?",
+   "back": "**Süngerler**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b398",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Sinir sistemi ve ağız yapısının görüldüğü ilk hayvan grubu hangisidir?",
+   "back": "**Sölenterler** (knidliler)",
+   "note": "Hidra, denizanası, mercan. Savunma ve av için knidosit hücreleri vardır.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b399",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Sert dış iskelet, segmentli vücut ve eklemli üyeler hangi omurgasız grubunu tanımlar?",
+   "back": "**Eklem bacaklılar**",
+   "note": "Hayvanlar âleminin en kalabalık gruplarındandır. Böcek, örümcek, akrep, yengeç.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b400",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Böcekler hangi omurgasız grubundadır?",
+   "back": "**Eklem bacaklılar**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b401",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Ahtapot ve midye hangi omurgasız grubundadır?",
+   "back": "**Yumuşakçalar**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b402",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Denizyıldızı hangi omurgasız grubundadır?",
+   "back": "**Derisi dikenliler**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b403",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Omurgalıların temel ayırt edici özellikleri nelerdir?",
+   "back": "**Notokord** ve sırtta **içi boş sinir kordonu**; kıkırdak ya da kemik **iç iskelet**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b404",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Omurgalılarda oksijen taşıyan hemoglobin nerede bulunur?",
+   "back": "**Alyuvarların içinde**",
+   "note": "Omurgalılarda kapalı kan dolaşımı vardır.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b405",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Omurgalı hayvanlar hangi beş sınıfta incelenir?",
+   "back": "**Balıklar, amfibiler, sürüngenler, kuşlar, memeliler**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b406",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Köpek balığı kıkırdaklı mı, kemikli balık mı?",
+   "back": "**Kıkırdaklı**",
+   "note": "Vatoz da kıkırdaklıdır; aslan balığı ve yılan balığı kemiklidir.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b407",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Balıklar gibi sucul ortamda yaşayan canlılarda döllenme ve gelişme genellikle nasıldır?",
+   "back": "**Dış döllenme**, **dış gelişme**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b408",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Gelişim sürecinde başkalaşım geçiren omurgalı sınıfı hangisidir?",
+   "back": "**Amfibiler** (iki yaşamlılar)",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b409",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Kurbağa gibi amfibilerde larva ve ergin bireyler nasıl solunum yapar?",
+   "back": "Larva **solungaçla**; ergin **akciğer ve deriyle**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b410",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Sürüngenlerde döllenme ve gelişme nasıldır?",
+   "back": "**İç döllenme**, **dış gelişme**",
+   "note": "Yumurtaları kabukludur; kuşlarda da iç döllenme, dış gelişme görülür.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b411",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Sürüngenlerin derisindeki pulların görevi nedir?",
+   "back": "**Su kaybını önlemek** ve dış etkilere karşı korumak.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b412",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Kuşlarda akciğerlere bağlı hangi yapılar bulunur?",
+   "back": "**Hava keseleri**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b413",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Hangi iki omurgalı sınıfı vücut sıcaklığını sabit tutar?",
+   "back": "**Kuşlar** ve **memeliler**",
+   "note": "Balık, amfibi ve sürüngenlerde vücut sıcaklığı değişkendir.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b414",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Balıklar sabit vücut sıcaklığına sahiptir.",
+   "back": "**Yanlış.** Balıkların vücut sıcaklığı **değişkendir**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b415",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Memelileri tanımlayan en belirgin özellik nedir?",
+   "back": "**Meme bezleri**: yavrularını sütle beslerler.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b416",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Memelilerin olgun alyuvarında çekirdek bulunur mu?",
+   "back": "**Hayır.** Memelilerin olgun alyuvarı **çekirdeksizdir**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b417",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Memelilerin solunumunda görev alan, akciğerdeki keseler ve göğüs boşluğunu ayıran kas nedir?",
+   "back": "**Alveol** ve **diyafram**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b418",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Bütün memeliler doğurarak çoğalır.",
+   "back": "**Yanlış.** **Yumurtlayan memeliler** de vardır; keseli ve plasentalı memeliler doğurur.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b419",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Uçabilen memeliye örnek ver.",
+   "back": "**Yarasa**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b420",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Penguen bir kuştur.",
+   "back": "**Doğru.** Uçamaz ama tüy, gaga ve kabuklu yumurta gibi kuş özellikleri taşır.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b421",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Kitapta insülin ve büyüme hormonu üretiminde yararlanıldığı söylenen prokaryot grubu hangisidir?",
+   "back": "**Bakterilerden**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 144-145"
+  },
+  {
+   "k": "b422",
+   "konu": "Biyoçeşitlilik",
+   "front": "Biyoçeşitlilik hangi üç düzeydeki çeşitliliği kapsar?",
+   "back": "**Genetik çeşitlilik**, **tür çeşitliliği**, **ekosistem çeşitliliği**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b423",
+   "konu": "Biyoçeşitlilik",
+   "front": "Endemik tür nedir?",
+   "back": "Yalnızca **belirli bir ülke ya da bölgeye özgü** olan, başka yerde doğal olarak bulunmayan tür.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b424",
+   "konu": "Biyoçeşitlilik",
+   "front": "Türkiye'nin biyoçeşitlilik bakımından zengin olmasının iki nedeni nedir?",
+   "back": "**Üç farklı fitocoğrafik bölgenin kesişiminde** olması ve **farklı iklim ve yaşam alanları** (yükselti, sucul ve karasal alanlar).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b425",
+   "konu": "Biyoçeşitlilik",
+   "front": "Türkiye'de biyoçeşitliliği izlemek için oluşturulan ulusal veri tabanının adı nedir?",
+   "back": "**Nuh'un Gemisi** Ulusal Biyolojik Çeşitlilik Veri Tabanı",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b426",
+   "konu": "Biyoçeşitlilik",
+   "front": "Aynı alanda yaşayan, aynı türe ait bireylerin oluşturduğu topluluğa ne denir?",
+   "back": "**Popülasyon**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b427",
+   "konu": "Biyoçeşitlilik",
+   "front": "Aynı alanda yaşayan farklı türlere ait popülasyonların oluşturduğu topluluğa ne denir?",
+   "back": "**Komünite**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b428",
+   "konu": "Biyoçeşitlilik",
+   "front": "Bir bölgedeki bütün bitki türlerinin genel adı nedir?",
+   "back": "**Flora**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b429",
+   "konu": "Biyoçeşitlilik",
+   "front": "Doğru mu? Bir türün yok olması yalnızca o türü etkiler, ekosistemi etkilemez.",
+   "back": "**Yanlış.** Tür, besin ilişkileri ve diğer etkileşimlerle başka türlere bağlıdır; yok olması **besin ağını ve ekosistemin dengesini** etkileyebilir.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b430",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Protistler genellikle nasıl çoğalır?",
+   "back": "**Eşeysiz** üremeyle",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b431",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Bütün protistler serbest yaşar.",
+   "back": "**Yanlış.** Bazı protistler başka canlıların içinde ya da dışında **parazit** olarak yaşar (ör. sıtma etkeni).",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b432",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Damarlı bitkilerde iletim demetlerinin görevi nedir?",
+   "back": "Su ve mineralleri köklerden yapraklara, fotosentez ürünlerini bitkinin diğer bölümlerine **taşımak**.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b433",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Doğru mu? Çiçekli bitkilerin tamamı tohumludur.",
+   "back": "**Doğru.**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b434",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Planarya, kancalı kurt ve toprak solucanı hangi omurgasız grubundadır?",
+   "back": "**Solucanlar**",
+   "note": "Sırasıyla yassı, yuvarlak ve halkalı solucan örnekleridir.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b435",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Omurgalılarda temel boşaltım organı nedir?",
+   "back": "**Böbrekler**",
+   "note": "Boşaltım atıkları amonyak, üre ya da ürik asittir.",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b436",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Omurgalılarda besinin ağızdan alınıp sindirim sisteminde sindirildiği beslenme biçimine ne denir?",
+   "back": "**Holozoik** beslenme",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b437",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Embriyonun etrafında koruyucu embriyonik zar bulunan üç omurgalı sınıfı hangileridir?",
+   "back": "**Sürüngenler**, **kuşlar**, **memeliler**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b438",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Memelileri tanımlayan deri yapıları nelerdir?",
+   "back": "**Kıl** ve **ter bezleri**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b439",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Aslan balığı biyoçeşitliliği neden olumsuz etkiler?",
+   "back": "**İstilacı** türdür: geldiği yeni bölgede yayılıp yerli türleri olumsuz etkiler.",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 135-143"
+  },
+  {
+   "k": "b440",
+   "konu": "Biyoçeşitlilik",
+   "front": "Türkiye'nin bitki taksonu sayısı, yüz ölçümü çok daha büyük olan Avrupa'ya göre nasıldır?",
+   "back": "**Daha fazladır.**",
+   "note": "Kitaptaki tabloya göre yaklaşık 12 460 (Türkiye), 12 000 (Avrupa). Türkiye'de yaklaşık 3500 endemik bitki taksonu var.",
+   "ref": "MEB Biyoloji 9 s. 146-150"
+  },
+  {
+   "k": "b441",
+   "konu": "Sınıflandırma ve Canlı Grupları",
+   "front": "Bir canlının ait olduğu taksonu, karşılıklı özellik seçeneklerini izleyerek bulmaya yarayan araç nedir?",
+   "back": "**Tayin anahtarı**",
+   "note": "",
+   "ref": "MEB Biyoloji 9 s. 124-129"
   }
  ]
 }

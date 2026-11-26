@@ -9,7 +9,7 @@
   const MIN = 60000, DAY = 86400000;
   const LEECH = 6; // bu kadar kez unutulan kart "zor kart" sayılır: yeniden yazmak gerekir
   const DECKS = [
-    { id: 'tyt-bio', file: 'decks/tyt-biyoloji.json', title: 'TYT Biyoloji', desc: '9. sınıf: Yaşam Bilimi Biyoloji ve Hücre üniteleri' }
+    { id: 'tyt-bio', file: 'decks/tyt-biyoloji.json', title: 'TYT Biyoloji', desc: '9. sınıf: Yaşam Bilimi Biyoloji, Hücre, Sınıflandırma ve Biyoçeşitlilik' }
   ];
   const GRADES = [
     { g: 1, cls: 'again', label: 'Bilemedim' }, { g: 2, cls: 'hard', label: 'Zor hatırladım' },
