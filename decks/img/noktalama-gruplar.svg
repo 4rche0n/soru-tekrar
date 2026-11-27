@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" font-family="Inter, Arial, sans-serif">
+  <title>Virgül, noktalı virgül ve iki nokta</title>
+  <rect width="640" height="400" rx="18" fill="#ffffff"/>
+  <text x="24" y="38" font-size="14" font-weight="600" fill="#6b7286">Numaralı boşluklara hangi işaret gelir?</text>
+  <!-- grup çerçeveleri -->
+  <rect x="34" y="166" width="320" height="64" rx="14" fill="#e4f1fb" stroke="#2f6fa8" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="34" y="282" width="320" height="64" rx="14" fill="#eaf6e4" stroke="#4f8a2b" stroke-width="2" stroke-dasharray="6 5"/>
+  <g font-size="13" font-weight="700"><text x="44" y="160" fill="#2f6fa8">1. grup</text><text x="44" y="276" fill="#4f8a2b">2. grup</text></g>
+  <g font-size="22" fill="#141824">
+    <text x="34" y="106">Bahçede iki tür ağaç vardı</text>
+    <text x="50" y="206">meyve için elma</text><text x="262" y="206">armut</text>
+    <text x="50" y="322">süs için çam, ladin.</text>
+  </g>
+  <!-- boşluklar -->
+  <g fill="#fff7e0" stroke="#c99a2e" stroke-width="2.5">
+    <rect x="320" y="80" width="30" height="36" rx="8"/>
+    <rect x="222" y="180" width="30" height="36" rx="8"/>
+    <rect x="372" y="180" width="30" height="36" rx="8"/>
+  </g>
+  <text x="416" y="204" font-size="13" fill="#4a5163">iki grubun arası</text>
+  <g stroke="#141824" stroke-width="2" font-size="15" font-weight="800" text-anchor="middle">
+    <g data-n="3"><line x1="350" y1="98" x2="374" y2="98"/><circle cx="390" cy="98" r="15" fill="#fff"/><text x="390" y="104" fill="#141824" stroke="none">3</text></g>
+    <g data-n="2"><line x1="237" y1="216" x2="237" y2="238"/><circle cx="237" cy="253" r="15" fill="#fff"/><text x="237" y="259" fill="#141824" stroke="none">2</text></g>
+    <g data-n="1"><line x1="387" y1="180" x2="387" y2="158"/><circle cx="387" cy="143" r="15" fill="#fff"/><text x="387" y="149" fill="#141824" stroke="none">1</text></g>
+  </g>
+</svg>

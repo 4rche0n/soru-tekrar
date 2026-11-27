@@ -1,0 +1,1182 @@
+{
+ "id": "tyt-yazim",
+ "ver": 1,
+ "ders": "TYT Türkçe",
+ "title": "TYT Türkçe: Yazım ve Noktalama",
+ "exact": true,
+ "source": "TDK Yazım Kılavuzu kuralları; ağırlıklar ÖSYM 2021-2026 TYT analizine göre; kartları Claude yazdı, Codex TDK ile karşılaştırdı",
+ "cards": [
+  {
+   "k": "b001",
+   "konu": "Birleşik Kelimeler",
+   "front": "Birleşik kelimelerin bitişik yazılmasının en sık sorulan iki nedeni nedir?",
+   "back": "1) Birleşirken **ses olayı** olur (kayıp + etmek → kaybetmek).\n2) **İkinci kelime ya da iki kelime birden** anlamını yitirir: **anlam kayması** (vişneçürüğü, aslanağzı).",
+   "note": "Başka bitişik yazım kuralları da var: -hane, -zede, -sever, -ölçer ile kurulanlar; uyurgezer gibi kalıplaşmışlar.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b002",
+   "konu": "Birleşik Kelimeler",
+   "front": "\"Hak etmek, kabul etmek\" gibi \"etmek / olmak\" birleşmelerinde ses olayı yoksa nasıl yazılır?",
+   "back": "**Ayrı** yazılır. Ör. hak etmek, kabul etmek, terk etmek, yardım etmek.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b003",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Bu övgüyü gerçekten **hakettin**.",
+   "back": "**Yanlış.** Doğrusu: **hak ettin**. \"Hak\" ile \"etmek\" birleşirken ses olayı olmaz, bu yüzden ayrı yazılır.",
+   "note": "ÖSYM 2021: tam bu kelime soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b004",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Anahtarlarımı yine **kaybettim**.",
+   "back": "**Doğru.** Kayıp + etmek: \"ı\" düşer, bu yüzden bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b005",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Hastalığın ilk belirtilerini **hissettim**.",
+   "back": "**Doğru.** His + etmek: \"s\" ikizleşir (ses türemesi), bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b006",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Gemi bir günde 200 mil **katetti**.",
+   "back": "**Doğru.** \"Katetmek\" bitişik yazılır: Arapça kökün sonundaki ses düşer (ses olayı var).",
+   "note": "ÖSYM 2025'te çeldirici olarak doğru hâliyle geçti: \"yanlış gibi görünen doğru\".",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b007",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Bize **yardımetti** ama adını söylemedi.",
+   "back": "**Yanlış.** Doğrusu: **yardım etti**. Ses olayı yok, ayrı yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b008",
+   "konu": "Birleşik Kelimeler",
+   "front": "Boşluğu doldur: kayıt + olmak (kursa yazılmak) → ___",
+   "back": "**kaydolmak**",
+   "note": "\"ı\" düşer, \"t\" \"d\" olur: ses olayı var, bitişik. TDK sözlüğünde \"kayıt olmak\" biçimi yok.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b009",
+   "konu": "Birleşik Kelimeler",
+   "front": "Boşluğu doldur: sabır + etmek → ___",
+   "back": "**sabretmek**",
+   "note": "Ünlü düşer (sabır → sabr), bu yüzden bitişik.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b010",
+   "konu": "Birleşik Kelimeler",
+   "front": "Boşluğu doldur: af + etmek → ___",
+   "back": "**affetmek**",
+   "note": "\"f\" ikizleşir (ses türemesi), bu yüzden bitişik.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b011",
+   "konu": "Birleşik Kelimeler",
+   "front": "Boşluğu doldur: kabul + etmek → ___",
+   "back": "**kabul etmek**",
+   "note": "Ses olayı yok, ayrı.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b012",
+   "konu": "Birleşik Kelimeler",
+   "front": "Boşluğu doldur: ret + etmek → ___",
+   "back": "**reddetmek**",
+   "note": "\"d\" ikizleşir, bitişik.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b013",
+   "konu": "Birleşik Kelimeler",
+   "front": "Boşluğu doldur: terk + etmek → ___",
+   "back": "**terk etmek**",
+   "note": "Ses olayı yok, ayrı.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b014",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Gece boyunca **uyurgezer** gibi evin içinde dolaştı.",
+   "back": "**Doğru.** \"Uyurgezer\" bitişik yazılır: iki fiil de geniş zaman ekiyle kalıplaşmış (uyur + gezer).",
+   "note": "ÖSYM 2023: \"uyur gezer\" diye ayrı yazılması yanlıştı.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b015",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Ölçüm için **basınç ölçer** kullanıldı.",
+   "back": "**Yanlış.** Doğrusu: **basınçölçer**. \"-ölçer\" ile kurulan alet adları bitişik yazılır (hızölçer, ısıölçer).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b016",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Çocukların **ana dili** öğretimi okul öncesinde başlar.",
+   "back": "**Doğru.** \"Ana dili\" ayrı yazılır.",
+   "note": "ÖSYM 2023: \"anadili\" diye bitişik yazılması yanlıştı.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b017",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Ülkenin temel yasası olan **ana yasa** değiştirildi.",
+   "back": "**Yanlış.** Doğrusu: **anayasa**. Bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b018",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Ünlü bir **gökbilimci** yeni bir kuyruklu yıldız buldu.",
+   "back": "**Yanlış.** Doğrusu: **gök bilimci**. \"Bilim\" ile kurulan bilim dalı ve meslek adları ayrı yazılır (dil bilimi, ruh bilimci).",
+   "note": "ÖSYM 2025: tam bu kelime soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b019",
+   "konu": "Birleşik Kelimeler",
+   "front": "Boşluğu doldur: dil + bilim (bilim dalı) → ___",
+   "back": "**dil bilimi**",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b020",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Yaz akşamları bahçede **cırcırböcekleri** öterdi.",
+   "back": "**Yanlış.** Doğrusu: **cırcır böcekleri**. İkinci kelime \"böcek\" tür bildiren gerçek anlamını koruyor, bu yüzden ayrı yazılır (kedi balığı, meyve sineği).",
+   "note": "ÖSYM 2024: tam bu kelime soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b021",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Akvaryumda iki **kedi balığı** vardı.",
+   "back": "**Doğru.** İkinci kelime \"balık\" tür bildiren anlamını koruyor: ayrı.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b022",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Mutfakta bir **meyve sineği** uçuyordu.",
+   "back": "**Doğru.** Tür adı \"sinek\" ile kurulmuş, anlam kayması yok: ayrı.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b023",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Duvarın dibinde sarı **aslan ağzı** çiçekleri açmıştı.",
+   "back": "**Yanlış.** Doğrusu: **aslanağzı**. Bitki adı; \"ağız\" gerçek anlamını yitirmiş (anlam kayması), bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b024",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Kış için **kuşburnu** çayı hazırladık.",
+   "back": "**Doğru.** Bitki adı, anlam kayması var: bitişik.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b025",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Bahçe kapısını **hanımeli** sarmıştı.",
+   "back": "**Doğru.** Bitki adı, anlam kayması var: bitişik.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b026",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Bayramda **bülbül yuvası** tatlısı yaptık.",
+   "back": "**Yanlış.** Doğrusu: **bülbülyuvası**. Tatlı adı; \"yuva\" gerçek anlamında değil (anlam kayması), bitişik.",
+   "note": "ÖSYM 2024: doğru hâli çeldirici olarak geçti.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b027",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Babam tamir için **kargaburnu** istedi.",
+   "back": "**Doğru.** Alet adı, anlam kayması var: bitişik.",
+   "note": "ÖSYM 2023: doğru hâliyle çeldiriciydi.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b028",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Ablam **vişne çürüğü** bir ceket aldı.",
+   "back": "**Yanlış.** Doğrusu: **vişneçürüğü**. Renk adı; \"çürük\" gerçek anlamında değil, bitişik.",
+   "note": "ÖSYM 2026: tam bu kelime soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b029",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Duvarlar **limon sarısı** boyanmıştı.",
+   "back": "**Doğru.** İkinci kelime (\"sarı\") zaten renk adı, anlamı kaymıyor: ayrı.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b030",
+   "konu": "Birleşik Kelimeler",
+   "front": "Ayırt et: **gece mavisi** ile **kavuniçi**. Neden biri ayrı, biri bitişik?",
+   "back": "**Gece mavisi:** ikinci kelime renk adı, anlam kayması yok → **ayrı**.\n**Kavuniçi:** \"iç\" renk anlamı kazanmış, anlam kayması var → **bitişik**.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b031",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Masada **narçiçeği** renginde bir örtü vardı.",
+   "back": "**Doğru.** Renk adı, anlam kayması var: bitişik.",
+   "note": "ÖSYM 2024: doğru hâliyle geçti.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b032",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Annem misafirlere **içliköfte** yaptı.",
+   "back": "**Yanlış.** Doğrusu: **içli köfte**. Anlam kayması yok: ayrı.",
+   "note": "ÖSYM 2026: \"içli köfte, kuyruklu yıldız, çavuş üzümü, koz helva\" ayrı yazılışlarıyla doğruydu.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b033",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Gökyüzünde parlak bir **kuyruklu yıldız** görüldü.",
+   "back": "**Doğru.** TDK, \"kuyruklu yıldız\"ı ayrı yazılan gök cismi adları arasında verir.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b034",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? **Akşamüzeri** sahilde yürüdük.",
+   "back": "**Doğru.** \"Akşamüzeri, akşamüstü, öğleüzeri\" bitişik yazılır.",
+   "note": "ÖSYM 2023: doğru hâliyle geçti.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b035",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? **Akşam leyin** eve döndük.",
+   "back": "**Yanlış.** Doğrusu: **Akşamleyin**. \"-leyin\" bir ektir, bitişik yazılır (sabahleyin).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b036",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Kitapçının önünde **ayaküstü** sohbet ettik.",
+   "back": "**Doğru.** Bitişik yazılır.",
+   "note": "ÖSYM 2023: doğru hâliyle geçti.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b037",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Rüyalar **bilinç altının** dilidir.",
+   "back": "**Yanlış.** Doğrusu: **bilinçaltının**. \"Bilinçaltı\" bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b038",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Gezi için bir **yer altı** mağarasına indik.",
+   "back": "**Doğru.** Yer bildiren \"yer altı\" ayrı yazılır.",
+   "note": "Dikkat: \"gizli, yasa dışı\" anlamındaki sıfat bitişiktir: yeraltı örgütü. ÖSYM 2026'da \"yer altı mağarası\" doğru hâliyle geçti.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b039",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Bu kez **uluslar arası** bir yarışmaya katıldı.",
+   "back": "**Yanlış.** Doğrusu: **uluslararası**. Bitişik yazılır (milletlerarası da bitişik).",
+   "note": "Ama TDK \"devletler arası\"nı ayrı yazar; her \"-arası\"nı bitişik sanma.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b040",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Sınavdan önce kendine biraz **çekidüzen** ver.",
+   "back": "**Doğru.** \"Çekidüzen\" bitişik yazılır.",
+   "note": "ÖSYM 2022: doğru hâliyle geçti.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b041",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Ali **oldum olası** sabah erken kalkar.",
+   "back": "**Doğru.** \"Oldum olası\" ayrı yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b042",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Kentin sokaklarını **baştanbaşa** dolaştık.",
+   "back": "**Yanlış.** Doğrusu: **baştan başa**. Ayrı yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b043",
+   "konu": "Birleşik Kelimeler",
+   "front": "Hangileri bitişik yazılır? birçok · bir şey · birkaç · hiçbir · hiç kimse · her şey · herkes",
+   "back": "Bitişik: **birçok, birkaç, hiçbir, herkes**.\nAyrı: bir şey, hiç kimse, her şey.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b044",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Bu konuda **herşey** açıkça yazılmış.",
+   "back": "**Yanlış.** Doğrusu: **her şey**. Ayrı yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b045",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Sınıfta **hiçbir** sıra boş değildi.",
+   "back": "**Doğru.** \"Hiçbir\" bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b046",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Annem bu tarifi **bir çok** kez denedi.",
+   "back": "**Yanlış.** Doğrusu: **birçok**. Bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b047",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Eski **yazıhane**sini kapatıp emekli oldu.",
+   "back": "**Doğru.** Farsça \"-hane\" ile kurulanlar bitişik yazılır (hastane, kütüphane).",
+   "note": "ÖSYM 2023: doğru hâliyle geçti.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b048",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Bölgeye **deprem zedeler** için yardım gönderildi.",
+   "back": "**Yanlış.** Doğrusu: **depremzedeler**. \"-zede\" ile kurulanlar bitişik yazılır (kazazede, felaketzede).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b049",
+   "konu": "Birleşik Kelimeler",
+   "front": "Doğru mu? Sabah **sanat severler** müzenin önünde sıraya girdi.",
+   "back": "**Yanlış.** Doğrusu: **sanatseverler**. \"-sever\" ile kurulanlar bitişik yazılır (hayvansever).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı"
+  },
+  {
+   "k": "b050",
+   "konu": "Büyük Harf",
+   "front": "Özel bir yer adında \"Nehri, Dağı, Gölü, Kalesi, Köprüsü\" gibi tür adları nasıl yazılır?",
+   "back": "Özel adın parçası olduğu için **büyük harfle** başlar. Ör. Ağrı Dağı, Van Gölü, Galata Köprüsü.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b051",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Baraj **Fırat nehri** üzerine kuruldu.",
+   "back": "**Yanlış.** Doğrusu: **Fırat Nehri**. Tür adı özel adın parçası, büyük harfle başlar.",
+   "note": "ÖSYM 2025: tam bu kalıp soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b052",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Tatilde **Ankara Kalesi'ni** gezdik.",
+   "back": "**Doğru.** Tür adı özel adın parçası: büyük harf.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b053",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Sultanahmet Meydanı'ndaki **Alman çeşmesi** turistlerin ilgisini çekti.",
+   "back": "**Yanlış.** Doğrusu: **Alman Çeşmesi**. Tarihî yapının özel adı; adın parçası olan tür adı büyük harfle başlar.",
+   "note": "ÖSYM 2021: tam bu kelime soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b054",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? **Ağrı Dağı'na** tırmanmak bir hafta sürdü.",
+   "back": "**Doğru.** Tür adı özel adın parçası: büyük harf.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b055",
+   "konu": "Büyük Harf",
+   "front": "Ayırt et: **Van Gölü** ile **Aydın ili**. Neden \"Gölü\" büyük, \"ili\" küçük?",
+   "back": "\"Göl, dağ, nehir\" coğrafi adın **parçasıdır**: büyük.\n\"İl, ilçe\" yönetim birimi adından sonra **tür bildirir**: küçük (Aydın ili, Doğubayazıt ilçesi).",
+   "note": "ÖSYM 2025 ve 2026: \"ilçesi\", \"ili\" küçük harfle doğruydu.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b056",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Yazın **Muğla İli'ne** bağlı bir köyde kaldık.",
+   "back": "**Yanlış.** Doğrusu: **Muğla iline**. \"İl\" tür adıdır, küçük yazılır; kesme de gerekmez (ek tür adına gelir).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b057",
+   "konu": "Büyük Harf",
+   "front": "Makam ya da ünvan adı (\"bakan, vali, müdür\") ne zaman büyük harfle başlar?",
+   "back": "Cümlede **kişinin özel adının yerine** kullanıldığında: \"Heyeti Bakan dün kabul etti.\"\nGenel anlamda küçük: \"Her bakan bu toplantıya katılır.\"",
+   "note": "ÖSYM 2024: kişinin adı yerine kullanılan \"bakan\"ın küçük yazılması yanlıştı. TDK yazımı: ünvan.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b058",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Yabancı heyeti **vali** dün makamında kabul etti.",
+   "back": "**Yanlış.** Doğrusu: **Vali**. Makam adı, valinin özel adının yerine kullanılmış: büyük harfle başlar.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b059",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Bir ülkede her **bakan** kendi bakanlığından sorumludur.",
+   "back": "**Doğru.** Genel anlamda kullanılmış, belli bir kişi değil: küçük.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b060",
+   "konu": "Büyük Harf",
+   "front": "Ay ve gün adları ne zaman büyük harfle başlar?",
+   "back": "**Belli bir tarih** bildirdiğinde: \"29 Mayıs 1453 Salı\".\nTarih belli değilse küçük: \"Her mayıs bahçeyi düzenleriz.\"",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b061",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Okullar **14 eylül 2026 pazartesi** günü açıldı.",
+   "back": "**Yanlış.** Doğrusu: **14 Eylül 2026 Pazartesi**. Belli bir tarih: ay ve gün adı büyük harfle başlar.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b062",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Elma ve ayva en çok **ekim** ve **kasım** aylarında satılır.",
+   "back": "**Doğru.** Belli bir tarih değil: ay adları küçük.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b063",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Bu sarnıç **Orta çağ'dan** kalmadır.",
+   "back": "**Yanlış.** Doğrusu: **Orta Çağ'dan**. Çağ ve dönem adlarının her kelimesi büyük harfle başlar (İlk Çağ, Yeni Çağ, Lale Devri).",
+   "note": "ÖSYM 2026: tam bu kalıp soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b064",
+   "konu": "Büyük Harf",
+   "front": "Boşluğu doldur (doğru büyük-küçük harfle): Tanzimat ___ (dönem adı)",
+   "back": "**Dönemi**",
+   "note": "Tanzimat Dönemi, Lale Devri: dönem adlarının her kelimesi büyük harfle başlar.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b065",
+   "konu": "Büyük Harf",
+   "front": "İki noktadan sonra büyük harf mi küçük harf mi gelir?",
+   "back": "Arkasından **tam cümle** geliyorsa büyük; cümle değilse (sıralama, açıklama) **küçük** harf. Özel adlar her durumda büyük kalır.",
+   "note": "ÖSYM 2022: iki noktadan sonra cümle olmayan sıralamanın büyük harfle başlaması yanlıştı.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b066",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Çantada üç şey vardı: **Kalem**, defter ve silgi.",
+   "back": "**Yanlış.** Doğrusu: **kalem**. İki noktadan sonra cümle değil sıralama geliyor: küçük harf.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b067",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Öğretmen şunu söyledi: \"**Yarın** sınav yok.\"",
+   "back": "**Doğru.** İki noktadan sonra tam bir cümle geliyor: büyük harf.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b068",
+   "konu": "Büyük Harf",
+   "front": "Ayırt et: \"**Batı** mimarisi\" ile \"**batı** rüzgârı\"",
+   "back": "**Batı mimarisi:** kültür ve uygarlık bildiriyor → büyük.\n**batı rüzgârı:** yalnız yön bildiriyor → küçük.",
+   "note": "ÖSYM 2025: \"Batı mimarisi\" büyük harfle doğruydu.",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b069",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Uzay aracı sonunda **ayın** yüzeyine indi.",
+   "back": "**Yanlış.** Doğrusu: **Ay'ın**. Gök cismi olarak kullanıldığında Ay, Güneş, Dünya büyük harfle başlar ve ekleri kesmeyle ayrılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b070",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Bu sabah **güneşte** biraz oturduk.",
+   "back": "**Doğru.** Gök cismi değil, \"güneş ışığı\" anlamında: küçük.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b071",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? **Dünya'nın** merkezi çok sıcaktır.",
+   "back": "**Doğru.** Gezegen anlamında: büyük harf ve kesme.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b072",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Tören için **Zafer Meydanı** süslendi.",
+   "back": "**Doğru.** Meydan adı: tür adı da büyük harfle başlar.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b073",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Kampı **Köprülü Kanyon Millî Parkı'nda** kurduk.",
+   "back": "**Doğru.** Park adının bütün kelimeleri büyük harfle başlar.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b074",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Doktorumuz **Ayşe hanım** çok ilgiliydi.",
+   "back": "**Yanlış.** Doğrusu: **Ayşe Hanım**. Kişi adından sonra gelen \"Hanım, Bey, Efendi\" büyük harfle başlar.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b075",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? Maçtan sonra **türk** bayrakları dalgalandı.",
+   "back": "**Yanlış.** Doğrusu: **Türk**. Millet adları büyük harfle başlar.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b076",
+   "konu": "Büyük Harf",
+   "front": "Doğru mu? **Türk Dil Kurumunun** yeni yayımladığı \"Yazım Kılavuzu\" elimde.",
+   "back": "**Doğru.** Kurum adının her kelimesi büyük harfle başlar ve kurum adına gelen ek kesmeyle ayrılmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Büyük harflerin kullanıldığı yerler"
+  },
+  {
+   "k": "b077",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Adımı **unutuvermiş**, hiç hatırlamadı.",
+   "back": "**Doğru.** unut- + -u + ver- + -miş: \"vermek\" ile kurulan tasvir fiili bitişik yazılır.",
+   "note": "ÖSYM 2022: \"unutumuvermiş\" gibi fazladan hece yanlıştı.",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b078",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Bu yöntem yüzyıllardır **kullanıla gelmiş**.",
+   "back": "**Yanlış.** Doğrusu: **kullanılagelmiş** (kullanıl- + -a + gel- + -miş). \"Vermek, gelmek, kalmak, bilmek\" ile kurulan tasvir fiilleri bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b079",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Haberi duyunca **bakakaldı**.",
+   "back": "**Doğru.** \"-akalmak\" bitişik yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b080",
+   "konu": "Ekler ve Şapka",
+   "front": "Bağlaç olan \"de/da\" nasıl yazılır? Ünsüz benzeşmesine uyar mı?",
+   "back": "**Ayrı** yazılır, ünlü uyumuna uyar ama **\"te/ta\" olmaz**: \"Ahmet de geldi\", \"Kitap da okudum\".",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b081",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Sınavdan sonra Mehmet **te** bize katıldı.",
+   "back": "**Yanlış.** Doğrusu: **Mehmet de**. Bağlaç olan \"de\" ayrı yazılır ve \"te\" olmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b082",
+   "konu": "Ekler ve Şapka",
+   "front": "Ayırt et: \"evde\" ile \"ev de\"",
+   "back": "**evde:** bulunma eki, bitişik (\"Evde oturdum.\").\n**ev de:** bağlaç, ayrı (\"Araba da ev de satıldı.\").",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b083",
+   "konu": "Ekler ve Şapka",
+   "front": "Bağlaç olan \"ki\" ile ek olan \"-ki\" nasıl ayırt edilir?",
+   "back": "**Bağlaç \"ki\"** ayrı yazılır: \"Duydum ki gelmişsin.\", \"Bilmem ki ne desem.\"\n**Ek \"-ki\"** sıfat ya da zamir yapar, bitişik: evdeki, yarınki, seninki.",
+   "note": "Kalıplaşmış birkaç kelime bağlaç olduğu hâlde bitişiktir: belki, çünkü, sanki, mademki, oysaki, hâlbuki.",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b084",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Masanın **üstündeki** kitap benim.",
+   "back": "**Doğru.** \"-ki\" sıfat yapıyor: bitişik.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b085",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Öyle yorulmuştum **ki** hemen uyudum.",
+   "back": "**Doğru.** \"ki\" bağlaç: ayrı.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b086",
+   "konu": "Ekler ve Şapka",
+   "front": "Hangileri kalıplaşmış olduğu için bitişik yazılır? belki · çünkü · sanki · mademki · oysaki",
+   "back": "**Hepsi** bitişik yazılır (ayrıca hâlbuki, meğerki).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b087",
+   "konu": "Ekler ve Şapka",
+   "front": "Soru eki \"mi\" nasıl yazılır?",
+   "back": "**Ayrı** yazılır ve ünlü uyumuna uyar; ardından gelen ekler ona bitişir: \"Gelecek **misin**?\"",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b088",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Sen de bizimle **gelecekmisin**?",
+   "back": "**Yanlış.** Doğrusu: **gelecek misin**. Soru eki ayrı yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b089",
+   "konu": "Ekler ve Şapka",
+   "front": "Ayırt et: **tarihî** ile **tarihi**",
+   "back": "**tarihî:** \"tarihle ilgili\" (nispet î): tarihî yapı.\n**tarihi:** \"onun tarihi\" (iyelik): sınavın tarihi.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b090",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Bayramda **milli** marşımızı hep birlikte okuduk.",
+   "back": "**Yanlış.** Doğrusu: **millî**. \"Milletle ilgili\" anlamındaki nispet ekine düzeltme işareti konur (resmî, edebî).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b091",
+   "konu": "Ekler ve Şapka",
+   "front": "Ayırt et: **hâl** ile **hal**",
+   "back": "**hâl:** durum (\"Bu ne hâl?\").\n**hal:** sebze-meyve pazarı (\"Sabah hale gittik.\").",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b092",
+   "konu": "Ekler ve Şapka",
+   "front": "Ayırt et: **kâr** ile **kar**",
+   "back": "**kâr:** kazanç.\n**kar:** yağan kar.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b093",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Çocuk **adeta** uçarcasına koştu.",
+   "back": "**Yanlış.** Doğrusu: **âdeta**. Düzeltme işaretiyle yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b094",
+   "konu": "Ekler ve Şapka",
+   "front": "Doğru mu? Sokağın köşesindeki **dükkân** kapanmış.",
+   "back": "**Doğru.** \"Dükkân\" düzeltme işaretiyle yazılır (kâğıt, rüzgâr, tezgâh gibi).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Eklerin yazımı, düzeltme işareti"
+  },
+  {
+   "k": "b095",
+   "konu": "Sayılar ve Kısaltmalar",
+   "front": "Doğru mu? Bu cami **binbeşyüz** yıllıktır.",
+   "back": "**Yanlış.** Doğrusu: **bin beş yüz**. Birden fazla kelimeden oluşan sayılar ayrı yazılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Sayıların yazımı, kısaltmalar"
+  },
+  {
+   "k": "b096",
+   "konu": "Sayılar ve Kısaltmalar",
+   "front": "Yüzyıl ve sıra sayıları rakamla nasıl yazılır?",
+   "back": "Rakamdan sonra **nokta** konur ya da ek kesmeyle getirilir: **XX. yüzyıl**, 5. sınıf, 5'inci sınıf.",
+   "note": "\"5.'inci\" gibi nokta ile eki birlikte kullanmak yanlıştır.",
+   "ref": "TDK Yazım Kılavuzu · Sayıların yazımı, kısaltmalar"
+  },
+  {
+   "k": "b097",
+   "konu": "Sayılar ve Kısaltmalar",
+   "front": "Doğru mu? Okulumuz **3.'üncü** oldu.",
+   "back": "**Yanlış.** Doğrusu: **3.** ya da **3'üncü**. Nokta ile ek birlikte kullanılmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Sayıların yazımı, kısaltmalar"
+  },
+  {
+   "k": "b098",
+   "konu": "Sayılar ve Kısaltmalar",
+   "front": "Doğru mu? Toplantı saat **14.30'da** başlar.",
+   "back": "**Doğru.** Saat ile dakika arasına nokta konur; rakama gelen ek kesmeyle ayrılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Sayıların yazımı, kısaltmalar"
+  },
+  {
+   "k": "b099",
+   "konu": "Sayılar ve Kısaltmalar",
+   "front": "Harf harf okunan kısaltmaya gelen ek nasıl seçilir? Örnek: TDK + (n)in",
+   "back": "Ek, kısaltmanın **son harfinin okunuşuna** göre gelir ve kesmeyle ayrılır: **TDK'nin** (K \"ke\" diye okunur).",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Sayıların yazımı, kısaltmalar"
+  },
+  {
+   "k": "b100",
+   "konu": "Sayılar ve Kısaltmalar",
+   "front": "Doğru mu? Raporu **ABD'ta** yayımladılar.",
+   "back": "**Yanlış.** Doğrusu: **ABD'de**. Son harf \"de\" diye okunur: ABD'de.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Sayıların yazımı, kısaltmalar"
+  },
+  {
+   "k": "b101",
+   "konu": "Virgül",
+   "front": "Virgülün sık sorulan görevlerini say.",
+   "back": "**Eş görevli** kelime ve grupları ayırmak, **sıralı cümleleri** ayırmak, **ara sözü** ayırmak, **özneyi** belirtmek, **hitap** ve \"evet, hayır, haydi\" sonrası, tırnaksız **alıntıdan** sonra, **tekrarlanan** kelimeler arasında.",
+   "note": "ÖSYM 2021 ve 2022: \"Bu işlevlerden hangisinin örneği yoktur?\" biçiminde soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b102",
+   "konu": "Virgül",
+   "front": "Doğru mu? Sınavdan önce kalemlerimi**,** silgimi**,** cetvelimi hazırladım.",
+   "back": "**Doğru.** Eş görevli kelimeleri ayıran virgül.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b103",
+   "konu": "Virgül",
+   "front": "Doğru mu? Pazardan elma, armut**,** ve kiraz aldık.",
+   "back": "**Yanlış.** Doğrusu: **Pazardan elma, armut ve kiraz aldık.** \"ve\" bağlacından önce virgül konmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b104",
+   "konu": "Virgül",
+   "front": "Doğru mu? Amcam**,** yıllarca çalıştığı fabrikadan emekli olunca köyüne döndü.",
+   "back": "**Doğru.** Yüklemden uzak düşen özneyi belirtmek için özneden sonra virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b105",
+   "konu": "Virgül",
+   "front": "Doğru mu? Kardeşim**,** en yakın arkadaşım**,** bu yıl üniversiteyi bitirdi.",
+   "back": "**Doğru.** \"en yakın arkadaşım\" ara söz: başına ve sonuna virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b106",
+   "konu": "Virgül",
+   "front": "Doğru mu? **Haydi,** biraz daha gayret et.",
+   "back": "**Doğru.** Teşvik, ret, kabul bildiren \"haydi, evet, hayır\"dan sonra virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b107",
+   "konu": "Virgül",
+   "front": "Doğru mu? **Evet** bu soruların cevabı zor.",
+   "back": "**Yanlış.** Doğrusu: **Evet, bu soruların cevabı zor.** Kabul bildiren kelimeden sonra virgül konur.",
+   "note": "ÖSYM 2025: \"Evet,\" doğru kullanımdı.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b108",
+   "konu": "Virgül",
+   "front": "Doğru mu? Yarın erken gelirim**,** dedi ve çıktı.",
+   "back": "**Doğru.** Tırnak içinde olmayan alıntı cümleden sonra virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b109",
+   "konu": "Virgül",
+   "front": "Doğru mu? Hayatta önemli olan iyilik**,** iyilik**,** hep iyilik.",
+   "back": "**Doğru.** Anlamı güçlendirmek için tekrarlanan kelimeler arasına virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b110",
+   "konu": "Virgül",
+   "front": "\"ne ... ne\" bağlacının iki parçası arasına virgül konur mu?",
+   "back": "**Hayır.** \"Ne kitap okudu ne de film izledi.\"",
+   "note": "ÖSYM 2024: \"ne düşmandan esir, ne de\" biçimindeki virgül yanlıştı.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b111",
+   "konu": "Virgül",
+   "front": "Doğru mu? Ne ödevini yaptı**,** ne de odasını topladı.",
+   "back": "**Yanlış.** Doğrusu: **Ne ödevini yaptı ne de odasını topladı.** \"ne ... ne\" arasına virgül konmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b112",
+   "konu": "Virgül",
+   "front": "Sıfat-fiil ile nitelediği isim arasına virgül konur mu?",
+   "back": "**Hayır.** \"kimsenin fark etmediği bir yer\" (sıfat-fiil + isim bir bütündür).",
+   "note": "ÖSYM 2025: tam bu kural soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b113",
+   "konu": "Virgül",
+   "front": "Doğru mu? Herkesin unuttuğu**,** bir şarkıyı mırıldandı.",
+   "back": "**Yanlış.** Doğrusu: **unuttuğu bir şarkıyı**. Sıfat-fiil ile nitelediği isim arasına virgül konmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b114",
+   "konu": "Virgül",
+   "front": "Doğru mu? Kitabı alıp**,** okuyup geri getirdi.",
+   "back": "**Doğru.** Art arda gelen eş görevli zarf-fiiller virgülle ayrılır; sondaki zarf-fiilden sonra virgül konmaz.",
+   "note": "Tek bir zarf-fiilden sonra konmaz: \"Eve gelip hemen uyudu.\" (ÖSYM 2026)",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b115",
+   "konu": "Virgül",
+   "front": "Doğru mu? Eve gelip**,** hemen uyudu.",
+   "back": "**Yanlış.** Doğrusu: **Eve gelip hemen uyudu.** Tek bir zarf-fiilden sonra virgül konmaz.",
+   "note": "ÖSYM 2026: aynı kalıp soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b116",
+   "konu": "Virgül",
+   "front": "Doğru mu? **Arkadaşlar,** yarın gezi var.",
+   "back": "**Doğru.** Hitap (seslenme) sözünden sonra virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b117",
+   "konu": "Virgül",
+   "front": "Ayırt et: \"Yaşlı**,** adama baktı.\" ile \"Yaşlı adama baktı.\"",
+   "back": "**Virgüllü:** bakan kişi yaşlıdır (özne virgülü).\n**Virgülsüz:** bakılan kişi yaşlı adamdır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: virgül"
+  },
+  {
+   "k": "b118",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Noktalı virgül (;) ne zaman kullanılır?",
+   "back": "Kendi içinde **virgülle ayrılmış** öge gruplarını ya da ögeleri arasında virgül bulunan sıralı cümleleri ayırmak için. Virgülle sıralanmış ögelerin bulunduğu cümlede **özneden sonra** da konabilir.",
+   "note": "ÖSYM 2021, 2024, 2025, 2026: boşluk doldurma sorularında en çok kaçırılan işaret.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b119",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Doğru mu? Kızlara Ayşe, Ece**;** erkeklere Can, Ali adları verildi.",
+   "back": "**Doğru.** Virgülle ayrılmış iki grup arasına noktalı virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b120",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Doğru mu? Kahvaltıda peynir, zeytin**,** öğlen çorba, pilav yedik.",
+   "back": "**Yanlış.** Doğrusu: **zeytin; öğlen**. Gruplar kendi içinde virgülle ayrıldığı için gruplar arasına noktalı virgül konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b121",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Doğru mu? Heyecandan, sevinçten ellerim titredi**;** ailemi, arkadaşlarımı aramak istedim.",
+   "back": "**Doğru.** Ögeleri arasında virgül bulunan sıralı cümleleri ayırmak için noktalı virgül konur.",
+   "note": "ÖSYM 2025 ve 2026: aynı kalıp soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b122",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Ayırt et: virgül ile noktalı virgül. Sıralı ögeler kendi içinde virgülle ayrılmışsa gruplar arasına hangisi gelir?",
+   "back": "**Noktalı virgül.** Virgül grubun içinde, noktalı virgül gruplar arasında.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b123",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "İki nokta (:) ne zaman kullanılır?",
+   "back": "Kendisinden sonra **açıklama** ya da **örnek** verilecek sözden sonra; aktarılacak konuşmayı **tanıtan sözün** sonunda; karşılıklı konuşmada **konuşanın adından** sonra.",
+   "note": "ÖSYM 2022, 2023, 2024: boşluk doldurmada sık soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b124",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Doğru mu? İnsanın iki büyük isteği vardır**;** sevmek ve sevilmek.",
+   "back": "**Yanlış.** Doğrusu: **vardır:** Ardından açıklama geliyor, iki nokta konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b125",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Doğru mu? Annem bana hep şunu söylerdi**:** \"Önce sağlık.\"",
+   "back": "**Doğru.** Alıntı öncesi iki nokta konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b126",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Doğru mu? Bu yolculuktan iki şey öğrendim**.** sabırlı olmayı ve paylaşmayı.",
+   "back": "**Yanlış.** Doğrusu: **Bu yolculuktan iki şey öğrendim: sabırlı olmayı ve paylaşmayı.** Açıklama öncesi iki nokta konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta"
+  },
+  {
+   "k": "b127",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Şemada vurgulanan yere hangi noktalama işareti gelir? Neden?",
+   "back": "**Noktalı virgül (;).** Kendi içinde virgülle ayrılmış iki grubu ayırıyor.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta",
+   "img": "decks/img/noktalama-gruplar.svg",
+   "hl": 1
+  },
+  {
+   "k": "b128",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Şemada vurgulanan yere hangi noktalama işareti gelir? Neden?",
+   "back": "**Virgül (,).** Aynı grubun içindeki eş görevli kelimeleri ayırıyor.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta",
+   "img": "decks/img/noktalama-gruplar.svg",
+   "hl": 2
+  },
+  {
+   "k": "b129",
+   "konu": "Noktalı Virgül ve İki Nokta",
+   "front": "Şemada vurgulanan yere hangi noktalama işareti gelir? Neden?",
+   "back": "**İki nokta (:).** Ardından açıklama (sıralama) geliyor.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: noktalı virgül, iki nokta",
+   "img": "decks/img/noktalama-gruplar.svg",
+   "hl": 3
+  },
+  {
+   "k": "b130",
+   "konu": "Diğer İşaretler",
+   "front": "Kurum ve kuruluş adlarına gelen ekler kesmeyle ayrılır mı?",
+   "back": "**Hayır.** \"Ankara Üniversitesi Hukuk Fakültesine\", \"Türk Dil Kurumuna\".",
+   "note": "ÖSYM 2021: \"Fakültesi'ne\" biçimindeki kesme yanlıştı. Kitap adlarında durum farklı: Nutuk'u, \"Nutuk\"u.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b131",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Ağabeyim bu yıl **Ankara Üniversitesi Tıp Fakültesi'ne** girdi.",
+   "back": "**Yanlış.** Doğrusu: **Ankara Üniversitesi Tıp Fakültesine**. Kurum adlarına gelen ekler kesmeyle ayrılmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b132",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Yazın **Ankara'da** bir kursa gittim.",
+   "back": "**Doğru.** Özel adlara gelen iyelik, durum ve bildirme ekleri kesmeyle ayrılır.",
+   "note": "Çokluk eki ayrılmaz: Ahmetler, Türkler.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b133",
+   "konu": "Diğer İşaretler",
+   "front": "Ayırt et: \"Konya'da\" ile \"Konyalı\"",
+   "back": "**Konya'da:** çekim eki → kesmeyle ayrılır.\n**Konyalı:** yapım eki (-lı) → kesme konmaz.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b134",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Yolculuk **1453'te** başlamıştı.",
+   "back": "**Doğru.** Rakama gelen ek kesmeyle ayrılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b135",
+   "konu": "Diğer İşaretler",
+   "front": "Soru bildiren sıralı cümlelerde soru işareti nereye konur?",
+   "back": "**En sona**, bir kez: \"Kim aradı, ne istedi?\"",
+   "note": "ÖSYM 2025: tam bu kalıp soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b136",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Ne kadar güzel bir manzara**?**",
+   "back": "**Yanlış.** Doğrusu: **manzara!** Soru değil, şaşırma ve hayranlık bildiriyor: ünlem.",
+   "note": "ÖSYM 2026: \"ne\" ile kurulmuş bir ünlem cümlesine soru işareti konması yanlıştı.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b137",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Yarın bize gelecek **misin?**",
+   "back": "**Doğru.** Gerçek soru cümlesi: soru işareti.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b138",
+   "konu": "Diğer İşaretler",
+   "front": "Üç noktanın (...) görevlerini say.",
+   "back": "**Tamamlanmamış** cümle sonunda, **söylenmek istenmeyen** kelime yerine, konuşmada **cevap verilmeyen** yerde, alıntıda **atlanan** bölüm yerine, ünlem ve **seslenmeleri pekiştirmek** için.",
+   "note": "ÖSYM 2023: \"Hangisinin örneği yoktur?\" biçiminde soruldu.",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b139",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? — Neden sustun?\n— **...**",
+   "back": "**Doğru.** Konuşmada cevap verilmeyen yere üç nokta konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b140",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Bu işi C**...** Bey yaptırdı.",
+   "back": "**Doğru.** Açıkça yazılmak istenmeyen ad yerine üç nokta konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b141",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Bu sabah erkenden kalktım ve**...**",
+   "back": "**Doğru.** Tamamlanmamış cümleden sonra üç nokta konur.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b142",
+   "konu": "Diğer İşaretler",
+   "front": "Doğru mu? Hey Ali**...** Ali, beni duymuyor musun?",
+   "back": "**Doğru.** Ünlem ve seslenmeleri pekiştirmek için üç nokta kullanılır.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Noktalama: nokta, soru, ünlem, üç nokta, kesme"
+  },
+  {
+   "k": "b143",
+   "konu": "Birleşik Kelimeler",
+   "front": "Şemada vurgulanan sonuç nedir? Bir örnek ver.",
+   "back": "**Bitişik:** birleşirken ses olayı oluyor. Ör. kaybetmek, hissetmek.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı",
+   "img": "decks/img/birlesik-karar.svg",
+   "hl": 1
+  },
+  {
+   "k": "b144",
+   "konu": "Birleşik Kelimeler",
+   "front": "Şemada vurgulanan sonuç nedir? Bir örnek ver.",
+   "back": "**Bitişik:** ikinci kelime ya da iki kelime birden anlam kaymasına uğramış. Ör. vişneçürüğü, aslanağzı.",
+   "note": "",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı",
+   "img": "decks/img/birlesik-karar.svg",
+   "hl": 2
+  },
+  {
+   "k": "b145",
+   "konu": "Birleşik Kelimeler",
+   "front": "Şemada vurgulanan sonuç nedir? Bir örnek ver.",
+   "back": "**Çoğunlukla ayrı:** ne ses olayı ne anlam kayması var. Ör. hak etmek, cırcır böceği.",
+   "note": "İstisna: -hane, -zede, -sever, -ölçer ile kurulanlar ve uyurgezer gibi kalıplaşmışlar bitişiktir.",
+   "ref": "TDK Yazım Kılavuzu · Birleşik kelimelerin yazımı",
+   "img": "decks/img/birlesik-karar.svg",
+   "hl": 3
+  }
+ ]
+}

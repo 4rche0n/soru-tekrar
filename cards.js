@@ -9,8 +9,20 @@
   const MIN = 60000, DAY = 86400000;
   const LEECH = 6; // bu kadar kez unutulan kart "zor kart" sayılır: yeniden yazmak gerekir
   const DECKS = [
-    { id: 'tyt-bio', file: 'decks/tyt-biyoloji.json', title: 'TYT Biyoloji', desc: '9. sınıf: Yaşam Bilimi Biyoloji, Hücre, Sınıflandırma ve Biyoçeşitlilik' }
+    { id: 'tyt-bio', file: 'decks/tyt-biyoloji.json', title: 'TYT Biyoloji', desc: '9. sınıf: Yaşam Bilimi Biyoloji, Hücre, Sınıflandırma ve Biyoçeşitlilik' },
+    // exact: yazılan cevap harfi harfine karşılaştırılır (yazım destesinde "haketmek" ≠ "hak etmek")
+    { id: 'tyt-yazim', file: 'decks/tyt-turkce-yazim.json', title: 'TYT Türkçe: Yazım ve Noktalama', desc: 'Birleşik kelimeler, büyük harf, ekler, virgül, noktalı virgül ve diğer işaretler (ÖSYM 2021-2026 ağırlığıyla)', exact: true }
   ];
+  const isExact = (c) => DECKS.some(d => d.id === c.deck && d.exact);
+  // doğru/yanlış yargı kartı: ön yüz "Doğru mu?" ile, arka yüz **Doğru.** / **Yanlış.** (ya da Evet/Hayır) ile başlar.
+  // Böyle kartlar ✓ / ✗ düğmesiyle cevaplanır. Cevap çıkarılamazsa null (normal kart).
+  function tfOf(c) {
+    if (!/^Doğru mu\?/.test(c.front)) return null;
+    const m = /^\*\*(Doğru|Evet|Yanlış|Hayır)(?=[.,!\s(*])/.exec(c.back);
+    return m ? (m[1] === 'Doğru' || m[1] === 'Evet') : null;
+  }
+  // birebir karşılaştırma için: kesme işaretinin türü ve fazla boşluk önemsiz, harfler ve büyük-küçük harf önemli
+  const exactNorm = (s) => ' ' + String(s).replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim() + ' ';
   const GRADES = [
     { g: 1, cls: 'again', label: 'Bilemedim' }, { g: 2, cls: 'hard', label: 'Zor hatırladım' },
     { g: 3, cls: 'good', label: 'Bildim' }, { g: 4, cls: 'easy', label: 'Çok kolay' }];
@@ -179,7 +191,14 @@
     if (bold) out += '</b>';
     return { html: out, hit, total };
   }
-  function checkTyped(raw, terms) {
+  function checkTyped(raw, terms, exact) {
+    if (exact) { // kelime sınırında birebir geçmeli: "haketmek" içinde "hak etmek" yok, "sabretmeyi" "sabretmek" değil
+      const t = exactNorm(raw).replace(/[.,;:!?"()]/g, ' ').replace(/ +/g, ' ');
+      // küçük harfle başlayan cevabın ilk harfini büyük yazmak hata sayılmaz (cümle başı alışkanlığı); tersi sayılır (Türk ≠ türk)
+      const cap = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+      const ok = terms.map(x => t.includes(exactNorm(x.label)) || t.includes(exactNorm(cap(x.label))));
+      return { ok, all: ok.every(Boolean) };
+    }
     const t = words(raw), ok = terms.map(x => x.w.every(w => hasWord(t, w)));
     return { ok, all: ok.every(Boolean) };
   }
@@ -335,6 +354,7 @@
   const studyEntries = (c) => c.history.filter(h => h.rev === 1 && h.t > (c.resetAt || 0)).map(h => ({ t: h.t, fail: h.g === 1 }));
   $('#cd-stop').addEventListener('click', finish);
   $('#cd-show').addEventListener('click', reveal);
+  $('#cd-tf').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if (!b || R.phase !== 'front') return; R.tfPick = b.dataset.tf === '1'; reveal(); });
   $('#cd-grade').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) grade(+b.dataset.g); });
   document.addEventListener('keydown', e => {
     if (!$('#view-cards').classList.contains('active') || $('#cd-run').classList.contains('hidden') || !$('#modal').classList.contains('hidden')) return;
@@ -364,7 +384,7 @@
     $('#cd-front').innerHTML = `Kalan ${rest.length} kart henüz hazır değil. Hafızan biraz unutsun diye <b>${fmtStep(left)}</b> sonra gelecek.<div class="muted small" style="margin-top:10px">Bekleyebilir ya da “Bitir” diyebilirsin; kartlar bir dahaki açılışta gelir.</div>`;
     $('#cd-img').innerHTML = ''; $('#cd-img').classList.add('hidden');
     $('#cd-back').innerHTML = ''; $('#cd-back').classList.add('hidden'); $('#cd-hint').classList.add('hidden');
-    $('#cd-show').classList.add('hidden'); $('#cd-grade').className = 'grade hidden'; $('#cd-type').classList.add('hidden');
+    $('#cd-show').classList.add('hidden'); $('#cd-tf').classList.add('hidden'); $('#cd-grade').className = 'grade hidden'; $('#cd-type').classList.add('hidden');
     waitT = setTimeout(showCard, Math.min(left + 500, 30000));
   }
   function showCard() {
@@ -378,16 +398,20 @@
     $('#cd-meta').textContent = `${c.ders} · ${c.konu}${isNew(c) ? ' · yeni kart' : ''}`;
     $('#cd-progress').textContent = `${R.i + 1} / ${R.q.length}`;
     $('#cd-bar').style.width = `${Math.round(R.i / R.q.length * 100)}%`;
-    $('#cd-front').innerHTML = fmt(c.front);
+    R.tf = tfOf(c); R.tfPick = null;
+    $('#cd-front').innerHTML = fmt(R.tf === null ? c.front : c.front.replace(/^Doğru mu\?\s*/, ''));
     showImg($('#cd-img'), c);
     $('#cd-back').innerHTML = ''; $('#cd-back').classList.add('hidden');
-    R.typing = P.typed; R.terms = P.typed ? keyTerms(c) : null;
+    R.typing = P.typed && R.tf === null; R.terms = R.typing ? keyTerms(c) : null; R.exact = isExact(c);
     const ta = $('#cd-type'); ta.value = ''; ta.classList.toggle('hidden', !R.typing);
     ta.rows = R.terms ? 2 : 4;
-    $('#cd-hint').textContent = R.typing ? 'Cevabını yaz ya da klavyedeki mikrofonla söyle (boş da bırakabilirsin), sonra çevir.' : 'Önce cevabı içinden söyle ya da kâğıda yaz, sonra çevir.';
+    $('#cd-hint').textContent = R.tf !== null ? 'Kalın yazılan yer doğru mu? Doğruysa ✓, yanlışsa ✗.'
+      : R.typing ? (R.exact && R.terms ? 'Cevabı yaz; yazım harfi harfine karşılaştırılır (boşluk ve büyük harf dahil).' : 'Cevabını yaz ya da klavyedeki mikrofonla söyle (boş da bırakabilirsin), sonra çevir.')
+      : 'Önce cevabı içinden söyle ya da kâğıda yaz, sonra çevir.';
     if (R.typing && matchMedia('(pointer: fine)').matches) ta.focus({ preventScroll: true }); // dokunmatikte klavye kendiliğinden açılmasın
     $('#cd-hint').classList.remove('hidden');
-    $('#cd-show').classList.remove('hidden'); $('#cd-grade').className = 'grade hidden';
+    $('#cd-show').classList.toggle('hidden', R.tf !== null); $('#cd-tf').classList.toggle('hidden', R.tf === null);
+    $('#cd-grade').className = 'grade hidden';
     window.scrollTo({ top: 0 });
   }
   function reveal() {
@@ -397,11 +421,18 @@
     let typed = '', suggest = 0;
     const ta = $('#cd-type'), raw = ta.value.trim();
     ta.classList.add('hidden'); ta.blur();
+    $('#cd-tf').classList.add('hidden');
+    if (R.tf !== null && R.tfPick !== null) {
+      const right = R.tfPick === R.tf; suggest = right ? 3 : 1;
+      typed = `<div class="typed tf-res ${right ? 'ok' : 'bad'}">${right ? '✓ Doğru bildin.' : `✗ Bilemedin: bu ${R.tf ? 'doğruydu' : 'yanlıştı'}.`}</div>`;
+    }
     if (R.terms && raw) {
-      const r = checkTyped(raw, R.terms); suggest = r.all ? 3 : 1;
+      const r = checkTyped(raw, R.terms, R.exact); suggest = r.all ? 3 : 1;
+      const msg = R.exact ? (r.all ? 'Yazım birebir aynı.' : 'Yazım farklı. Harf harf, boşluk boşluk karşılaştır.')
+        : r.all ? 'Anahtar terimler var. Anlam da doğruysa <b>Bildim</b>.' : 'Eksik terim var. Aynı şeyi başka sözcükle yazdıysan kendin karar ver.';
       typed = `<div class="typed"><div class="muted small">Senin cevabın</div><div>${X.esc(raw)}</div>
         <div class="chips">${R.terms.map((x, i) => `<span class="chip ${r.ok[i] ? 'hit' : 'miss'}">${r.ok[i] ? '✓' : '✗'} ${X.esc(x.label)}</span>`).join('')}</div>
-        <div class="muted small">${r.all ? 'Anahtar terimler var. Anlam da doğruysa <b>Bildim</b>.' : 'Eksik terim var. Aynı şeyi başka sözcükle yazdıysan kendin karar ver.'}</div></div>`;
+        <div class="muted small">${msg}</div></div>`;
     }
     let backHTML = fmt(c.back);
     if (R.typing && !R.terms && raw) {
