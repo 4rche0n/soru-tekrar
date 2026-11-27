@@ -68,9 +68,10 @@
   <section id="view-study" class="view active">
     <div id="study-setup">
       <div id="backup-banner" class="banner hidden"></div>
+      <div id="plan" class="panel plan hidden"></div>
       <div class="hero">
         <div>
-          <p class="eyebrow">Tekrar oturumu</p>
+          <p class="eyebrow">Serbest çalışma</p>
           <h1>Bugün neyi tekrar edelim?</h1>
           <p id="st-count" class="muted"></p>
         </div>
@@ -163,7 +164,7 @@
           <select id="cd-newlim" class="compact"><option>0</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
           <span class="muted small">Fazlası birkaç hafta sonra tekrar yığını yapar.</span>
         </div>
-        <label class="seg-row check-row"><input type="checkbox" id="cd-typed"> <span>Kısa cevaplı kartlarda <b>yazarak cevapla</b> <span class="muted small">(Apple Pencil ile de yazılır; anahtar terimler kontrol edilir)</span></span></label>
+        <label class="seg-row check-row"><input type="checkbox" id="cd-typed"> <span>Kartlarda <b>yazarak cevapla</b> <span class="muted small">(klavyedeki mikrofonla dikte de olur; yazdıkların doğru cevapla karşılaştırılır)</span></span></label>
       </div>
       <div class="panel">
         <h2>Hazır desteler</h2>
@@ -328,6 +329,16 @@
     <div class="page-head row-between"><div><p class="eyebrow">İlerleme</p><h1>Analiz</h1></div><label class="field inline-field">Ders <select id="sa-ders"></select></label></div>
     <div id="sa-tiles" class="tiles"></div>
     <div class="panel">
+      <h2>Çalışma süren</h2>
+      <p class="muted">Uygulamada ekran açıkken geçen süre. Uzun süre dokunmadığın anlar sayılmaz.</p>
+      <div id="sa-time"></div>
+    </div>
+    <div class="panel">
+      <h2>Günlük hedef</h2>
+      <p class="muted">Son 14 günde bugünün planını bitirdiğin günler.</p>
+      <div id="sa-goals" class="goal-days"></div>
+    </div>
+    <div class="panel">
       <h2>Son 14 gün</h2>
       <p class="muted">Her gün çözdüğün tekrar sayısı. Çubuğa dokununca doğru/yanlış dağılımı görünür.</p>
       <div id="sa-daily" class="daily"></div>
@@ -340,6 +351,11 @@
       <h2>Konu konu durum</h2>
       <p class="muted">En çok zorlandığın konular üstte. Başarı, tekrar denemelerindeki doğru payıdır.</p>
       <div class="table-wrap" id="sa-topics"></div>
+    </div>
+    <div class="panel">
+      <h2>Konuya dönülecekler</h2>
+      <p class="muted" id="sa-study-hint">Üst üste birkaç tekrarda bilemediğin sorular ve kartlar. Bunlarda tekrar yetmiyor, konuyu kitaptan yeniden çalış.</p>
+      <div id="sa-study"></div>
     </div>
     <div class="panel">
       <h2>Sürekli yanlış yaptığın sorular</h2>
@@ -385,6 +401,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="fsrs.js"></script>
+<script src="daily.js"></script>
 <script src="cards.js"></script>
 <script src="app.js"></script>
 </body>

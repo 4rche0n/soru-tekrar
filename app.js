@@ -22,9 +22,8 @@
   const trSort = (a, b) => String(a).localeCompare(String(b), 'tr');
   const lower = (s) => String(s || '').toLocaleLowerCase('tr');
   const uniq = (arr) => [...new Set(arr.filter(Boolean))];
-  // Gün sınırı gece 04:00 (gece geç saatte çalışınca "bugün" bölünmesin)
-  const dayStart = (t) => { const d = new Date(t - 4 * 3600e3); d.setHours(0, 0, 0, 0); return d.getTime() + 4 * 3600e3; };
-  const dayKey = (t) => { const d = new Date(dayStart(t)); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  // Gün sınırı gece 04:00 (daily.js'te tanımlı; kartlar ve plan aynı günü kullansın)
+  const { dayStart, dayKey } = Daily;
 
   // ---------------------------------------------------------------------
   // durum
@@ -268,18 +267,114 @@
     $('#st-count').textContent = L.length ? `Bu seçimle ${n} soru gelecek · sırası gelen ${due}` : 'Henüz soru yok. "PDF Ekle" sekmesinden başla.';
     $('#st-start').disabled = !n;
   }
-  function streak() {
-    const days = new Set(live().flatMap(q => q.history.map(h => dayKey(h.t))));
-    let s = 0, t = Date.now();
-    if (!days.has(dayKey(t))) t -= DAY; // bugün henüz çözmediysen dünden say
-    while (days.has(dayKey(t))) { s++; t -= DAY; }
-    return s;
+  // gün gün çalışılan farklı soru ve kart sayısı (oturum içi ikinci denemeler sayılmaz)
+  function dayCounts() {
+    const m = new Map(), add = (k, f, id) => { let d = m.get(k); if (!d) m.set(k, d = { q: 0, c: 0, qs: new Set(), cs: new Set() }); if (!d[f + 's'].has(id)) { d[f + 's'].add(id); d[f]++; } };
+    for (const q of Q) for (const h of q.history) if (!h.rq) add(dayKey(h.t), 'q', q.id);
+    if (window.Cards) for (const c of Cards.all()) for (const h of c.history) add(dayKey(h.t), 'c', c.id);
+    return m;
   }
+  const todayCounts = (m = dayCounts()) => m.get(dayKey(Date.now())) || { q: 0, c: 0 };
+  const streak = (m = dayCounts()) => Daily.streak(m);
+  // planın soru kuyruğu: sırası gelenler, en gecikmiş (aralığına göre) ve en çok yanlış yapılan önce
+  function planQuestions(n) {
+    const now = Date.now(), overdue = (q) => (now - (q.due || 0)) / ((q.ivl || 0) * DAY + DAY);
+    return live().filter(isDue).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || overdue(b) - overdue(a)).slice(0, n);
+  }
+  function planAvail(m) {
+    const d = todayCounts(m), ca = window.Cards ? Cards.avail() : { due: 0, avail: 0 }, qDue = live().filter(isDue).length;
+    return { qDone: d.q, qAvail: qDue, qDue, cDone: d.c, cAvail: ca.avail, cDue: ca.due };
+  }
+  let READY = false; // kartlar yüklenmeden günün hedefi sabitlenmesin
+  async function renderPlan() {
+    if (!READY) return;
+    const box = $('#plan'), L = live(), hasCards = window.Cards && Cards.count();
+    if (!L.length && !hasCards) { box.classList.add('hidden'); return; }
+    const m = dayCounts(), d = todayCounts(m), g = await Daily.ensureToday(planAvail(m)), s = streak(m);
+    const qd = Math.min(d.q, g.q), cd = Math.min(d.c, g.c), tot = g.q + g.c, pct = tot ? Math.round((qd + cd) / tot * 100) : 100;
+    const met = tot > 0 && qd >= g.q && cd >= g.c, P = Daily.prefs();
+    const R = 34, C = 2 * Math.PI * R;
+    const qRem = g.q - qd, cRem = g.c - cd;
+    const next = met ? 'Bugünün planı tamam. Yarın görüşürüz.' : !tot ? 'Bugün sırası gelen iş yok. Seri bozulmaz.' :
+      `Sırada: ${qRem > 0 ? `${qRem} soru` : ''}${qRem > 0 && cRem > 0 ? ' · sonra ' : ''}${cRem > 0 ? `${cRem} kart` : ''}`;
+    const pile = Daily.cardsPiling() && Cards.newPerDay() > 0;
+    box.innerHTML = `
+      <div class="plan-head"><div><p class="eyebrow">Bugünün planı</p><h1>${met ? 'Tamamlandı' : 'Bugün'}</h1></div>
+        <span class="streak-pill${met ? ' on' : ''}"><svg><use href="#i-flame"/></svg>${s} gün seri</span></div>
+      <div class="plan-body">
+        <svg class="ring" viewBox="0 0 84 84" aria-label="Yüzde ${pct}"><circle cx="42" cy="42" r="${R}" class="ring-bg"/><circle cx="42" cy="42" r="${R}" class="ring-fg${met ? ' done' : ''}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">%${pct}</text></svg>
+        <div class="plan-nums">
+          <div>Sorular <b>${qd} / ${g.q}</b></div><div>Kartlar <b>${cd} / ${g.c}</b></div>
+          <div class="muted small">${met ? `Seri ${s} gün oldu.` : tot ? `Bitirince seri ${s + 1} gün olur.` : ''}</div>
+        </div>
+      </div>
+      <p class="muted plan-next">${next}</p>
+      ${pile ? `<div class="plan-warn">Kart tekrarların birkaç gündür hedefinden fazla birikiyor. Günlük yeni kart sayısını azaltırsan yığın erir. <button class="btn soft sm" id="plan-lessnew">Yeni kartı azalt</button></div>` : ''}
+      <div class="plan-actions">
+        ${met || !tot ? '' : `<button class="btn primary xl" id="plan-go"><svg><use href="#i-play"/></svg>Bugünün planını başlat</button>`}
+        <button class="btn ghost sm" id="plan-set">Hedefi değiştir (${P.q} soru · ${P.c} kart)</button>
+      </div>`;
+    box.classList.remove('hidden');
+  }
+  // açık bekleyen ekranda 04:00 gün dönümü ve vadesi gelenler için planı tazele
+  const planTick = () => { if (READY && !document.hidden && $('#view-study').classList.contains('active') && !$('#study-setup').classList.contains('hidden') && $('#modal').classList.contains('hidden')) renderPlan().catch(() => {}); };
+  setInterval(planTick, 60000); document.addEventListener('visibilitychange', planTick);
+  // plan akışı: önce sorular, sonra kartlar
+  async function planStart() {
+    const m = dayCounts(), d = todayCounts(m), g = await Daily.ensureToday(planAvail(m));
+    const qRem = g.q - d.q, cRem = g.c - d.c;
+    if (qRem > 0) {
+      const qs = planQuestions(qRem);
+      if (qs.length) return startSession(qs.map(q => q.id), true);
+    }
+    if (cRem > 0 && window.Cards && Cards.startPlan(cRem)) return;
+    toast('Bugün için çalışılacak iş kalmadı.'); renderPlan();
+  }
+  function openGoalSettings() {
+    const P = Daily.prefs(), opt = (arr, v) => arr.map(n => `<option${n === v ? ' selected' : ''}>${n}</option>`).join('');
+    openModal(`<h2>Günlük hedef</h2>
+      <p class="muted">Her gün bu kadar sırası gelen soru ve kart. Hepsini bitirince seri bir gün uzar. O gün daha az iş varsa hedef kendiliğinden küçülür.</p>
+      <div class="grid-2"><label class="field">Soru <select id="gs-q">${opt([0, 5, 10, 15, 20, 25, 30, 40, 50], P.q)}</select></label>
+      <label class="field">Kart <select id="gs-c">${opt([0, 10, 20, 30, 40, 50, 60, 80, 100], P.c)}</select></label></div>
+      <label class="field" style="margin-top:12px">"Konuya dön" uyarısı: üst üste kaç kez bilemeyince <select id="gs-l">${opt([3, 4, 5, 6, 7, 8], P.leech)}</select></label>
+      <div class="actions modal-actions"><button class="btn ghost" id="gs-cancel">Vazgeç</button><button class="btn primary" id="gs-ok">Kaydet</button></div>`);
+    $('#gs-cancel').onclick = closeModal;
+    $('#gs-ok').onclick = async () => {
+      await Daily.setPrefs({ q: +$('#gs-q').value, c: +$('#gs-c').value, leech: +$('#gs-l').value }, planAvail(dayCounts()));
+      closeModal(); updateHome(); toast('Hedef kaydedildi.');
+    };
+  }
+  $('#plan').addEventListener('click', async e => {
+    if (e.target.closest('#plan-go')) planStart();
+    else if (e.target.closest('#plan-set')) openGoalSettings();
+    else if (e.target.closest('#plan-lessnew')) {
+      const cur = Cards.newPerDay(), n = [0, 10, 15, 20, 30, 50].filter(x => x < cur).pop() ?? 0;
+      await Cards.setNewPerDay(n); toast(`Günlük yeni kart: ${n}.`); renderPlan();
+    }
+  });
+  // her çözülen soru/karttan sonra: hedefe ilk ulaşıldıysa kutla
+  async function afterGraded() {
+    const m = dayCounts();
+    if (await Daily.markMet(todayCounts(m))) toast(`Bugünün planı tamam. Seri ${streak(m)} gün.`, 4000);
+  }
+  // konuya dön uyarısı: üst üste birkaç tekrarda bilinemeyen soru/kart
+  function leechWarn(it) {
+    if (!Daily.needsStudy(it.id, it.entries)) return;
+    const n = Daily.failStreak(it.id, it.entries);
+    openModal(`<h2 class="bad-text">Konuya geri dön</h2>
+      <p>Bu ${it.kind === 'kart' ? 'kartı' : 'soruyu'} <b>${n} kez üst üste</b> bilemedin. Tekrar etmek yetmiyor; konuyu kitaptan yeniden çalışman gerekiyor.</p>
+      <p class="muted">Konu: ${esc(it.ders)} · ${esc(it.konu)}${it.ref ? ' · ' + esc(it.ref) : ''}</p>
+      <div class="actions modal-actions"><button class="btn ghost" id="lw-later">Sonra hatırlat</button><button class="btn primary" id="lw-ok">Çalıştım, devam</button></div>`);
+    $('#lw-later').onclick = closeModal;
+    $('#lw-ok').onclick = async () => { await Daily.ackStudy(it.id); closeModal(); };
+  }
+  const qStudyEntries = (q) => q.history.filter(h => !h.rq && h.t > (q.resetAt || 0)).map(h => ({ t: h.t, fail: !h.ok }));
   function updateHome() {
     const L = live(), today = dayKey(Date.now());
     const doneToday = L.reduce((s, q) => s + q.history.filter(h => dayKey(h.t) === today).length, 0);
     const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
-    $('#st-today').innerHTML = L.length ? tile(L.filter(isDue).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün çözülen') + tile(streak() + ' gün', 'Seri') + tile(L.length, 'Toplam soru') : '';
+    $('#st-today').innerHTML = L.length ? tile(L.filter(isDue).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün çözülen') + tile(L.length, 'Toplam soru') : '';
+    renderPlan().catch(e => console.error(e));
     if (window.Cards && Cards.count()) $('#st-today').insertAdjacentHTML('beforeend', `<button class="tile tile-link" data-go="cards"><div class="v">${Cards.dueCount()}</div><div class="k">Bekleyen kart →</div></button>`);
     // yedek hatırlatıcı
     const ban = $('#backup-banner'), age = Date.now() - (BACKUP.last || 0);
@@ -303,12 +398,14 @@
     else if (S.pausedAt) { S.t0 += Date.now() - S.pausedAt; S.pausedAt = 0; }
   });
 
-  $('#st-start').addEventListener('click', () => {
-    S.queue = pickQueue().map(q => q.id); S.i = 0; S.seen = new Set(); S.results = []; S.requeued = new Set();
+  function startSession(ids, plan = false) {
+    S.queue = ids; S.i = 0; S.seen = new Set(); S.results = []; S.requeued = new Set(); S.plan = plan;
     if (!S.queue.length) return;
+    show('study');
     $('#study-setup').classList.add('hidden'); $('#study-done').classList.add('hidden'); $('#study-run').classList.remove('hidden');
     showQuestion();
-  });
+  }
+  $('#st-start').addEventListener('click', () => startSession(pickQueue().map(q => q.id)));
   $('#run-stop').addEventListener('click', finishSession);
   $('#run-skip').addEventListener('click', () => { S.i++; next(); });
   $('#run-next').addEventListener('click', () => { if (S.phase === 'grade' && !S.ok) commit('wrong'); });
@@ -415,6 +512,8 @@
     }
     S.seen.add(q.id);
     if (first) S.results.push({ id: q.id, ok: S.ok, ms: S.ms, g, r: S.reason });
+    afterGraded().catch(e => console.error(e));
+    if (first && !S.ok) leechWarn({ id: q.id, ders: q.ders, konu: q.konu, ref: `${q.kaynak ? q.kaynak + ' · ' : ''}${qLabel(q)}`, entries: qStudyEntries(q), kind: 'soru' });
     // yanlışsa aynı oturumda birkaç soru sonra yeniden sor
     if (!S.ok && !S.requeued.has(q.id)) { S.requeued.add(q.id); S.queue.splice(Math.min(S.i + 4, S.queue.length), 0, q.id); }
     S.i++; next();
@@ -427,6 +526,9 @@
     const avg = r.length ? r.reduce((a, b) => a + b.ms, 0) / r.length : null;
     const wrongs = r.filter(x => !x.ok).map(x => Q.find(q => q.id === x.id)).filter(Boolean);
     const rc = {}; r.filter(x => x.r).forEach(x => { rc[x.r] = (rc[x.r] || 0) + 1; });
+    // plan oturumuysa ve kart hedefi kaldıysa: kartlara geçiş düğmesi
+    let planNext = 0;
+    if (S.plan && window.Cards) { const g = Daily.today(), d = todayCounts(); if (g) planNext = Math.max(0, g.c - d.c); }
     $('#study-done').innerHTML = `
       <h2>Oturum bitti</h2>
       <div class="tiles" style="margin-top:14px">
@@ -437,9 +539,12 @@
       </div>
       ${Object.keys(rc).length ? `<p class="muted">Hata nedenlerin: ${Object.entries(rc).map(([k, v]) => `${reasonLabel(k)} (${v})`).join(', ')}</p>` : ''}
       ${wrongs.length ? `<h3 style="margin:16px 0 10px">Yanlış yaptıkların</h3><div class="cards small">${wrongs.map(cardSmall).join('')}</div>` : ''}
-      <p style="margin-top:18px"><button class="btn primary" id="done-back">Yeni oturum</button></p>`;
+      <p style="margin-top:18px" class="actions">${planNext ? `<button class="btn primary" id="done-cards">Kartlara geç (${planNext} kart)</button><button class="btn ghost" id="done-back">Şimdilik bu kadar</button>` : `<button class="btn primary" id="done-back">${S.plan ? 'Bugünün planına dön' : 'Yeni oturum'}</button>`}</p>`;
     $('#study-done').classList.remove('hidden');
-    $('#done-back').addEventListener('click', () => { $('#study-done').classList.add('hidden'); $('#study-setup').classList.remove('hidden'); updateStudyCount(); updateHome(); });
+    S.plan = false;
+    const back = () => { $('#study-done').classList.add('hidden'); $('#study-setup').classList.remove('hidden'); updateStudyCount(); updateHome(); };
+    $('#done-back').addEventListener('click', back);
+    if (planNext) $('#done-cards').addEventListener('click', () => { back(); Cards.startPlan(planNext) || toast('Şu an çalışılacak kart yok.'); });
     bindCards($('#study-done'));
     refreshFilters(); updateHome();
   }
@@ -1161,6 +1266,36 @@
     const worst = list.filter(q => (q.lapses || 0) > 0).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || weakness(b) - weakness(a)).slice(0, 12);
     $('#sa-worst').innerHTML = worst.map(cardSmall).join('') || '<p class="muted">Tekrarlarda henüz yanlış yok.</p>';
     bindCards($('#sa-worst'));
+    renderTime(); renderGoalDays(); renderStudyList(list);
+  }
+  const fmtDur = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa ${m % 60} dk`; };
+  function renderTime() {
+    const now = Date.now(), days = [];
+    for (let i = 6; i >= 0; i--) { const t = now - i * DAY, u = Daily.usageOf(dayKey(t)); days.push({ t: dayStart(t), u, all: u.q + u.c + u.o }); }
+    const td = days[6], week = days.reduce((s, d) => s + d.all, 0), max = Math.max(60000, ...days.map(d => d.all));
+    const wd = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
+    const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+    $('#sa-time').innerHTML = `<div class="tiles compact-tiles">${tile(fmtDur(td.all), 'Bugün')}${tile(fmtDur(week), 'Son 7 gün')}${tile(fmtDur(week / 7), 'Günlük ortalama')}</div>
+      <div class="time-bars">${days.map((d, i) => `<div class="tb${i === 6 ? ' today' : ''}" title="${fmtDur(d.all)}"><span class="n">${d.all >= 60000 ? Math.round(d.all / 60000) : ''}</span><div class="b" style="height:${Math.max(2, d.all / max * 100)}px"></div><span class="l">${wd[new Date(d.t).getDay()]}</span></div>`).join('')}</div>
+      <p class="muted small">Bugün: sorular ${fmtDur(td.u.q)} · kartlar ${fmtDur(td.u.c)} · diğer ekranlar ${fmtDur(td.u.o)}. Çubuklardaki sayılar dakika.</p>`;
+  }
+  function renderGoalDays() {
+    const D = Daily.lastDays(14, dayCounts());
+    $('#sa-goals').innerHTML = D.map((d, i) => {
+      const today = i === D.length - 1; // bugün bitmediyse "yarım" değil, sürüyor
+      const cls = d.met === true ? 'ok' : d.met === false ? (today ? 'now' : 'no') : 'none';
+      const tip = d.goal ? (d.met === null ? 'iş yoktu' : `${d.done.q}/${d.goal.q} soru · ${d.done.c}/${d.goal.c} kart`) : 'plan yok';
+      return `<div class="gd ${cls}" title="${new Date(d.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}: ${tip}"><span>${new Date(d.t).getDate()}</span></div>`;
+    }).join('') + `<p class="muted small" style="width:100%">Yeşil: plan bitti · kırmızı: yarım kaldı · çerçeveli: bugün · gri: plan yok ya da iş yoktu.</p>`;
+  }
+  function renderStudyList(list) {
+    const items = list.filter(q => Daily.needsStudy(q.id, qStudyEntries(q))).map(q => ({ ders: q.ders, konu: q.konu, n: Daily.failStreak(q.id, qStudyEntries(q)), kind: 'soru' }));
+    const d = $('#sa-ders').value;
+    if (window.Cards) Cards.all().filter(c => !c.deleted && (!d || c.ders === d)).forEach(c => { const e = Cards.studyEntries(c); if (Daily.needsStudy(c.id, e)) items.push({ ders: c.ders, konu: c.konu, n: Daily.failStreak(c.id, e), kind: 'kart' }); });
+    const g = new Map();
+    items.forEach(it => { const k = it.ders + '|' + it.konu; const x = g.get(k) || { ders: it.ders, konu: it.konu, soru: 0, kart: 0 }; x[it.kind]++; g.set(k, x); });
+    const rows = [...g.values()].sort((a, b) => (b.soru + b.kart) - (a.soru + a.kart));
+    $('#sa-study').innerHTML = rows.length ? `<table class="topics"><thead><tr><th>Konu</th><th class="num">Soru</th><th class="num">Kart</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.konu)}</b><br><small>${esc(r.ders)}</small></td><td class="num">${r.soru}</td><td class="num">${r.kart}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">Şu an yok. Bir soruyu ya da kartı ${Daily.prefs().leech} kez üst üste bilemezsen burada görünür.</p>`;
   }
   $('#sa-daily').addEventListener('click', e => { const d = e.target.closest('.d'); $$('#sa-daily .d').forEach(x => x.classList.toggle('show', x === d && !x.classList.contains('show'))); });
 
@@ -1206,7 +1341,8 @@
       const name = `img/${++n}.jpg`; imgMap[q.id] = name; entries.push({ name, data: r.blob });
     }
     const cards = await DB.cards.all();
-    entries.unshift({ name: 'data.json', data: JSON.stringify({ app: 'soru-tekrar', v: 4, exported: Date.now(), questions: qs, books, prefs: PREFS, imgMap, cards }) });
+    await Daily.flush();
+    entries.unshift({ name: 'data.json', data: JSON.stringify({ app: 'soru-tekrar', v: 4, exported: Date.now(), questions: qs, books, prefs: PREFS, imgMap, cards, daily: Daily.exportData() }) });
     return { blob: await Zip.write(entries, onProgress), qs, n, cards };
   }
   async function exportBackup() {
@@ -1317,11 +1453,15 @@
       writes.forEach(w => { w.q.rv = now; });
       bookWrites.forEach(b => { b.rv = now; });
       cardPrep.writes.forEach(c => { c.rv = now; });
-      const restorePoint = { t: now, added, prevQ, prevImg, addedImg, addedBooks, prevBooks, prevPrefs, newPrefs: JSON.stringify(newPrefs), addedCards: cardPrep.added, prevCards: cardPrep.prev };
+      const restorePoint = { t: now, added, prevQ, prevImg, addedImg, addedBooks, prevBooks, prevPrefs, newPrefs: JSON.stringify(newPrefs), addedCards: cardPrep.added, prevCards: cardPrep.prev, dailyPrev: JSON.parse(JSON.stringify(Daily.exportData())) };
 
       // 2) YAZMA — tek işlem: ya hepsi yazılır ya hiçbiri
       st.textContent = 'Geri yükleniyor…';
-      await DB.applyRestore({ questions: writes, books: bookWrites, cards: cardPrep.writes, meta: [{ key: 'prefs', value: newPrefs }, { key: 'restorePoint', value: restorePoint }] });
+      // günlük hedef, süre ve "konuya dön" kayıtları birleştirilir (eski yedeklerde yok); aynı işlemle yazılır
+      const dailyPrep = Daily.prepareRestore(data.daily);
+      try { await DB.applyRestore({ questions: writes, books: bookWrites, cards: cardPrep.writes, meta: [{ key: 'prefs', value: newPrefs }, { key: 'restorePoint', value: restorePoint }, ...dailyPrep.meta] }); }
+      catch (e) { dailyPrep.abort(); throw e; }
+      dailyPrep.commit();
       PREFS = newPrefs;
       imgCache.forEach((u) => URL.revokeObjectURL(u)); imgCache.clear();
       await reload(); await loadBooks(); await Cards.reload();
@@ -1354,7 +1494,11 @@
     // kartlar: aynı kural (geri yüklemeden sonra çalışılan kart korunur)
     const cmap = new Map(Cards.all().map(c => [c.id, c])), cardUntouched = (id) => cmap.get(id) && cmap.get(id).rv === rp.t;
     const delCards = (rp.addedCards || []).filter(cardUntouched), putCards = (rp.prevCards || []).filter(c => cardUntouched(c.id));
-    await DB.applyUndo({ delQ, putQ, putImg, delBooks, putBooks, meta: undoMeta, delMeta: ['restorePoint'], delImg, delCards, putCards });
+    // günlük hedef/süre kayıtları: geri yüklemenin getirdikleri kalkar, bugün ve sonrası korunur (eski geri alma noktalarında yok)
+    const dailyUndo = rp.dailyPrev ? Daily.prepareUndo(rp.dailyPrev, rp.t) : null;
+    try { await DB.applyUndo({ delQ, putQ, putImg, delBooks, putBooks, meta: [...undoMeta, ...(dailyUndo ? dailyUndo.meta : [])], delMeta: ['restorePoint'], delImg, delCards, putCards }); }
+    catch (e) { dailyUndo && dailyUndo.abort(); throw e; }
+    dailyUndo && dailyUndo.commit();
     if (prefsSame) PREFS = rp.prevPrefs;
     imgCache.forEach((u) => URL.revokeObjectURL(u)); imgCache.clear();
     await reload(); await loadBooks(); await Cards.reload(); renderBackup();
@@ -1365,6 +1509,7 @@
     if (!t || t.trim().toLocaleUpperCase('tr') !== 'SİL') return toast('Silme iptal edildi.');
     await DB.clearAll(); bookPdfCache.clear(); imgCache.forEach(u => URL.revokeObjectURL(u)); imgCache.clear();
     BACKUP = { last: 0, changes: 0 };
+    await Daily.wipe();
     await reload(); await loadBooks(); await Cards.reload(); renderBackup(); toast('Tüm veriler silindi.');
   });
 
@@ -1427,8 +1572,12 @@
       BACKUP = await DB.getMeta('backup', BACKUP);
       const pl = await DB.getMeta('photoLast', null); if (pl && typeof pl === 'object') PH.last = pl;
       Q = await DB.all(); await purgeTrash();
+      // gizli süre sayacı: hangi ekranda geçtiği (soru oturumu / kart oturumu / diğer)
+      await Daily.init({ getMeta: DB.getMeta, setMeta: DB.setMeta,
+        category: () => (!$('#study-run').classList.contains('hidden') && $('#view-study').classList.contains('active') ? 'q' : Cards.running() && $('#view-cards').classList.contains('active') ? 'c' : 'o') });
       await reload(); await loadBooks();
-      await Cards.init({ esc, toast, openModal, closeModal, dayStart, dayKey, markChanged, fmtDays, onChange: updateHome });
+      await Cards.init({ esc, toast, openModal, closeModal, dayStart, dayKey, markChanged, fmtDays, onChange: updateHome, show, leechWarn, onGraded: () => afterGraded().catch(e => console.error(e)) });
+      READY = true;
       show('study');
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (e) {

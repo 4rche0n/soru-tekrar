@@ -466,3 +466,40 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--r
 .typed { margin-bottom: 14px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
 .chip.hit { background: var(--green-soft); border-color: transparent; color: var(--green); }
 .chip.miss { background: var(--red-soft); border-color: transparent; color: var(--red); }
+
+/* bugünün planı */
+.plan { display: flex; flex-direction: column; gap: 14px; }
+.plan-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.plan-head h1 { font-size: clamp(24px, 3.2vw, 32px); }
+.streak-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 650; font-size: 14px; white-space: nowrap; }
+.streak-pill svg { width: 16px; height: 16px; }
+.streak-pill.on { background: var(--star-soft); color: var(--star); }
+.plan-body { display: flex; align-items: center; gap: 20px; }
+.ring { width: 96px; height: 96px; flex: none; }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .ring-bg { stroke: var(--surface-2); }
+.ring .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .4s; }
+.ring .ring-fg.done { stroke: var(--good); }
+.ring text { font-size: 17px; font-weight: 650; fill: var(--ink); }
+.plan-nums { display: flex; flex-direction: column; gap: 4px; font-size: 16px; }
+.plan-nums b { font-variant-numeric: tabular-nums; }
+.plan-next { margin: 0; }
+.plan-warn { padding: 10px 12px; border-radius: var(--r-sm); background: var(--star-soft); color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.plan-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.plan-actions .btn.ghost { align-self: center; }
+.modal-actions { justify-content: flex-end; margin-top: 18px; }
+/* yazarak cevap: uzun cevapta kelime işaretleme */
+.w-hit { background: var(--green-soft); color: var(--green); border-radius: 4px; padding: 0 2px; }
+.w-miss { color: var(--muted); text-decoration: underline dotted; text-underline-offset: 3px; }
+/* analiz: süre ve hedef günleri */
+.time-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 140px; margin: 4px 0 10px; }
+.time-bars .tb { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.time-bars .b { width: 100%; max-width: 40px; border-radius: 4px 4px 0 0; background: var(--accent); min-height: 2px; }
+.time-bars .today .b { background: var(--accent-2); }
+.time-bars .n { font-size: 11px; font-weight: 650; color: var(--ink-2); min-height: 14px; font-variant-numeric: tabular-nums; }
+.time-bars .l { font-size: 11px; color: var(--muted); }
+.goal-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.goal-days .gd { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 650; background: var(--surface-2); color: var(--muted); }
+.goal-days .gd.ok { background: var(--good-soft); color: var(--good); }
+.goal-days .gd.no { background: var(--bad-soft); color: var(--bad); }
+.goal-days .gd.now { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent-text); }

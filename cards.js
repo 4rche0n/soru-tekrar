@@ -159,6 +159,26 @@
     const p = stem(w);
     return typed.some(t => t.startsWith(p) || (p.length >= 5 && near(t.slice(0, p.length), p)) || (w.length >= 5 && near(t.slice(0, w.length), w)));
   };
+  // doğru cevap metnini kelime kelime işaretler: yazılmış (yeşil) / atlanmış (gri). Kısa ve bağlaç kelimeler işaretlenmez.
+  // **kalın**, satır sonu ve ___ biçimi fmt() ile aynı kalır.
+  function markBack(back, typedWords) {
+    let bold = false, hit = 0, total = 0, out = '';
+    const seen = new Map();
+    for (const m of String(back).matchAll(/\*\*|\n|_{3,}|[\p{L}\p{N}]+|[^\p{L}\p{N}*\n_]+|[*_]/gu)) {
+      const t = m[0];
+      if (t === '**') { out += bold ? '</b>' : '<b>'; bold = !bold; continue; }
+      if (t === '\n') { out += '<br>'; continue; }
+      if (/^_{3,}$/.test(t)) { out += '<span class="blank">?</span>'; continue; }
+      const w = /^[\p{L}\p{N}]+$/u.test(t) ? words(t) : [];
+      if (w.length !== 1 || w[0].length < 4) { out += X.esc(t); continue; }
+      const k = w[0];
+      // kök eşleşmesi ya da bütün kelimede tek harf hatası (kök üzerinde harf hatası "karşılar"ı "kansızlık" sanar)
+      if (!seen.has(k)) { seen.set(k, typedWords.some(t => t.startsWith(stem(k)) || (k.length >= 6 && near(t.slice(0, k.length), k)))); total++; if (seen.get(k)) hit++; }
+      out += `<span class="${seen.get(k) ? 'w-hit' : 'w-miss'}">${X.esc(t)}</span>`;
+    }
+    if (bold) out += '</b>';
+    return { html: out, hit, total };
+  }
   function checkTyped(raw, terms) {
     const t = words(raw), ok = terms.map(x => x.w.every(w => hasWord(t, w)));
     return { ok, all: ok.every(Boolean) };
@@ -278,15 +298,41 @@
   const fmtStep = (ms) => ms < 60 * MIN ? Math.max(1, Math.round(ms / MIN)) + ' dk' : Math.round(ms / 3600e3) + ' sa';
   const fmtIvl = (n, now) => n.ivl ? X.fmtDays(n.ivl) : fmtStep(n.due - now);
 
-  $('#cd-start').addEventListener('click', () => {
-    R.q = queue(); R.i = 0; R.results = []; R.again = new Set();
-    if (!R.q.length) return;
+  function begin(q, pool, plan) {
+    R.q = q; R.i = 0; R.results = []; R.again = new Set(); R.plan = plan;
+    if (!R.q.length) return false;
     // önceki oturumdan kalan, birkaç dakika içinde vadesi dolacak öğrenme adımları da bu oturuma alınır
-    const now = Date.now();
-    byFilter().filter(c => c.f && c.f.st !== 2 && c.f.due > now && c.f.due - now < 30 * MIN).forEach(c => R.q.push(c.id));
+    const now = Date.now(), inQ = new Set(R.q);
+    // plan oturumunda kart kotası aşılmasın: ek öğrenme adımları yalnız serbest çalışmada eklenir
+    if (!plan) pool.filter(c => c.f && c.f.st !== 2 && c.f.due > now && c.f.due - now < 30 * MIN && !inQ.has(c.id)).forEach(c => R.q.push(c.id));
     $('#cd-setup').classList.add('hidden'); $('#cd-done').classList.add('hidden'); $('#cd-run').classList.remove('hidden');
     showCard();
-  });
+    return true;
+  }
+  $('#cd-start').addEventListener('click', () => begin(queue(), byFilter(), false));
+  // bugünün planı: filtre yok; en gecikmiş ve en çok unutulan tekrarlar önce, kalan yer yeni kartlarla dolar
+  function planQueue(n) {
+    const now = Date.now(), L = live();
+    const overdue = (c) => (now - c.f.due) / (Math.max(1, c.f.s || 1) * DAY);
+    const due = L.filter(c => isDue(c, now)).sort((a, b) => b.lapses - a.lapses || overdue(b) - overdue(a)).slice(0, n);
+    const fresh = L.filter(isNew).sort(deckOrder).slice(0, Math.min(newLeft(), n - due.length));
+    const out = [], step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0;
+    let j = 0;
+    due.forEach((c, i) => { out.push(c.id); if (step && (i + 1) % step === 0 && j < fresh.length) out.push(fresh[j++].id); });
+    while (j < fresh.length) out.push(fresh[j++].id);
+    return out;
+  }
+  function startPlan(n) {
+    X.show('cards');
+    return begin(planQueue(n), live(), true);
+  }
+  // bugünün hedefi için: şu an çalışılabilecek kart sayısı (vadesi gelen + bugünkü yeni kart hakkı)
+  function avail() {
+    const L = live(), now = Date.now(), due = L.filter(c => isDue(c, now)).length;
+    return { due, avail: due + Math.min(newLeft(), L.filter(isNew).length) };
+  }
+  // konuya dön sayımı için gerçek tekrarlar (yeni kartın ilk öğrenmesi sayılmaz)
+  const studyEntries = (c) => c.history.filter(h => h.rev === 1 && h.t > (c.resetAt || 0)).map(h => ({ t: h.t, fail: h.g === 1 }));
   $('#cd-stop').addEventListener('click', finish);
   $('#cd-show').addEventListener('click', reveal);
   $('#cd-grade').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) grade(+b.dataset.g); });
@@ -335,10 +381,11 @@
     $('#cd-front').innerHTML = fmt(c.front);
     showImg($('#cd-img'), c);
     $('#cd-back').innerHTML = ''; $('#cd-back').classList.add('hidden');
-    R.terms = P.typed ? keyTerms(c) : null;
-    const ta = $('#cd-type'); ta.value = ''; ta.classList.toggle('hidden', !R.terms);
-    $('#cd-hint').textContent = R.terms ? 'Cevabını yaz (boş da bırakabilirsin), sonra çevir.' : 'Önce cevabı içinden söyle ya da kâğıda yaz, sonra çevir.';
-    if (R.terms && matchMedia('(pointer: fine)').matches) ta.focus({ preventScroll: true }); // dokunmatikte klavye kendiliğinden açılmasın
+    R.typing = P.typed; R.terms = P.typed ? keyTerms(c) : null;
+    const ta = $('#cd-type'); ta.value = ''; ta.classList.toggle('hidden', !R.typing);
+    ta.rows = R.terms ? 2 : 4;
+    $('#cd-hint').textContent = R.typing ? 'Cevabını yaz ya da klavyedeki mikrofonla söyle (boş da bırakabilirsin), sonra çevir.' : 'Önce cevabı içinden söyle ya da kâğıda yaz, sonra çevir.';
+    if (R.typing && matchMedia('(pointer: fine)').matches) ta.focus({ preventScroll: true }); // dokunmatikte klavye kendiliğinden açılmasın
     $('#cd-hint').classList.remove('hidden');
     $('#cd-show').classList.remove('hidden'); $('#cd-grade').className = 'grade hidden';
     window.scrollTo({ top: 0 });
@@ -356,7 +403,15 @@
         <div class="chips">${R.terms.map((x, i) => `<span class="chip ${r.ok[i] ? 'hit' : 'miss'}">${r.ok[i] ? '✓' : '✗'} ${X.esc(x.label)}</span>`).join('')}</div>
         <div class="muted small">${r.all ? 'Anahtar terimler var. Anlam da doğruysa <b>Bildim</b>.' : 'Eksik terim var. Aynı şeyi başka sözcükle yazdıysan kendin karar ver.'}</div></div>`;
     }
-    $('#cd-back').innerHTML = typed + fmt(c.back) + (c.note ? `<div class="knote">${fmt(c.note)}</div>` : '') + (c.ref ? `<div class="muted small kref">${X.esc(c.ref)}</div>` : '');
+    let backHTML = fmt(c.back);
+    if (R.typing && !R.terms && raw) {
+      // uzun cevap: doğru cevaptaki önemli kelimeler yazdıklarınla karşılaştırılır; puanı kullanıcı verir
+      const h = markBack(c.back, words(raw));
+      backHTML = h.html;
+      typed = `<div class="typed"><div class="muted small">Senin cevabın</div><div>${X.esc(raw)}</div>
+        <div class="muted small">Aşağıda <span class="w-hit">yeşil</span> olanları yazmışsın, <span class="w-miss">gri</span> olanları atlamışsın (${h.hit} / ${h.total}). Aynı şeyi başka sözcükle söylemiş olabilirsin; puanı sen ver.</div></div>`;
+    }
+    $('#cd-back').innerHTML = typed + backHTML + (c.note ? `<div class="knote">${fmt(c.note)}</div>` : '') + (c.ref ? `<div class="muted small kref">${X.esc(c.ref)}</div>` : '');
     $('#cd-back').classList.remove('hidden'); $('#cd-hint').classList.add('hidden'); $('#cd-show').classList.add('hidden');
     $('#cd-grade').innerHTML = `<div class="q">Cevabı çevirmeden hatırlamış mıydın? Hatırlayamadıysan ya da eksik/yanlışsa <b>Bilemedim</b> de; algoritma buna göre zamanlar.</div><div class="grade-btns four">${GRADES.map(x =>
       `<button class="${x.cls}${x.g === suggest ? ' on' : ''}" data-g="${x.g}">${x.label}<small>${fmtIvl(F.preview(c.f, x.g, now), now)}</small></button>`).join('')}</div>`;
@@ -374,6 +429,8 @@
     try { await save(c); }
     catch (e) { Object.assign(c, before); if (before.rv === undefined) delete c.rv; R.phase = 'back'; X.toast('Kaydedilemedi (' + (e.message || 'depolama hatası') + '). Tekrar dene.', 6000); return; }
     if (!R.again.has(c.id)) R.results.push({ id: c.id, g });
+    X.onGraded && X.onGraded();
+    if (g === 1 && wasReview && X.leechWarn) X.leechWarn({ id: c.id, ders: c.ders, konu: c.konu, ref: c.ref, entries: studyEntries(c), kind: 'kart' });
     // öğrenme adımındaki kart (dakikalar sonra) aynı oturumda yeniden gelir
     if (c.f.due - now < 30 * MIN) { R.again.add(c.id); R.q.splice(Math.min(R.i + 1 + Math.max(3, Math.round((c.f.due - now) / MIN)), R.q.length), 0, c.id); }
     R.i++; showCard();
@@ -387,9 +444,10 @@
       <div class="tile"><div class="v">${know}</div><div class="k">Hatırladığın</div></div>
       <div class="tile"><div class="v">${r.length - know}</div><div class="k">Bilemediğin</div></div></div>
       <p class="muted">Bilemediklerin birkaç dakika sonra yeniden gelir; sonraki tekrar zamanını algoritma belirler. Unutmak öğrenmenin parçası.</p>
-      <p style="margin-top:18px"><button class="btn primary" id="cd-back-home">Tamam</button></p>`;
+      <p style="margin-top:18px"><button class="btn primary" id="cd-back-home">${R.plan ? 'Bugünün planına dön' : 'Tamam'}</button></p>`;
     $('#cd-done').classList.remove('hidden');
-    $('#cd-back-home').onclick = () => { $('#cd-done').classList.add('hidden'); $('#cd-setup').classList.remove('hidden'); renderHome(); };
+    const plan = R.plan; R.plan = false;
+    $('#cd-back-home').onclick = () => { $('#cd-done').classList.add('hidden'); $('#cd-setup').classList.remove('hidden'); renderHome(); if (plan) X.show('study'); };
     renderHome(); X.onChange && X.onChange();
   }
 
@@ -431,6 +489,8 @@
   window.Cards = {
     init, reload, renderHome, prepareRestore, merge,
     all: () => C, dueCount: () => live().filter(c => isDue(c)).length, count: () => live().length,
-    busy: () => R.phase !== 'idle'
+    busy: () => R.phase !== 'idle', running: () => R.phase !== 'idle' && !$('#cd-run').classList.contains('hidden'),
+    startPlan, avail, studyEntries, newPerDay: () => P.newPerDay,
+    async setNewPerDay(n) { P.newPerDay = n; await DB.setMeta('cardPrefs', P); renderHome(); }
   };
 })();
