@@ -4,7 +4,7 @@
    - Yeni sürüm arka planda TAMAMEN ve taze (?v=SÜRÜM) indirilir; bir dosya bile eksikse kurulum iptal olur, eski sürüm sürer.
    - Yeni sürüm bekler; kullanıcı "Güncelle"ye dokunduğunda ya da uygulamaya yarım iş yokken geri döndüğünde devreye girer.
    VERSION, surum-guncelle.ps1 ile dosyaların içeriğinden otomatik üretilir; elle değiştirme. */
-const VERSION = '90fbb127ced7';
+const VERSION = '2d2cfe0c9fca';
 // önbellek adı kurulumun adresini (scope) de içerir: aynı sitedeki başka bir kurulumun önbelleğine dokunulmaz
 const PREFIX = 'soru-tekrar:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;

@@ -29,10 +29,17 @@
     sheet = document.getElementById('sheet'); hit = document.getElementById('pad-hit'); tilesEl = document.getElementById('pad-tiles');
     live = document.getElementById('pad-live'); space = document.getElementById('pad-space'); img = document.getElementById('run-img');
     if (!sheet || !hit) return;
-    lctx = live.getContext('2d', { desynchronized: true });
+    // desynchronized (düşük gecikmeli) bağlam KULLANMA: Android Chrome'da tuval ekrana doğrudan basılıyor;
+    // her karedeki silip yeniden çizme titreme olarak görünüyor ve boş (saydam) tuval siyah kutu olarak çıkıyor.
+    // iPad Safari bu ayarı zaten yok sayıyordu.
+    lctx = live.getContext('2d');
+    live.width = 0; live.height = 0; // ilk çizime kadar yer kaplamasın
 
-    // iPad: kalem dokunuşunda sayfa kaymasın; parmak dokunuşu normal kaydırsın
-    const isStylus = (e) => [...e.touches].some(t => t.touchType === 'stylus');
+    // kalem dokunuşunda sayfa kaymasın; parmak dokunuşu normal kaydırsın.
+    // iPad touchType bildirir; Android Chrome bildirmez, orada önce gelen pointerdown'dan (pen) anlaşılır.
+    let penTouch = false;
+    hit.addEventListener('pointerdown', e => { penTouch = e.pointerType === 'pen'; }, true);
+    const isStylus = (e) => penTouch || [...e.touches].some(t => t.touchType === 'stylus');
     sheet.addEventListener('touchstart', e => { if (isStylus(e)) e.preventDefault(); }, { passive: false });
     sheet.addEventListener('touchmove', e => { if (isStylus(e)) e.preventDefault(); }, { passive: false });
 
