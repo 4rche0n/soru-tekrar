@@ -4,5 +4,11 @@
   "ad": "BİLSEM 2015 · 2. sınıf",
   "adet": 30,
   "mod": "sinif2"
+ },
+ {
+  "id": "bilsem-2015-3",
+  "ad": "BİLSEM 2015 · 3. sınıf (zor)",
+  "adet": 40,
+  "mod": "sinif2"
  }
 ]

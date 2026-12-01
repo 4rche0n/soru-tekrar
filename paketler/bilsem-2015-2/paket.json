@@ -1,7 +1,8 @@
 {
  "id": "bilsem-2015-2",
  "ad": "BİLSEM 2015 · 2. sınıf",
- "kaynak": "MEB 2015",
+ "ver": 2,
+ "kaynak": "MEB 2015 2. sınıf",
  "ders": "BİLSEM",
  "choices": 4,
  "sorular": [
@@ -9,7 +10,7 @@
    "file": "tr-01.jpg",
    "konu": "Türkçe",
    "no": 1,
-   "answer": "C"
+   "answer": "A"
   },
   {
    "file": "tr-02.jpg",
@@ -21,7 +22,7 @@
    "file": "tr-03.jpg",
    "konu": "Türkçe",
    "no": 3,
-   "answer": "C"
+   "answer": "A"
   },
   {
    "file": "tr-04.jpg",
@@ -33,31 +34,31 @@
    "file": "tr-05.jpg",
    "konu": "Türkçe",
    "no": 5,
-   "answer": "A"
+   "answer": "C"
   },
   {
    "file": "tr-06.jpg",
    "konu": "Türkçe",
    "no": 6,
-   "answer": "B"
+   "answer": "D"
   },
   {
    "file": "tr-07.jpg",
    "konu": "Türkçe",
    "no": 7,
-   "answer": "A"
+   "answer": "D"
   },
   {
    "file": "tr-08.jpg",
    "konu": "Türkçe",
    "no": 8,
-   "answer": "D"
+   "answer": "C"
   },
   {
    "file": "tr-09.jpg",
    "konu": "Türkçe",
    "no": 9,
-   "answer": "C"
+   "answer": "B"
   },
   {
    "file": "tr-10.jpg",
@@ -75,49 +76,49 @@
    "file": "mat-02.jpg",
    "konu": "Matematik",
    "no": 2,
-   "answer": "C"
+   "answer": "B"
   },
   {
    "file": "mat-03.jpg",
    "konu": "Matematik",
    "no": 3,
-   "answer": "D"
+   "answer": "C"
   },
   {
    "file": "mat-04.jpg",
    "konu": "Matematik",
    "no": 4,
-   "answer": "A"
+   "answer": "B"
   },
   {
    "file": "mat-05.jpg",
    "konu": "Matematik",
    "no": 5,
-   "answer": "B"
+   "answer": "A"
   },
   {
    "file": "mat-06.jpg",
    "konu": "Matematik",
    "no": 6,
-   "answer": "D"
+   "answer": "B"
   },
   {
    "file": "mat-07.jpg",
    "konu": "Matematik",
    "no": 7,
-   "answer": "C"
+   "answer": "A"
   },
   {
    "file": "mat-08.jpg",
    "konu": "Matematik",
    "no": 8,
-   "answer": "B"
+   "answer": "D"
   },
   {
    "file": "mat-09.jpg",
    "konu": "Matematik",
    "no": 9,
-   "answer": "A"
+   "answer": "C"
   },
   {
    "file": "mat-10.jpg",
@@ -129,31 +130,31 @@
    "file": "gy-01.jpg",
    "konu": "Genel Yetenek",
    "no": 1,
-   "answer": "A"
+   "answer": "C"
   },
   {
    "file": "gy-02.jpg",
    "konu": "Genel Yetenek",
    "no": 2,
-   "answer": "B"
+   "answer": "C"
   },
   {
    "file": "gy-03.jpg",
    "konu": "Genel Yetenek",
    "no": 3,
-   "answer": "A"
+   "answer": "D"
   },
   {
    "file": "gy-04.jpg",
    "konu": "Genel Yetenek",
    "no": 4,
-   "answer": "B"
+   "answer": "A"
   },
   {
    "file": "gy-05.jpg",
    "konu": "Genel Yetenek",
    "no": 5,
-   "answer": "C"
+   "answer": "B"
   },
   {
    "file": "gy-06.jpg",
@@ -165,19 +166,19 @@
    "file": "gy-07.jpg",
    "konu": "Genel Yetenek",
    "no": 7,
-   "answer": "D"
+   "answer": "C"
   },
   {
    "file": "gy-08.jpg",
    "konu": "Genel Yetenek",
    "no": 8,
-   "answer": "C"
+   "answer": "B"
   },
   {
    "file": "gy-09.jpg",
    "konu": "Genel Yetenek",
    "no": 9,
-   "answer": "B"
+   "answer": "A"
   },
   {
    "file": "gy-10.jpg",

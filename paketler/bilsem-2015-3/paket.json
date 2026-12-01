@@ -1,0 +1,250 @@
+{
+ "id": "bilsem-2015-3",
+ "ad": "BİLSEM 2015 · 3. sınıf (zor)",
+ "ver": 2,
+ "kaynak": "MEB 2015 3. sınıf",
+ "ders": "BİLSEM",
+ "choices": 4,
+ "sorular": [
+  {
+   "file": "tr-01.jpg",
+   "konu": "Türkçe",
+   "no": 1,
+   "answer": "D"
+  },
+  {
+   "file": "tr-02.jpg",
+   "konu": "Türkçe",
+   "no": 2,
+   "answer": "B"
+  },
+  {
+   "file": "tr-03.jpg",
+   "konu": "Türkçe",
+   "no": 3,
+   "answer": "C"
+  },
+  {
+   "file": "tr-04.jpg",
+   "konu": "Türkçe",
+   "no": 4,
+   "answer": "A"
+  },
+  {
+   "file": "tr-05.jpg",
+   "konu": "Türkçe",
+   "no": 5,
+   "answer": "B"
+  },
+  {
+   "file": "tr-06.jpg",
+   "konu": "Türkçe",
+   "no": 6,
+   "answer": "C"
+  },
+  {
+   "file": "tr-07.jpg",
+   "konu": "Türkçe",
+   "no": 7,
+   "answer": "A"
+  },
+  {
+   "file": "tr-08.jpg",
+   "konu": "Türkçe",
+   "no": 8,
+   "answer": "D"
+  },
+  {
+   "file": "tr-09.jpg",
+   "konu": "Türkçe",
+   "no": 9,
+   "answer": "C"
+  },
+  {
+   "file": "tr-10.jpg",
+   "konu": "Türkçe",
+   "no": 10,
+   "answer": "C"
+  },
+  {
+   "file": "tr-11.jpg",
+   "konu": "Türkçe",
+   "no": 11,
+   "answer": "A"
+  },
+  {
+   "file": "tr-12.jpg",
+   "konu": "Türkçe",
+   "no": 12,
+   "answer": "D"
+  },
+  {
+   "file": "tr-13.jpg",
+   "konu": "Türkçe",
+   "no": 13,
+   "answer": "A"
+  },
+  {
+   "file": "tr-14.jpg",
+   "konu": "Türkçe",
+   "no": 14,
+   "answer": "B"
+  },
+  {
+   "file": "mat-01.jpg",
+   "konu": "Matematik",
+   "no": 1,
+   "answer": "C"
+  },
+  {
+   "file": "mat-02.jpg",
+   "konu": "Matematik",
+   "no": 2,
+   "answer": "A"
+  },
+  {
+   "file": "mat-03.jpg",
+   "konu": "Matematik",
+   "no": 3,
+   "answer": "C"
+  },
+  {
+   "file": "mat-04.jpg",
+   "konu": "Matematik",
+   "no": 4,
+   "answer": "B"
+  },
+  {
+   "file": "mat-05.jpg",
+   "konu": "Matematik",
+   "no": 5,
+   "answer": "D"
+  },
+  {
+   "file": "mat-06.jpg",
+   "konu": "Matematik",
+   "no": 6,
+   "answer": "D"
+  },
+  {
+   "file": "mat-07.jpg",
+   "konu": "Matematik",
+   "no": 7,
+   "answer": "A"
+  },
+  {
+   "file": "mat-08.jpg",
+   "konu": "Matematik",
+   "no": 8,
+   "answer": "D"
+  },
+  {
+   "file": "mat-09.jpg",
+   "konu": "Matematik",
+   "no": 9,
+   "answer": "B"
+  },
+  {
+   "file": "mat-10.jpg",
+   "konu": "Matematik",
+   "no": 10,
+   "answer": "B"
+  },
+  {
+   "file": "mat-11.jpg",
+   "konu": "Matematik",
+   "no": 11,
+   "answer": "C"
+  },
+  {
+   "file": "mat-12.jpg",
+   "konu": "Matematik",
+   "no": 12,
+   "answer": "B"
+  },
+  {
+   "file": "mat-13.jpg",
+   "konu": "Matematik",
+   "no": 13,
+   "answer": "C"
+  },
+  {
+   "file": "mat-14.jpg",
+   "konu": "Matematik",
+   "no": 14,
+   "answer": "A"
+  },
+  {
+   "file": "gy-01.jpg",
+   "konu": "Genel Yetenek",
+   "no": 1,
+   "answer": "B"
+  },
+  {
+   "file": "gy-02.jpg",
+   "konu": "Genel Yetenek",
+   "no": 2,
+   "answer": "C"
+  },
+  {
+   "file": "gy-03.jpg",
+   "konu": "Genel Yetenek",
+   "no": 3,
+   "answer": "D"
+  },
+  {
+   "file": "gy-04.jpg",
+   "konu": "Genel Yetenek",
+   "no": 4,
+   "answer": "A"
+  },
+  {
+   "file": "gy-05.jpg",
+   "konu": "Genel Yetenek",
+   "no": 5,
+   "answer": "D"
+  },
+  {
+   "file": "gy-06.jpg",
+   "konu": "Genel Yetenek",
+   "no": 6,
+   "answer": "B"
+  },
+  {
+   "file": "gy-07.jpg",
+   "konu": "Genel Yetenek",
+   "no": 7,
+   "answer": "A"
+  },
+  {
+   "file": "gy-08.jpg",
+   "konu": "Genel Yetenek",
+   "no": 8,
+   "answer": "D"
+  },
+  {
+   "file": "gy-09.jpg",
+   "konu": "Genel Yetenek",
+   "no": 9,
+   "answer": "A"
+  },
+  {
+   "file": "gy-10.jpg",
+   "konu": "Genel Yetenek",
+   "no": 10,
+   "answer": "C"
+  },
+  {
+   "file": "gy-11.jpg",
+   "konu": "Genel Yetenek",
+   "no": 11,
+   "answer": "B"
+  },
+  {
+   "file": "gy-12.jpg",
+   "konu": "Genel Yetenek",
+   "no": 12,
+   "answer": "C"
+  }
+ ]
+}

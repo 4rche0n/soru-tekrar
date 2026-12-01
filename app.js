@@ -75,7 +75,7 @@
         const res = await fetch(`paketler/${pk.id}/${s.file}`); if (!res.ok) throw new Error('Resim indirilemedi: ' + s.file);
         const blob = await res.blob();
         items.push({ blob, q: normalizeQ({ id, source: 'paket', ders: pk.ders, kaynak: pk.kaynak, konu: s.konu, test: null, no: s.no, printed: null, page: null, file: null, bookId: null, crop: null,
-          answer: s.answer, myAnswer: null, choices: pk.choices, wrong: false, star: false, hasImg: true,
+          answer: s.answer, myAnswer: null, choices: pk.choices, pkVer: pk.ver || 1, wrong: false, star: false, hasImg: true,
           ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now + i, history: [], created: now + i, updated: now + i, deleted: null }) });
         btn.textContent = `Ekleniyor… ${items.length}`;
       }
@@ -83,6 +83,23 @@
       toast(items.length ? `${items.length} soru eklendi. "Çalış"tan başlayabilirsin.` : 'Bu sorular zaten ekli.');
     } catch (e) { console.error(e); toast('Eklenemedi: ' + e.message, 5000); }
     renderPacks();
+  }
+  // Paket düzeltildiyse (ver arttıysa) eklenmiş soruların cevabını ve resmini güncelle; çözüm geçmişi korunur
+  async function syncPacks() {
+    if (MODE !== 'sinif2') return;
+    const ids = [...new Set(Q.filter(q => q.id.startsWith('paket|')).map(q => q.id.split('|')[1]))];
+    for (const pid of ids) {
+      try {
+        const pk = await (await fetch(`paketler/${pid}/paket.json`, { cache: 'no-cache' })).json(), items = [];
+        for (const s of pk.sorular) {
+          const q = Q.find(x => x.id === pkId(pk.id, s.file)); if (!q || (q.pkVer || 1) >= (pk.ver || 1)) continue;
+          const res = await fetch(`paketler/${pk.id}/${s.file}`); if (!res.ok) continue;
+          q.answer = s.answer; q.pkVer = pk.ver; q.updated = Date.now(); delete q.rv;
+          items.push({ q, blob: await res.blob() });
+        }
+        if (items.length) { await DB.saveQuestions(items); items.forEach(i => dropImg(i.q.id)); await markChanged(items.length); await reload(); }
+      } catch (e) { console.warn('paket eşitlenemedi', pid, e); }
+    }
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b && !b.disabled) addPack(b.dataset.pk, b); });
   function renderModeBox() {
@@ -1640,7 +1657,7 @@
       if (savedMode) applyMode(savedMode);
       else if (Q.length || (await DB.books.all()).length) { await DB.setMeta('mode', 'yks'); applyMode('yks'); }
       else await chooseMode();
-      if (MODE === 'sinif2') PH.ch = 3;
+      if (MODE === 'sinif2') { PH.ch = 3; setTimeout(() => syncPacks(), 3000); }
       // gizli süre sayacı: hangi ekranda geçtiği (soru oturumu / kart oturumu / diğer)
       await Daily.init({ getMeta: DB.getMeta, setMeta: DB.setMeta,
         category: () => (!$('#study-run').classList.contains('hidden') && $('#view-study').classList.contains('active') ? 'q' : Cards.running() && $('#view-cards').classList.contains('active') ? 'c' : 'o') });
