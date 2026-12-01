@@ -1,0 +1,184 @@
+{
+ "id": "analiz-bilsem-3",
+ "ad": "Analiz BİLSEM denemesi · 3. sınıf (zor)",
+ "ver": 1,
+ "kaynak": "Analiz Yayınları",
+ "ders": "BİLSEM",
+ "choices": 5,
+ "sorular": [
+  {
+   "file": "01.jpg",
+   "konu": "Benzeşim",
+   "no": 1,
+   "answer": "C"
+  },
+  {
+   "file": "02.jpg",
+   "konu": "Benzeşim",
+   "no": 2,
+   "answer": "B"
+  },
+  {
+   "file": "03.jpg",
+   "konu": "Benzeşim",
+   "no": 3,
+   "answer": "B"
+  },
+  {
+   "file": "04.jpg",
+   "konu": "Benzeşim",
+   "no": 4,
+   "answer": "E"
+  },
+  {
+   "file": "17.jpg",
+   "konu": "Bütün Parça",
+   "no": 17,
+   "answer": "D"
+  },
+  {
+   "file": "18.jpg",
+   "konu": "Bütün Parça",
+   "no": 18,
+   "answer": "B"
+  },
+  {
+   "file": "29.jpg",
+   "konu": "Matris",
+   "no": 29,
+   "answer": "E"
+  },
+  {
+   "file": "30.jpg",
+   "konu": "Matris",
+   "no": 30,
+   "answer": "C"
+  },
+  {
+   "file": "31.jpg",
+   "konu": "Matris",
+   "no": 31,
+   "answer": "E"
+  },
+  {
+   "file": "32.jpg",
+   "konu": "Matris",
+   "no": 32,
+   "answer": "D"
+  },
+  {
+   "file": "37.jpg",
+   "konu": "Gölge",
+   "no": 37,
+   "answer": "C"
+  },
+  {
+   "file": "39.jpg",
+   "konu": "Kağıt Katlama",
+   "no": 39,
+   "answer": "A"
+  },
+  {
+   "file": "40.jpg",
+   "konu": "Kağıt Katlama",
+   "no": 40,
+   "answer": "B"
+  },
+  {
+   "file": "41.jpg",
+   "konu": "Kağıt Katlama",
+   "no": 41,
+   "answer": "E"
+  },
+  {
+   "file": "42.jpg",
+   "konu": "Kağıt Katlama",
+   "no": 42,
+   "answer": "E"
+  },
+  {
+   "file": "43.jpg",
+   "konu": "Kağıt Katlama",
+   "no": 43,
+   "answer": "C"
+  },
+  {
+   "file": "44.jpg",
+   "konu": "Kağıt Katlama",
+   "no": 44,
+   "answer": "C"
+  },
+  {
+   "file": "45.jpg",
+   "konu": "Simetri",
+   "no": 45,
+   "answer": "E"
+  },
+  {
+   "file": "46.jpg",
+   "konu": "Simetri",
+   "no": 46,
+   "answer": "A"
+  },
+  {
+   "file": "47.jpg",
+   "konu": "Simetri",
+   "no": 47,
+   "answer": "E"
+  },
+  {
+   "file": "48.jpg",
+   "konu": "Simetri",
+   "no": 48,
+   "answer": "A"
+  },
+  {
+   "file": "55.jpg",
+   "konu": "Şifreleme",
+   "no": 55,
+   "answer": "E"
+  },
+  {
+   "file": "56.jpg",
+   "konu": "Şifreleme",
+   "no": 56,
+   "answer": "A"
+  },
+  {
+   "file": "59.jpg",
+   "konu": "Küp",
+   "no": 59,
+   "answer": "A"
+  },
+  {
+   "file": "60.jpg",
+   "konu": "Küp",
+   "no": 60,
+   "answer": "B"
+  },
+  {
+   "file": "61.jpg",
+   "konu": "Küp",
+   "no": 61,
+   "answer": "A"
+  },
+  {
+   "file": "63.jpg",
+   "konu": "Küp",
+   "no": 63,
+   "answer": "E"
+  },
+  {
+   "file": "64.jpg",
+   "konu": "Kuş Bakışı",
+   "no": 64,
+   "answer": "A"
+  },
+  {
+   "file": "66.jpg",
+   "konu": "Kuş Bakışı",
+   "no": 66,
+   "answer": "E"
+  }
+ ]
+}
