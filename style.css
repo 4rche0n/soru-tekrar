@@ -523,3 +523,26 @@ body.kid .yks-only { display: none !important; }
 body.kid { font-size: 17px; }
 body.kid .ph-letters button, body.kid #run-choices button { min-height: 64px; font-size: 24px; }
 body.kid .btn.lg { min-height: 60px; font-size: 18px; }
+
+/* 2. sınıf teması "Şeker Pembe": Sanzo Wada, A Dictionary of Color Combinations, kombinasyon #176
+   (Hermosa Pink #f9c1ce, Seashell Pink #fdd4bd, Calamine Blue #78cdd0). Açık/koyu ayrımı yok, hep açık.
+   Metin/zemin ve düğme yazısı WCAG AA (4.5:1) üstünde. html.kid, :root'tan (koyu tema dahil) baskındır. */
+html.kid {
+  color-scheme: light;
+  --bg: #fff6f8; --surface: #ffffff; --surface-2: #fde3ea; --ink: #4a2733; --ink-2: #63404c; --muted: #7a5560;
+  --line: #f9d3dc; --line-2: #f3bccb;
+  --accent: #c2456a; --accent-2: #78cdd0; --btn-1: #d6607f; --btn-2: #b23a5f; --btn-ink: #ffffff; --accent-soft: #fde3ea; --accent-text: #b23a5f;
+  --good: #1e7a44; --good-soft: #def4ea; --bad: #b5332b; --bad-soft: #fde4dc; --star: #975700; --star-soft: #fdecd9;
+  --blue: #1f6f84; --blue-soft: #dcf3f3;
+  --scrim: rgba(74, 39, 51, .45); --scrim-strong: rgba(74, 39, 51, .9);
+  --shadow-sm: 0 1px 2px rgba(178, 58, 95, .08);
+  --shadow: 0 1px 2px rgba(178, 58, 95, .06), 0 6px 20px rgba(249, 193, 206, .45);
+  --shadow-lg: 0 12px 40px rgba(178, 58, 95, .18);
+  --btn-glow: rgba(214, 96, 127, .35);
+  --r-sm: 14px; --r: 22px; --r-lg: 28px;
+}
+html.kid { background: linear-gradient(180deg, #fff6f8 0%, #fdeee6 55%, #eaf8f8 100%) fixed; min-height: 100%; }
+html.kid body { background: transparent; }
+html.kid .logo { background: linear-gradient(135deg, #f9c1ce, #fdd4bd 55%, #78cdd0); color: #b23a5f; }
+html.kid .btn.soft { background: #fdd4bd; color: #63404c; }
+html.kid .eyebrow { color: #1f6f84; }

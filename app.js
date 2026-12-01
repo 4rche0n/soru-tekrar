@@ -37,7 +37,7 @@
   function applyMode(m) {
     MODE = m === 'sinif2' ? 'sinif2' : 'yks';
     Catalog.setMode(MODE);
-    document.body.classList.toggle('kid', MODE === 'sinif2');
+    document.body.classList.toggle('kid', MODE === 'sinif2'); document.documentElement.classList.toggle('kid', MODE === 'sinif2');
     $('.brand span:last-child').textContent = MODE === 'sinif2' ? 'Soru Tekrar · 2. sınıf' : 'Soru Tekrar';
     if (MODE === 'sinif2' && $('#view-cards').classList.contains('active')) show('study');
     // ders seçicide artık listede olmayan ders kaldıysa temizle
