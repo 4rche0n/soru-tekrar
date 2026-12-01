@@ -23,6 +23,7 @@
     { id: '2. Sınıf Türkçe', konular: ['Okuduğunu Anlama', 'Harf ve Hece', 'Alfabetik Sıralama', 'Eş Anlamlı Kelimeler', 'Zıt Anlamlı Kelimeler', 'Eş Sesli Kelimeler', 'Cümle Kurma', 'Yazım Kuralları', 'Noktalama İşaretleri', 'Görsel Okuma', 'Şiir ve Hikâye'] },
     { id: '2. Sınıf Matematik', konular: ["100'e Kadar Sayılar", 'Sayı Örüntüleri', 'Basamak ve Bölük', 'Sayıları Karşılaştırma ve Sıralama', 'Toplama', 'Çıkarma', 'Toplama ve Çıkarma Problemleri', 'Çarpma', 'Bölme', 'Kesirler (Bütün, Yarım, Çeyrek)', 'Paralarımız', 'Zaman Ölçme', 'Uzunluk Ölçme', 'Tartma', 'Sıvı Ölçme', 'Geometrik Şekiller', 'Geometrik Cisimler', 'Veri Toplama ve Grafik'] },
     { id: '2. Sınıf Hayat Bilgisi', konular: ['Ben ve Okulum', 'Sağlığım ve Güvenliğim', 'Ailem ve Toplum', 'Yaşadığım Yer ve Ülkem', 'Doğa ve Çevre', 'Bilim, Teknoloji ve Sanat'] },
+    { id: 'BİLSEM', konular: ['Türkçe', 'Matematik', 'Genel Yetenek'] },
     { id: '2. Sınıf İngilizce', konular: ['Words', 'Friends', 'In the Classroom', 'Numbers', 'Colors', 'At the Playground', 'Body Parts', 'Pets', 'Fruit', 'Animals'] }
   ];
   let MODE = 'yks';

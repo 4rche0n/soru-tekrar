@@ -517,9 +517,12 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--r
 .mode-pick { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .mode-pick .btn { flex: 1 1 200px; justify-content: center; }
 body.kid #tabs [data-view="cards"],
-body.kid #view-import > .panel:not(#ph-panel),
+body.kid #view-import > .panel:not(#ph-panel):not(#pk-panel),
 body.kid #im-review,
 body.kid .yks-only { display: none !important; }
+body:not(.kid) .kid-only { display: none !important; }
+.pk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.pk-row:first-child { border-top: 0; }
 body.kid { font-size: 17px; }
 body.kid .ph-letters button, body.kid #run-choices button { min-height: 64px; font-size: 24px; }
 body.kid .btn.lg { min-height: 60px; font-size: 18px; }

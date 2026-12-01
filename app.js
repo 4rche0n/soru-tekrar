@@ -52,6 +52,39 @@
       $('#modal-box').addEventListener('click', async e => { const b = e.target.closest('[data-m]'); if (!b) return; await DB.setMeta('mode', b.dataset.m); applyMode(b.dataset.m); closeModal(); res(); });
     });
   }
+  // Hazır soru paketleri (app/paketler): her soru sabit kimlikle eklenir, ikinci kez eklenmez
+  const pkId = (pid, f) => `paket|${pid}|${f.replace(/\.jpg$/, '')}`;
+  async function renderPacks() {
+    const el = $('#pk-list'); if (!el || MODE !== 'sinif2') return;
+    let list = [];
+    try { list = await (await fetch('paketler/index.json', { cache: 'no-cache' })).json(); }
+    catch (e) { el.innerHTML = '<p class="muted small">Hazır soru listesi için internet gerekiyor.</p>'; return; }
+    el.innerHTML = list.filter(p => p.mod === MODE).map(p => {
+      const n = Q.filter(q => q.id.startsWith(`paket|${p.id}|`)).length;
+      return `<div class="pk-row"><div><b>${esc(p.ad)}</b><div class="muted small">${p.adet} soru${n ? ` · ${n} eklendi` : ''}</div></div>
+        ${n >= p.adet ? '<span class="muted small">Eklendi</span>' : `<button class="btn primary" data-pk="${esc(p.id)}">${n ? 'Kalanları ekle' : 'Ekle'}</button>`}</div>`;
+    }).join('') || '<p class="muted small">Şimdilik hazır soru yok.</p>';
+  }
+  async function addPack(pid, btn) {
+    btn.disabled = true; btn.textContent = 'Ekleniyor…';
+    try {
+      const pk = await (await fetch(`paketler/${pid}/paket.json`, { cache: 'no-cache' })).json();
+      const have = new Set(Q.map(q => q.id)), items = [], now = Date.now();
+      for (const [i, s] of pk.sorular.entries()) {
+        const id = pkId(pk.id, s.file); if (have.has(id)) continue;
+        const res = await fetch(`paketler/${pk.id}/${s.file}`); if (!res.ok) throw new Error('Resim indirilemedi: ' + s.file);
+        const blob = await res.blob();
+        items.push({ blob, q: normalizeQ({ id, source: 'paket', ders: pk.ders, kaynak: pk.kaynak, konu: s.konu, test: null, no: s.no, printed: null, page: null, file: null, bookId: null, crop: null,
+          answer: s.answer, myAnswer: null, choices: pk.choices, wrong: false, star: false, hasImg: true,
+          ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now + i, history: [], created: now + i, updated: now + i, deleted: null }) });
+        btn.textContent = `Ekleniyor… ${items.length}`;
+      }
+      if (items.length) { await DB.saveQuestions(items); await markChanged(items.length); await reload(); }
+      toast(items.length ? `${items.length} soru eklendi. "Çalış"tan başlayabilirsin.` : 'Bu sorular zaten ekli.');
+    } catch (e) { console.error(e); toast('Eklenemedi: ' + e.message, 5000); }
+    renderPacks();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b && !b.disabled) addPack(b.dataset.pk, b); });
   function renderModeBox() {
     const el = $('#mode-box'); if (!el) return;
     el.innerHTML = `<h2>Uygulama modu</h2><p class="muted">Şu an: <b>${MODE === 'sinif2' ? 'İlkokul 2. sınıf' : 'Lise (YKS)'}</b>. Mod değişince eklenmiş sorular silinmez; sadece ders listesi ve ekranlar değişir.</p>
@@ -164,6 +197,7 @@
     if (view === 'stats') renderStats();
     if (view === 'study') { updateStudyCount(); updateHome(); }
     if (view === 'backup') { renderBackup(); renderModeBox(); }
+    if (view === 'import') renderPacks();
     if (view === 'cards' && window.Cards) Cards.renderHome();
     window.scrollTo({ top: 0 });
   }
