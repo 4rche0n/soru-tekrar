@@ -17,6 +17,17 @@
     { id: 'AYT Biyoloji', konular: ['Sinir Sistemi', 'Endokrin Sistem', 'Duyu Organları', 'Destek ve Hareket Sistemi', 'Sindirim Sistemi', 'Dolaşım ve Bağışıklık Sistemi', 'Solunum Sistemi', 'Boşaltım Sistemi', 'Üreme Sistemi ve Embriyonik Gelişim', 'Komünite ve Popülasyon Ekolojisi', 'Nükleik Asitler', 'Genetik Şifre ve Protein Sentezi', 'Biyoteknoloji ve Gen Mühendisliği', 'Fotosentez ve Kemosentez', 'Hücresel Solunum', 'Bitki Biyolojisi', 'Canlılar ve Çevre'] }
   ];
 
+  // İlkokul 2. sınıf modu (kardeş için): yalnız bu dersler listelenir. Konular test kitaplarındaki
+  // beceri adlarına göre; listede olmayan konu seçiciden eklenebilir.
+  const DERSLER_2 = [
+    { id: '2. Sınıf Türkçe', konular: ['Okuduğunu Anlama', 'Harf ve Hece', 'Alfabetik Sıralama', 'Eş Anlamlı Kelimeler', 'Zıt Anlamlı Kelimeler', 'Eş Sesli Kelimeler', 'Cümle Kurma', 'Yazım Kuralları', 'Noktalama İşaretleri', 'Görsel Okuma', 'Şiir ve Hikâye'] },
+    { id: '2. Sınıf Matematik', konular: ["100'e Kadar Sayılar", 'Sayı Örüntüleri', 'Basamak ve Bölük', 'Sayıları Karşılaştırma ve Sıralama', 'Toplama', 'Çıkarma', 'Toplama ve Çıkarma Problemleri', 'Çarpma', 'Bölme', 'Kesirler (Bütün, Yarım, Çeyrek)', 'Paralarımız', 'Zaman Ölçme', 'Uzunluk Ölçme', 'Tartma', 'Sıvı Ölçme', 'Geometrik Şekiller', 'Geometrik Cisimler', 'Veri Toplama ve Grafik'] },
+    { id: '2. Sınıf Hayat Bilgisi', konular: ['Ben ve Okulum', 'Sağlığım ve Güvenliğim', 'Ailem ve Toplum', 'Yaşadığım Yer ve Ülkem', 'Doğa ve Çevre', 'Bilim, Teknoloji ve Sanat'] },
+    { id: '2. Sınıf İngilizce', konular: ['Words', 'Friends', 'In the Classroom', 'Numbers', 'Colors', 'At the Playground', 'Body Parts', 'Pets', 'Fruit', 'Animals'] }
+  ];
+  let MODE = 'yks';
+  const list = () => (MODE === 'sinif2' ? DERSLER_2 : DERSLER);
+
   // Kaynaklar: ders alanına göre (TYT ve AYT kitapları ayrı listelenir)
   const K = {
     mat_tyt: ['Bilgi Sarmal', '3D', 'Orijinal', 'Acil', 'Endemik', 'Limit', 'Karekök', 'Apotemi', 'Hız ve Renk', 'Eyüp B.', 'Yayın Denizi', 'Paraf', 'Tonguç', 'Miray'],
@@ -45,9 +56,11 @@
   ];
 
   global.Catalog = {
-    dersler: DERSLER.map(d => d.id),
-    konular: (ders) => (DERSLER.find(d => d.id === ders) || {}).konular || [],
-    kaynaklar: (ders) => KAYNAK[ders] || [...new Set(Object.values(K).flat())],
+    get dersler() { return list().map(d => d.id); },
+    konular: (ders) => ([...DERSLER, ...DERSLER_2].find(d => d.id === ders) || {}).konular || [],
+    kaynaklar: (ders) => KAYNAK[ders] || (MODE === 'sinif2' ? [] : [...new Set(Object.values(K).flat())]),
+    get mode() { return MODE; },
+    setMode: (m) => { MODE = m === 'sinif2' ? 'sinif2' : 'yks'; },
     REASONS
   };
 })(window);

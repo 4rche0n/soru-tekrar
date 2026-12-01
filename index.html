@@ -238,12 +238,12 @@
           <div class="grid-3 tight">
             <div class="field">Ders <button type="button" class="picker" id="ph-ders" data-kind="ders"></button></div>
             <div class="field">Konu <button type="button" class="picker" id="ph-konu" data-kind="konu" data-ders-from="ph-ders"></button></div>
-            <div class="field">Kaynak <button type="button" class="picker" id="ph-kaynak" data-kind="kaynak" data-ders-from="ph-ders"></button></div>
+            <div class="field yks-only">Kaynak <button type="button" class="picker" id="ph-kaynak" data-kind="kaynak" data-ders-from="ph-ders"></button></div>
           </div>
           <div class="ph-row">
             <label class="field">Soru no <small>isteğe bağlı</small><input id="ph-no" type="number" inputmode="numeric" min="1" max="999" placeholder="—"></label>
-            <label class="field">Sayfa <small>isteğe bağlı</small><input id="ph-page" type="number" inputmode="numeric" min="1" max="9999" placeholder="—"></label>
-            <div class="field">Şık sayısı <div class="seg ph-seg" id="ph-ch"><button type="button" data-ch="4">4</button><button type="button" data-ch="5" class="on">5</button></div></div>
+            <label class="field yks-only">Sayfa <small>isteğe bağlı</small><input id="ph-page" type="number" inputmode="numeric" min="1" max="9999" placeholder="—"></label>
+            <div class="field">Şık sayısı <div class="seg ph-seg" id="ph-ch"><button type="button" data-ch="3">3</button><button type="button" data-ch="4">4</button><button type="button" data-ch="5" class="on">5</button></div></div>
           </div>
           <div class="field">Senin cevabın <div class="ph-letters" id="ph-mine"></div></div>
           <div class="field">Doğru cevap <small>cevap anahtarından</small><div class="ph-letters" id="ph-ans"></div></div>
@@ -380,6 +380,7 @@
       <p id="bk-status" class="muted small"></p>
       <p id="bk-usage" class="muted small"></p>
     </div>
+    <div class="panel" id="mode-box"></div>
     <div class="panel">
       <h2>Çöp kutusu</h2>
       <p class="muted">Sildiğin sorular 30 gün burada kalır, sonra kalıcı olarak silinir.</p>

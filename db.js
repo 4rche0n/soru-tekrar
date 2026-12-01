@@ -92,7 +92,12 @@
       delBooks.forEach(id => bs.delete(id)); putBooks.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); delMeta.forEach(k => ms.delete(k));
     }),
     deleteQuestionHard: (id) => tx(['questions', 'images'], 'readwrite', t => { t.objectStore('questions').delete(id); t.objectStore('images').delete(id); }),
-    clearAll: () => tx(['questions', 'images', 'books', 'bookfiles', 'meta', 'cards'], 'readwrite', t => { for (const n of ['questions', 'images', 'books', 'bookfiles', 'meta', 'cards']) t.objectStore(n).clear(); }),
+    // uygulama modu (lise / 2. sınıf) cihaza aittir, "tüm verileri sil" sonrası da kalır
+    clearAll: () => tx(['questions', 'images', 'books', 'bookfiles', 'meta', 'cards'], 'readwrite', t => {
+      for (const n of ['questions', 'images', 'books', 'bookfiles', 'cards']) t.objectStore(n).clear();
+      const ms = t.objectStore('meta'), r = ms.get('mode');
+      r.onsuccess = () => { ms.clear(); if (r.result) ms.put(r.result); };
+    }),
     dataURLToBlob
   });
 })(window);

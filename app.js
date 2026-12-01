@@ -17,8 +17,8 @@
   const fmtSec = (ms) => ms == null ? '–' : (ms < 60000 ? `${Math.round(ms / 1000)} sn` : `${(ms / 60000).toFixed(1)} dk`);
   const fmtDays = (d) => d < 1 ? 'bugün' : d === 1 ? 'yarın' : d < 30 ? `${d} gün sonra` : `${Math.round(d / 30)} ay sonra`;
   const qLabel = (q) => `${q.test != null ? 'Test-' + q.test + ' · ' : ''}${q.no != null ? 'Soru ' + q.no : q.source === 'foto' ? 'Fotoğraf' : 'Soru ?'}${q.printed != null ? ' · s.' + q.printed : ''}`;
-  // sorunun şıkları: fotoğrafla eklenen 4 şıklı sorularda A–D, diğerlerinde A–E
-  const lettersOf = (q) => LETTERS.slice(0, q && q.choices === 4 ? 4 : 5);
+  // sorunun şıkları: fotoğrafla eklenen 3/4 şıklı sorularda A–C / A–D, diğerlerinde A–E
+  const lettersOf = (q) => LETTERS.slice(0, q && (q.choices === 3 || q.choices === 4) ? q.choices : 5);
   const trSort = (a, b) => String(a).localeCompare(String(b), 'tr');
   const lower = (s) => String(s || '').toLocaleLowerCase('tr');
   const uniq = (arr) => [...new Set(arr.filter(Boolean))];
@@ -32,6 +32,32 @@
   let BOOKS = [];
   let PREFS = { fav: { ders: [], kaynak: [], konu: [] }, recent: { ders: [], kaynak: [], konu: [] }, custom: { ders: [], konu: {}, kaynak: {} } };
   let BACKUP = { last: 0, changes: 0 };
+  // Uygulama modu: 'yks' (lise) ya da 'sinif2' (ilkokul 2. sınıf: yalnız o dersler, sade ekran). Cihaza özel, meta'da 'mode'.
+  let MODE = 'yks';
+  function applyMode(m) {
+    MODE = m === 'sinif2' ? 'sinif2' : 'yks';
+    Catalog.setMode(MODE);
+    document.body.classList.toggle('kid', MODE === 'sinif2');
+    $('.brand span:last-child').textContent = MODE === 'sinif2' ? 'Soru Tekrar · 2. sınıf' : 'Soru Tekrar';
+    if (MODE === 'sinif2' && $('#view-cards').classList.contains('active')) show('study');
+    // ders seçicide artık listede olmayan ders kaldıysa temizle
+    ['ph-ders', 'ph-konu', 'ph-kaynak'].forEach(id => { const v = pickerValue(id); if (v && id === 'ph-ders' && !optionsFor('ders').includes(v)) setPicker(id, ''); });
+  }
+  async function setMode(m) { await DB.setMeta('mode', m); applyMode(m); refreshFilters(); updateHome(); renderModeBox(); }
+  function chooseMode() {
+    return new Promise(res => {
+      openModal(`<h2>Bu uygulamayı kim kullanacak?</h2>
+        <p class="muted">Sonradan Yedek sekmesinden değiştirebilirsin.</p>
+        <div class="mode-pick"><button class="btn primary lg" data-m="sinif2">İlkokul 2. sınıf</button><button class="btn soft lg" data-m="yks">Lise (YKS)</button></div>`);
+      $('#modal-box').addEventListener('click', async e => { const b = e.target.closest('[data-m]'); if (!b) return; await DB.setMeta('mode', b.dataset.m); applyMode(b.dataset.m); closeModal(); res(); });
+    });
+  }
+  function renderModeBox() {
+    const el = $('#mode-box'); if (!el) return;
+    el.innerHTML = `<h2>Uygulama modu</h2><p class="muted">Şu an: <b>${MODE === 'sinif2' ? 'İlkokul 2. sınıf' : 'Lise (YKS)'}</b>. Mod değişince eklenmiş sorular silinmez; sadece ders listesi ve ekranlar değişir.</p>
+      <div class="actions"><button class="btn soft" id="mode-switch">${MODE === 'sinif2' ? 'Lise (YKS) moduna geç' : 'İlkokul 2. sınıf moduna geç'}</button></div>`;
+    $('#mode-switch').onclick = async () => { if (!confirm('Mod değiştirilsin mi?')) return; await setMode(MODE === 'sinif2' ? 'yks' : 'sinif2'); toast('Mod değişti.'); };
+  }
   const live = () => Q.filter(q => !q.deleted);
 
   async function reload() { Q = await DB.all(); Q.forEach(normalizeQ); refreshFilters(); updateHome(); }
@@ -48,8 +74,11 @@
     if (q.no != null && typeof q.no !== 'number') q.no = num(+q.no, null);
     if (q.answer != null && !LETTERS.includes(q.answer)) q.answer = null;
     if (q.myAnswer != null && !LETTERS.includes(q.myAnswer)) q.myAnswer = null;
-    if (q.choices != null && q.choices !== 4 && q.choices !== 5) q.choices = null;
-    if (q.choices === 4) { if (q.answer === 'E') q.answer = null; if (q.myAnswer === 'E') q.myAnswer = null; } // 4 şıklı soruda E olamaz
+    if (q.choices != null && q.choices !== 3 && q.choices !== 4 && q.choices !== 5) q.choices = null;
+    if (q.choices === 3 || q.choices === 4) { // 4 şıklı soruda E, 3 şıklıda D ve E olamaz
+      const L = LETTERS.slice(0, q.choices);
+      if (q.answer != null && !L.includes(q.answer)) q.answer = null; if (q.myAnswer != null && !L.includes(q.myAnswer)) q.myAnswer = null;
+    }
     if (q.printed != null && typeof q.printed !== 'number') q.printed = num(+q.printed, null);
     return q;
   }
@@ -134,7 +163,7 @@
     if (view === 'list') renderList(true);
     if (view === 'stats') renderStats();
     if (view === 'study') { updateStudyCount(); updateHome(); }
-    if (view === 'backup') renderBackup();
+    if (view === 'backup') { renderBackup(); renderModeBox(); }
     if (view === 'cards' && window.Cards) Cards.renderHome();
     window.scrollTo({ top: 0 });
   }
@@ -304,7 +333,7 @@
       <div class="plan-body">
         <svg class="ring" viewBox="0 0 84 84" aria-label="Yüzde ${pct}"><circle cx="42" cy="42" r="${R}" class="ring-bg"/><circle cx="42" cy="42" r="${R}" class="ring-fg${met ? ' done' : ''}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">%${pct}</text></svg>
         <div class="plan-nums">
-          <div>Sorular <b>${qd} / ${g.q}</b></div><div>Kartlar <b>${cd} / ${g.c}</b></div>
+          <div>Sorular <b>${qd} / ${g.q}</b></div>${MODE === 'sinif2' ? '' : `<div>Kartlar <b>${cd} / ${g.c}</b></div>`}
           <div class="muted small">${met ? `Seri ${s} gün oldu.` : tot ? `Bitirince seri ${s + 1} gün olur.` : ''}</div>
         </div>
       </div>
@@ -312,7 +341,7 @@
       ${pile ? `<div class="plan-warn">Kart tekrarların birkaç gündür hedefinden fazla birikiyor. Günlük yeni kart sayısını azaltırsan yığın erir. <button class="btn soft sm" id="plan-lessnew">Yeni kartı azalt</button></div>` : ''}
       <div class="plan-actions">
         ${met || !tot ? '' : `<button class="btn primary xl" id="plan-go"><svg><use href="#i-play"/></svg>Bugünün planını başlat</button>`}
-        <button class="btn ghost sm" id="plan-set">Hedefi değiştir (${P.q} soru · ${P.c} kart)</button>
+        <button class="btn ghost sm" id="plan-set">Hedefi değiştir (${P.q} soru${MODE === 'sinif2' ? '' : ` · ${P.c} kart`})</button>
       </div>`;
     box.classList.remove('hidden');
   }
@@ -335,7 +364,7 @@
     openModal(`<h2>Günlük hedef</h2>
       <p class="muted">Her gün bu kadar sırası gelen soru ve kart. Hepsini bitirince seri bir gün uzar. O gün daha az iş varsa hedef kendiliğinden küçülür.</p>
       <div class="grid-2"><label class="field">Soru <select id="gs-q">${opt([0, 5, 10, 15, 20, 25, 30, 40, 50], P.q)}</select></label>
-      <label class="field">Kart <select id="gs-c">${opt([0, 10, 20, 30, 40, 50, 60, 80, 100], P.c)}</select></label></div>
+      <label class="field${MODE === 'sinif2' ? ' hidden' : ''}">Kart <select id="gs-c">${opt([0, 10, 20, 30, 40, 50, 60, 80, 100], P.c)}</select></label></div>
       <label class="field" style="margin-top:12px">"Konuya dön" uyarısı: üst üste kaç kez bilemeyince <select id="gs-l">${opt([3, 4, 5, 6, 7, 8], P.leech)}</select></label>
       <div class="actions modal-actions"><button class="btn ghost" id="gs-cancel">Vazgeç</button><button class="btn primary" id="gs-ok">Kaydet</button></div>`);
     $('#gs-cancel').onclick = closeModal;
@@ -481,7 +510,7 @@
         <button class="easy" data-g="easy">Rahat çözdüm<small>${first ? 'tekrar ' + fmtDays(e.ivl) : '2'}</small></button></div>`;
     } else {
       fb.className = 'feedback bad'; fb.textContent = `Yanlış · doğru cevap ${q.answer} · ${fmtSec(ms)}`;
-      gr.innerHTML = `<div class="q">Neden yanlış yaptın? (isteğe bağlı)</div><div class="reasons">${REASONS.map(r => `<button data-r="${r.id}">${r.label}</button>`).join('')}</div>`;
+      gr.innerHTML = MODE === 'sinif2' ? '' : `<div class="q">Neden yanlış yaptın? (isteğe bağlı)</div><div class="reasons">${REASONS.map(r => `<button data-r="${r.id}">${r.label}</button>`).join('')}</div>`;
       $('#run-next').classList.remove('hidden');
     }
     gr.className = 'grade';
@@ -1151,7 +1180,7 @@
       <div class="row">
         <div class="field" style="min-width:220px;flex:1">Konu <button type="button" class="picker" id="md-konu"></button></div>
         <label>Doğru cevap <select id="md-ans"><option value="">?</option>${LETTERS.map(l => `<option ${q.answer === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label>Şık sayısı <select id="md-ch"><option value="5" ${q.choices !== 4 ? 'selected' : ''}>5 (A–E)</option><option value="4" ${q.choices === 4 ? 'selected' : ''}>4 (A–D)</option></select></label>
+        <label>Şık sayısı <select id="md-ch"><option value="5" ${q.choices !== 4 && q.choices !== 3 ? 'selected' : ''}>5 (A–E)</option><option value="4" ${q.choices === 4 ? 'selected' : ''}>4 (A–D)</option><option value="3" ${q.choices === 3 ? 'selected' : ''}>3 (A–C)</option></select></label>
         <label class="inline"><input type="checkbox" id="md-wrong" ${q.wrong ? 'checked' : ''}> Yanlış</label>
         <label class="inline"><input type="checkbox" id="md-star" ${q.star ? 'checked' : ''}> Yıldızlı</label>
       </div>
@@ -1171,10 +1200,10 @@
     $('#md-img').onclick = () => openViewer(src);
     $('#md-save').onclick = async () => {
       const ch = +$('#md-ch').value, ans = $('#md-ans').value || null;
-      if (ch === 4 && ans === 'E') return toast('4 şıklı soruda doğru cevap E olamaz.');
+      if (ans && !LETTERS.slice(0, ch).includes(ans)) return toast(`${ch} şıklı soruda doğru cevap ${ans} olamaz.`);
       q.answer = ans; q.wrong = $('#md-wrong').checked; q.star = $('#md-star').checked;
-      if (ch === 4 || q.choices != null) q.choices = ch;
-      if (ch === 4 && q.myAnswer === 'E') q.myAnswer = null;
+      if (ch !== 5 || q.choices != null) q.choices = ch;
+      if (q.myAnswer && !LETTERS.slice(0, ch).includes(q.myAnswer)) q.myAnswer = null;
       await saveQ(q); closeModal(); await reload(); renderList(true); toast('Kaydedildi.');
     };
     $('#md-del').onclick = async () => { q.deleted = Date.now(); await saveQ(q); closeModal(); await reload(); renderList(true); toast('Çöp kutusuna taşındı (30 gün içinde geri alabilirsin).'); };
@@ -1572,6 +1601,12 @@
       BACKUP = await DB.getMeta('backup', BACKUP);
       const pl = await DB.getMeta('photoLast', null); if (pl && typeof pl === 'object') PH.last = pl;
       Q = await DB.all(); await purgeTrash();
+      // mod: kayıtlı değilse, veri olan cihaz (lise kullanıcısı) sessizce YKS'de kalır; boş cihazda sorulur
+      const savedMode = await DB.getMeta('mode', null);
+      if (savedMode) applyMode(savedMode);
+      else if (Q.length || (await DB.books.all()).length) { await DB.setMeta('mode', 'yks'); applyMode('yks'); }
+      else await chooseMode();
+      if (MODE === 'sinif2') PH.ch = 3;
       // gizli süre sayacı: hangi ekranda geçtiği (soru oturumu / kart oturumu / diğer)
       await Daily.init({ getMeta: DB.getMeta, setMeta: DB.setMeta,
         category: () => (!$('#study-run').classList.contains('hidden') && $('#view-study').classList.contains('active') ? 'q' : Cards.running() && $('#view-cards').classList.contains('active') ? 'c' : 'o') });
