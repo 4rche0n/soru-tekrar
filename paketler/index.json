@@ -10,5 +10,17 @@
   "ad": "BİLSEM 2015 · 3. sınıf (zor)",
   "adet": 40,
   "mod": "sinif2"
+ },
+ {
+  "id": "bilsem-2016-3",
+  "ad": "BİLSEM 2016 · 3. sınıf (zor)",
+  "adet": 40,
+  "mod": "sinif2"
+ },
+ {
+  "id": "mentalup-bilsem",
+  "ad": "MentalUP BİLSEM hazırlık (2 test)",
+  "adet": 19,
+  "mod": "sinif2"
  }
 ]

@@ -1,0 +1,124 @@
+{
+ "id": "mentalup-bilsem",
+ "ad": "MentalUP BİLSEM hazırlık (2 test)",
+ "ver": 1,
+ "kaynak": "MentalUP",
+ "ders": "BİLSEM",
+ "choices": 4,
+ "sorular": [
+  {
+   "file": "t1-01.jpg",
+   "konu": "Şekil örüntüsü",
+   "no": 1,
+   "answer": "C"
+  },
+  {
+   "file": "t1-02.jpg",
+   "konu": "Şekil örüntüsü",
+   "no": 2,
+   "answer": "C"
+  },
+  {
+   "file": "t1-03.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 3,
+   "answer": "D"
+  },
+  {
+   "file": "t1-04.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 4,
+   "answer": "B"
+  },
+  {
+   "file": "t1-05.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 5,
+   "answer": "D"
+  },
+  {
+   "file": "t1-06.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 6,
+   "answer": "D"
+  },
+  {
+   "file": "t1-07.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 7,
+   "answer": "B"
+  },
+  {
+   "file": "t1-08.jpg",
+   "konu": "Harf ve sözcük",
+   "no": 8,
+   "answer": "C"
+  },
+  {
+   "file": "t1-09.jpg",
+   "konu": "Dikkat",
+   "no": 9,
+   "answer": "A"
+  },
+  {
+   "file": "t1-10.jpg",
+   "konu": "Farklı olanı bul",
+   "no": 10,
+   "answer": "A"
+  },
+  {
+   "file": "t2-01.jpg",
+   "konu": "Şekil örüntüsü",
+   "no": 1,
+   "answer": "B"
+  },
+  {
+   "file": "t2-02.jpg",
+   "konu": "Şekil örüntüsü",
+   "no": 2,
+   "answer": "A"
+  },
+  {
+   "file": "t2-03.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 3,
+   "answer": "C"
+  },
+  {
+   "file": "t2-05.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 5,
+   "answer": "A"
+  },
+  {
+   "file": "t2-06.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 6,
+   "answer": "B"
+  },
+  {
+   "file": "t2-07.jpg",
+   "konu": "Sözcük ilişkisi",
+   "no": 7,
+   "answer": "D"
+  },
+  {
+   "file": "t2-08.jpg",
+   "konu": "Harf ve sözcük",
+   "no": 8,
+   "answer": "B"
+  },
+  {
+   "file": "t2-09.jpg",
+   "konu": "Dikkat",
+   "no": 9,
+   "answer": "C"
+  },
+  {
+   "file": "t2-10.jpg",
+   "konu": "Farklı olanı bul",
+   "no": 10,
+   "answer": "D"
+  }
+ ]
+}

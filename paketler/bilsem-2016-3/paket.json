@@ -1,0 +1,250 @@
+{
+ "id": "bilsem-2016-3",
+ "ad": "BİLSEM 2016 · 3. sınıf (zor)",
+ "ver": 1,
+ "kaynak": "MEB 2016 3. sınıf",
+ "ders": "BİLSEM",
+ "choices": 4,
+ "sorular": [
+  {
+   "file": "q01.jpg",
+   "konu": "Şekil matrisi",
+   "no": 1,
+   "answer": "C"
+  },
+  {
+   "file": "q02.jpg",
+   "konu": "Şekil matrisi",
+   "no": 2,
+   "answer": "B"
+  },
+  {
+   "file": "q03.jpg",
+   "konu": "Şekil matrisi",
+   "no": 3,
+   "answer": "C"
+  },
+  {
+   "file": "q04.jpg",
+   "konu": "Şekil matrisi",
+   "no": 4,
+   "answer": "D"
+  },
+  {
+   "file": "q05.jpg",
+   "konu": "Şekil matrisi",
+   "no": 5,
+   "answer": "B"
+  },
+  {
+   "file": "q06.jpg",
+   "konu": "Şekil matrisi",
+   "no": 6,
+   "answer": "C"
+  },
+  {
+   "file": "q07.jpg",
+   "konu": "Şekil matrisi",
+   "no": 7,
+   "answer": "D"
+  },
+  {
+   "file": "q08.jpg",
+   "konu": "Şekil matrisi",
+   "no": 8,
+   "answer": "A"
+  },
+  {
+   "file": "q09.jpg",
+   "konu": "Şekil matrisi",
+   "no": 9,
+   "answer": "D"
+  },
+  {
+   "file": "q10.jpg",
+   "konu": "Şekil matrisi",
+   "no": 10,
+   "answer": "C"
+  },
+  {
+   "file": "q11.jpg",
+   "konu": "Şekil matrisi",
+   "no": 11,
+   "answer": "A"
+  },
+  {
+   "file": "q12.jpg",
+   "konu": "Şekil matrisi",
+   "no": 12,
+   "answer": "C"
+  },
+  {
+   "file": "q13.jpg",
+   "konu": "Şekil matrisi",
+   "no": 13,
+   "answer": "B"
+  },
+  {
+   "file": "q14.jpg",
+   "konu": "Şekil matrisi",
+   "no": 14,
+   "answer": "C"
+  },
+  {
+   "file": "q15.jpg",
+   "konu": "Şekil matrisi",
+   "no": 15,
+   "answer": "D"
+  },
+  {
+   "file": "q16.jpg",
+   "konu": "Şekil matrisi",
+   "no": 16,
+   "answer": "A"
+  },
+  {
+   "file": "q17.jpg",
+   "konu": "Şekil matrisi",
+   "no": 17,
+   "answer": "B"
+  },
+  {
+   "file": "q18.jpg",
+   "konu": "Şekil matrisi",
+   "no": 18,
+   "answer": "D"
+  },
+  {
+   "file": "q19.jpg",
+   "konu": "Şekil matrisi",
+   "no": 19,
+   "answer": "A"
+  },
+  {
+   "file": "q20.jpg",
+   "konu": "Şekil matrisi",
+   "no": 20,
+   "answer": "C"
+  },
+  {
+   "file": "q21.jpg",
+   "konu": "Şekil matrisi",
+   "no": 21,
+   "answer": "B"
+  },
+  {
+   "file": "q22.jpg",
+   "konu": "Şekil matrisi",
+   "no": 22,
+   "answer": "A"
+  },
+  {
+   "file": "q23.jpg",
+   "konu": "Şekil matrisi",
+   "no": 23,
+   "answer": "B"
+  },
+  {
+   "file": "q24.jpg",
+   "konu": "Şekil matrisi",
+   "no": 24,
+   "answer": "D"
+  },
+  {
+   "file": "q25.jpg",
+   "konu": "Şekil matrisi",
+   "no": 25,
+   "answer": "A"
+  },
+  {
+   "file": "q26.jpg",
+   "konu": "Şekil matrisi",
+   "no": 26,
+   "answer": "D"
+  },
+  {
+   "file": "q27.jpg",
+   "konu": "Şekil matrisi",
+   "no": 27,
+   "answer": "B"
+  },
+  {
+   "file": "q28.jpg",
+   "konu": "Şekil matrisi",
+   "no": 28,
+   "answer": "A"
+  },
+  {
+   "file": "q29.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 29,
+   "answer": "D"
+  },
+  {
+   "file": "q30.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 30,
+   "answer": "B"
+  },
+  {
+   "file": "q31.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 31,
+   "answer": "C"
+  },
+  {
+   "file": "q32.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 32,
+   "answer": "D"
+  },
+  {
+   "file": "q33.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 33,
+   "answer": "D"
+  },
+  {
+   "file": "q34.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 34,
+   "answer": "C"
+  },
+  {
+   "file": "q35.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 35,
+   "answer": "A"
+  },
+  {
+   "file": "q36.jpg",
+   "konu": "Hatalı ilişkiyi bul",
+   "no": 36,
+   "answer": "B"
+  },
+  {
+   "file": "q37.jpg",
+   "konu": "Sözcük benzetmesi",
+   "no": 37,
+   "answer": "D"
+  },
+  {
+   "file": "q38.jpg",
+   "konu": "Sözcük benzetmesi",
+   "no": 38,
+   "answer": "B"
+  },
+  {
+   "file": "q39.jpg",
+   "konu": "Sözcük benzetmesi",
+   "no": 39,
+   "answer": "A"
+  },
+  {
+   "file": "q40.jpg",
+   "konu": "Sözcük benzetmesi",
+   "no": 40,
+   "answer": "B"
+  }
+ ]
+}

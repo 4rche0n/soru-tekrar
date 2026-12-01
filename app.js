@@ -65,42 +65,62 @@
         ${n >= p.adet ? '<span class="muted small">Eklendi</span>' : `<button class="btn primary" data-pk="${esc(p.id)}">${n ? 'Kalanları ekle' : 'Ekle'}</button>`}</div>`;
     }).join('') || '<p class="muted small">Şimdilik hazır soru yok.</p>';
   }
+  // Paketi kurar: yeni soruları ekler; paket sürümü (ver) arttıysa eklenmiş soruların cevabını/resmini günceller (geçmiş korunur)
+  async function installPack(pk, getBlob, onStep) {
+    if (!pk || !pk.id || !Array.isArray(pk.sorular)) throw new Error('Bu bir soru paketi değil.');
+    const byId = new Map(Q.map(q => [q.id, q])), items = [], now = Date.now(); let added = 0, fixed = 0;
+    for (const [i, s] of pk.sorular.entries()) {
+      const id = pkId(pk.id, s.file), old = byId.get(id);
+      if (old && (old.pkVer || 1) >= (pk.ver || 1)) continue;
+      const blob = await getBlob(s.file); if (!blob) throw new Error('Resim bulunamadı: ' + s.file);
+      if (old) { old.answer = s.answer; old.pkVer = pk.ver || 1; old.updated = Date.now(); delete old.rv; items.push({ q: old, blob }); fixed++; }
+      else {
+        items.push({ blob, q: normalizeQ({ id, source: 'paket', ders: pk.ders || 'BİLSEM', kaynak: pk.kaynak || '', konu: s.konu || 'Diğer', test: null, no: s.no ?? null, printed: null, page: null, file: null, bookId: null, crop: null,
+          answer: s.answer || null, myAnswer: null, choices: pk.choices || 4, pkVer: pk.ver || 1, wrong: false, star: false, hasImg: true,
+          ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now + i, history: [], created: now + i, updated: now + i, deleted: null }) });
+        added++;
+      }
+      if (onStep) onStep(items.length);
+    }
+    if (items.length) { await DB.saveQuestions(items); items.forEach(it => dropImg(it.q.id)); await markChanged(items.length); await reload(); }
+    return { added, fixed };
+  }
+  const packMsg = (r) => r.added || r.fixed ? `${r.added ? r.added + ' soru eklendi' : ''}${r.added && r.fixed ? ', ' : ''}${r.fixed ? r.fixed + ' soru düzeltildi' : ''}. "Çalış"tan başlayabilirsin.` : 'Bu sorular zaten ekli.';
   async function addPack(pid, btn) {
     btn.disabled = true; btn.textContent = 'Ekleniyor…';
     try {
       const pk = await (await fetch(`paketler/${pid}/paket.json`, { cache: 'no-cache' })).json();
-      const have = new Set(Q.map(q => q.id)), items = [], now = Date.now();
-      for (const [i, s] of pk.sorular.entries()) {
-        const id = pkId(pk.id, s.file); if (have.has(id)) continue;
-        const res = await fetch(`paketler/${pk.id}/${s.file}`); if (!res.ok) throw new Error('Resim indirilemedi: ' + s.file);
-        const blob = await res.blob();
-        items.push({ blob, q: normalizeQ({ id, source: 'paket', ders: pk.ders, kaynak: pk.kaynak, konu: s.konu, test: null, no: s.no, printed: null, page: null, file: null, bookId: null, crop: null,
-          answer: s.answer, myAnswer: null, choices: pk.choices, pkVer: pk.ver || 1, wrong: false, star: false, hasImg: true,
-          ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now + i, history: [], created: now + i, updated: now + i, deleted: null }) });
-        btn.textContent = `Ekleniyor… ${items.length}`;
-      }
-      if (items.length) { await DB.saveQuestions(items); await markChanged(items.length); await reload(); }
-      toast(items.length ? `${items.length} soru eklendi. "Çalış"tan başlayabilirsin.` : 'Bu sorular zaten ekli.');
+      const r = await installPack(pk, async f => { const res = await fetch(`paketler/${pk.id}/${f}`); return res.ok ? res.blob() : null; }, n => { btn.textContent = `Ekleniyor… ${n}`; });
+      toast(packMsg(r));
     } catch (e) { console.error(e); toast('Eklenemedi: ' + e.message, 5000); }
+    renderPacks();
+  }
+  // Paket dosyası (.zip: paket.json + resimler) cihazdan yüklenir; internete konmayan paketler için
+  async function addPackFile(file) {
+    const st = $('#pk-file-status'); st.textContent = 'Okunuyor…';
+    try {
+      const zip = await Zip.read(file), txt = await zip.text('paket.json'); if (!txt) throw new Error('Dosyada paket.json yok.');
+      const pk = JSON.parse(txt);
+      const r = await installPack(pk, async f => { const b = await zip.blob(f); return b ? new Blob([b], { type: 'image/jpeg' }) : null; }, n => { st.textContent = `Ekleniyor… ${n}`; });
+      st.textContent = `${pk.ad || pk.id}: ${packMsg(r)}`; toast(packMsg(r));
+    } catch (e) { console.error(e); st.textContent = 'Yüklenemedi: ' + e.message; }
     renderPacks();
   }
   // Paket düzeltildiyse (ver arttıysa) eklenmiş soruların cevabını ve resmini güncelle; çözüm geçmişi korunur
   async function syncPacks() {
     if (MODE !== 'sinif2') return;
-    const ids = [...new Set(Q.filter(q => q.id.startsWith('paket|')).map(q => q.id.split('|')[1]))];
-    for (const pid of ids) {
+    let list = []; try { list = await (await fetch('paketler/index.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
+    for (const { id: pid } of list) {
+      if (!Q.some(q => q.id.startsWith(`paket|${pid}|`))) continue;
       try {
-        const pk = await (await fetch(`paketler/${pid}/paket.json`, { cache: 'no-cache' })).json(), items = [];
-        for (const s of pk.sorular) {
-          const q = Q.find(x => x.id === pkId(pk.id, s.file)); if (!q || (q.pkVer || 1) >= (pk.ver || 1)) continue;
-          const res = await fetch(`paketler/${pk.id}/${s.file}`); if (!res.ok) continue;
-          q.answer = s.answer; q.pkVer = pk.ver; q.updated = Date.now(); delete q.rv;
-          items.push({ q, blob: await res.blob() });
-        }
-        if (items.length) { await DB.saveQuestions(items); items.forEach(i => dropImg(i.q.id)); await markChanged(items.length); await reload(); }
+        const pk = await (await fetch(`paketler/${pid}/paket.json`, { cache: 'no-cache' })).json();
+        const have = new Set(Q.filter(q => q.id.startsWith(`paket|${pid}|`)).map(q => q.id));
+        pk.sorular = pk.sorular.filter(s => have.has(pkId(pk.id, s.file))); // yalnız düzeltme: eksikleri kendiliğinden ekleme
+        await installPack(pk, async f => { const res = await fetch(`paketler/${pk.id}/${f}`); return res.ok ? res.blob() : null; });
       } catch (e) { console.warn('paket eşitlenemedi', pid, e); }
     }
   }
+  document.addEventListener('change', e => { if (e.target.id === 'pk-file' && e.target.files[0]) { addPackFile(e.target.files[0]); e.target.value = ''; } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b && !b.disabled) addPack(b.dataset.pk, b); });
   function renderModeBox() {
     const el = $('#mode-box'); if (!el) return;
