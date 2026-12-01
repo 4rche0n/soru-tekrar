@@ -45,8 +45,8 @@
 
     hit.addEventListener('pointerdown', down);
     hit.addEventListener('pointermove', move);
-    hit.addEventListener('pointerup', up);
-    hit.addEventListener('pointercancel', up);
+    hit.addEventListener('pointerup', lift);
+    hit.addEventListener('pointercancel', lift);
     window.addEventListener('resize', () => resize());
     if ('ResizeObserver' in window) new ResizeObserver(() => { if (sheet.clientWidth && (sheet.clientWidth !== W || sheet.clientHeight !== H)) resize(); }).observe(sheet);
 
@@ -72,7 +72,27 @@
   }
 
   // ---------- giriş ----------
-  const drawable = (e) => e.pointerType === 'pen' || e.pointerType === 'mouse';
+  // 2. sınıf modunda (html.kid) parmak / pilsiz kalem de çizer: pilsiz kalem Android'e parmak gibi görünür.
+  // O modda sayfa iki parmakla kaydırılır.
+  const fingerMode = () => document.documentElement.classList.contains('kid');
+  const drawable = (e) => e.pointerType === 'pen' || e.pointerType === 'mouse' || (e.pointerType === 'touch' && fingerMode());
+  const fingers = new Map(); let panning = false;
+  // ikinci parmak: çizgi yeni başladıysa (ilk parmak kaydırmak içindi) çizgiyi at ve kaydırmaya geç;
+  // uzun süredir çiziyorsa ikinci temas büyük olasılıkla avuç içidir, yok say
+  function fingerDown(e) {
+    fingers.set(e.pointerId, e.clientY);
+    if (fingers.size < 2 && !panning) return false;
+    e.preventDefault();
+    if (cur && !cur.pen && (e.timeStamp || 0) - cur.t0 > 300) { fingers.delete(e.pointerId); return true; }
+    if (cur) { cur = null; predicted = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, live.width, live.height); }
+    if (erasing) up();
+    try { hit.setPointerCapture(e.pointerId); } catch (err) { /* yok say */ }
+    panning = true; return true;
+  }
+  function lift(e) {
+    if (e && fingers.has(e.pointerId)) { fingers.delete(e.pointerId); if (panning) { if (!fingers.size) panning = false; return; } }
+    up(e);
+  }
   let rect = null, lastP = 0.5, lastT = 0;
   // noktalar sayfa genişliğine oranla tutulur: ekran döndürülünce çizim resimle hizalı kalır
   function sample(e) {
@@ -88,16 +108,23 @@
   }
   function down(e) {
     if (!drawable(e) || (e.pointerType === 'mouse' && e.button !== 0) || !W) return;
+    if (e.pointerType === 'touch' && fingerDown(e)) return;
     e.preventDefault();
     try { hit.setPointerCapture(e.pointerId); } catch (err) { /* desteklenmezse de çizer */ }
     rect = sheet.getBoundingClientRect();
     if (tool === 'eraser') { erasing = { id: e.pointerId, items: [] }; placeLive(); eraseAt(e); return; }
     lastP = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5; lastT = e.timeStamp || 0;
-    cur = { id: e.pointerId, s: size, pen: e.pointerType === 'pen', pts: [sample(e)] };
+    cur = { id: e.pointerId, s: size, pen: e.pointerType === 'pen', t0: e.timeStamp || 0, pts: [sample(e)] };
     placeLive();
     schedule();
   }
   function move(e) {
+    if (panning && fingers.has(e.pointerId)) {
+      e.preventDefault();
+      const dy = e.clientY - fingers.get(e.pointerId); fingers.set(e.pointerId, e.clientY);
+      window.scrollBy(0, -dy / fingers.size); // parmakların ortalama hareketi kadar kaydır
+      return;
+    }
     if (erasing && e.pointerId === erasing.id) {
       e.preventDefault();
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
@@ -285,7 +312,7 @@
   }
   // yeni soru: çizimi sil, boş alanı ilk boyuna getir
   function reset() {
-    strokes = []; history = []; cur = null; erasing = null; predicted = null;
+    strokes = []; history = []; cur = null; erasing = null; predicted = null; fingers.clear(); panning = false;
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     space.style.height = '';
     clearTiles();

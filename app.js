@@ -39,6 +39,7 @@
     Catalog.setMode(MODE);
     document.body.classList.toggle('kid', MODE === 'sinif2'); document.documentElement.classList.toggle('kid', MODE === 'sinif2');
     $('.brand span:last-child').textContent = MODE === 'sinif2' ? 'Soru Tekrar · 2. sınıf' : 'Soru Tekrar';
+    $('.pad-hint').textContent = MODE === 'sinif2' ? 'Parmakla ya da kalemle yaz, iki parmakla kaydır' : 'Kalemle yaz, parmakla kaydır';
     if (MODE === 'sinif2' && $('#view-cards').classList.contains('active')) show('study');
     // ders seçicide artık listede olmayan ders kaldıysa temizle
     ['ph-ders', 'ph-konu', 'ph-kaynak'].forEach(id => { const v = pickerValue(id); if (v && id === 'ph-ders' && !optionsFor('ders').includes(v)) setPicker(id, ''); });

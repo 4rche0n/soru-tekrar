@@ -524,6 +524,7 @@ body:not(.kid) .kid-only { display: none !important; }
 .pk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .pk-row:first-child { border-top: 0; }
 body.kid { font-size: 17px; }
+html.kid .sheet { touch-action: none; } /* parmakla yazılır; kaydırma iki parmakla (pad.js) */
 body.kid .ph-letters button, body.kid #run-choices button { min-height: 64px; font-size: 24px; }
 body.kid .btn.lg { min-height: 60px; font-size: 18px; }
 
