@@ -187,6 +187,8 @@
   function nextState(q, g, now = Date.now()) {
     let ivl = q.ivl || 0, ease = q.ease || 2.3, due;
     if (g === 'wrong') { ivl = 0; ease = Math.max(1.3, ease - 0.2); due = now + 10 * MIN; }
+    // tahminle doğru: bilinmiyor sayılır, yarın yeniden gelir (kolaylık değişmez, yanlış sayılmaz)
+    else if (g === 'guess') { ivl = 1; due = dueAfterDays(now, 1); }
     else if (g === 'hard') { ivl = ivl < 1 ? 1 : Math.min(180, Math.max(ivl + 1, Math.round(ivl * 1.2))); ease = Math.max(1.3, ease - 0.15); due = dueAfterDays(now, ivl); }
     else { ivl = ivl < 1 ? 3 : Math.min(180, Math.max(ivl + 2, Math.round(ivl * ease))); ease = Math.min(3, ease + 0.05); due = dueAfterDays(now, ivl); }
     return { ivl, ease: Math.round(ease * 100) / 100, due };
@@ -543,6 +545,7 @@
     const k = e.key.toUpperCase();
     if (S.phase === 'answer' && LETTERS.includes(k)) { const b = $$('#run-choices button').find(b => b.dataset.l === k && !b.disabled); if (b) b.click(); }
     else if (S.phase === 'grade' && S.ok && (e.key === '1' || e.key === '2')) commit(e.key === '1' ? 'hard' : 'easy');
+    else if (S.phase === 'grade' && S.ok && e.key === '3' && MODE !== 'sinif2') commit('guess');
     else if (S.phase === 'grade' && !S.ok && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); commit('wrong'); }
   });
 
@@ -602,7 +605,8 @@
       fb.className = 'feedback ok'; fb.textContent = `Doğru · ${fmtSec(ms)}`;
       const h = nextState(q, 'hard'), e = nextState(q, 'easy');
       gr.innerHTML = `<div class="q">Nasıldı?${first ? '' : ' (bu oturumda ikinci deneme, tekrar zamanı değişmez)'}</div>
-        <div class="grade-btns"><button class="hard" data-g="hard">Zorlandım<small>${first ? 'tekrar ' + fmtDays(h.ivl) : '1'}</small></button>
+        <div class="grade-btns${MODE === 'sinif2' ? '' : ' three'}">${MODE === 'sinif2' ? '' : `<button class="guess" data-g="guess" title="Doğru ama emin değildin: bilinmiyor sayılır, yarın yeniden gelir">Tahmin ettim<small>${first ? 'tekrar yarın' : '3'}</small></button>`}
+        <button class="hard" data-g="hard">Zorlandım<small>${first ? 'tekrar ' + fmtDays(h.ivl) : '1'}</small></button>
         <button class="easy" data-g="easy">Rahat çözdüm<small>${first ? 'tekrar ' + fmtDays(e.ivl) : '2'}</small></button></div>`;
     } else {
       fb.className = 'feedback bad'; fb.textContent = `Yanlış · doğru cevap ${q.answer} · ${fmtSec(ms)}`;
@@ -1290,7 +1294,7 @@
   async function openQuestion(id) {
     const q = Q.find(x => x.id === id); if (!q) return;
     const s = stats(q), src = await imgURL(q.id);
-    const gl = { wrong: 'yanlış', hard: 'zorlandım', easy: 'rahat' };
+    const gl = { wrong: 'yanlış', hard: 'zorlandım', easy: 'rahat', guess: 'tahmin' };
     const hist = q.history.slice().reverse().map(h => `<div>${new Date(h.t).toLocaleString('tr-TR')} — ${esc(h.c)} ${h.ok ? '✓' : '✗'}${h.g ? ' · ' + gl[h.g] : ''}${h.r ? ' · ' + esc(reasonLabel(h.r)) : ''} (${fmtSec(h.ms)})${h.rq ? ' · oturum içi tekrar' : ''}</div>`).join('') || 'Henüz çözülmedi.';
     let konu = q.konu;
     openModal(`
@@ -1416,8 +1420,130 @@
     const worst = list.filter(q => (q.lapses || 0) > 0).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || weakness(b) - weakness(a)).slice(0, 12);
     $('#sa-worst').innerHTML = worst.map(cardSmall).join('') || '<p class="muted">Tekrarlarda henüz yanlış yok.</p>';
     bindCards($('#sa-worst'));
-    renderTime(); renderGoalDays(); renderStudyList(list);
+    renderTime(); renderGoalDays(); renderStudyList(list); renderExams(); renderWeekly();
   }
+
+  // ---------------------------------------------------------------------
+  // haftalık öneriler: son 14 günün çözümlerinden somut, uygulanabilir cümleler
+  // ---------------------------------------------------------------------
+  const WEEK_TOPIC_MAX = 15;
+  function renderWeekly() {
+    const now = Date.now(), d7 = now - 7 * DAY, d14 = now - 14 * DAY, L = live();
+    const hs = L.flatMap(q => q.history.filter(h => !h.rq && h.t > d14).map(h => ({ ...h, q })));
+    const tips = [];
+    if (!hs.length) { $('#sa-weekly').innerHTML = '<p class="muted">Son iki haftada çözülmüş tekrar yok. Birkaç gün plan yapınca öneriler burada çıkar.</p>'; return; }
+    // 1) bu hafta / geçen hafta
+    const w1 = hs.filter(h => h.t > d7), w0 = hs.filter(h => h.t <= d7), acc = (a) => (a.length ? a.filter(h => h.ok).length / a.length : null);
+    const a1 = acc(w1), a0 = acc(w0);
+    if (w1.length) tips.push({ cls: 'info', html: `Bu hafta <b>${w1.length}</b> tekrar çözdün, doğru payın <b>%${Math.round(a1 * 100)}</b>${a0 != null && w0.length >= 5 ? ` (geçen hafta %${Math.round(a0 * 100)}${a1 - a0 >= 0.05 ? ', yükseliyor' : a0 - a1 >= 0.05 ? ', düşüyor' : ''})` : ''}.` });
+    // 2) en çok yanlış yapılan konu → o konudan çalış
+    const byT = new Map();
+    for (const h of hs) { const k = h.q.ders + '|' + h.q.konu; const g = byT.get(k) || { ders: h.q.ders, konu: h.q.konu, n: 0, bad: 0, ms: [] }; g.n++; if (!h.ok) g.bad++; if (h.ms) g.ms.push(Math.min(h.ms, 5 * 60000)); byT.set(k, g); }
+    const weak = [...byT.values()].filter(g => g.bad >= 2).sort((a, b) => b.bad - a.bad || b.bad / b.n - a.bad / a.n)[0];
+    if (weak) tips.push({ cls: 'bad', topic: weak, html: `En çok takıldığın konu <b>${esc(weak.konu)}</b> (${esc(weak.ders)}): son 2 haftada ${weak.n} tekrarda <b>${weak.bad} yanlış</b>. Önce kitaptan konuyu 20–30 dk gözden geçir, sonra bu konunun sorularını art arda çöz.` });
+    // 3) en sık hata nedeni → ona özel öneri
+    const rc = {}; hs.forEach(h => { if (h.r) rc[h.r] = (rc[h.r] || 0) + 1; });
+    const top = Object.entries(rc).sort((a, b) => b[1] - a[1])[0];
+    const REASON_TIP = {
+      konu: 'Tekrar tek başına yetmiyor: bu yanlışlarda kısa konu özeti çıkar ve "Çözüm notu"na kuralı yaz.',
+      islem: 'İşlemi kâğıtta sıralı yaz, sonucu şıklara bakmadan bul; son adımda bir kez geri kontrol et.',
+      dikkat: 'Soru kökündeki "değildir / yanlıştır / en az" gibi sözcüklerin altını çiz; şıkkı işaretlemeden önce kökü bir kez daha oku.',
+      okuma: 'Uzun sorularda önce kökü oku, sonra metne dön. Verilenleri kenara madde madde yaz.',
+      sure: 'Süre yetmiyorsa: 1,5 dakikayı geçen soruyu işaretleyip geç, turun sonunda dön. Denemelerde iki tur taktiği uygula.',
+      diger: 'Yanlış nedenini seçerken daha belirgin olanı seçersen öneriler de netleşir.'
+    };
+    if (top && top[1] >= 3) tips.push({ cls: 'star', html: `Yanlışlarının en sık nedeni <b>${esc(reasonLabel(top[0]))}</b> (${top[1]} kez). ${REASON_TIP[top[0]] || ''}` });
+    // 4) en yavaş konu (en az 3 çözüm)
+    const slow = [...byT.values()].filter(g => g.ms.length >= 3).map(g => ({ ...g, avg: g.ms.reduce((a, b) => a + b, 0) / g.ms.length })).sort((a, b) => b.avg - a.avg)[0];
+    if (slow && slow.avg > 120000) tips.push({ cls: 'info', html: `<b>${esc(slow.konu)}</b> sorularında ortalaman ${fmtSec(slow.avg)}. Bu konuda hız için aynı tip soruyu süre tutarak çöz; hedef 1,5 dk altı.` });
+    // 5) tahminle doğru bilinenler
+    const guess = w1.filter(h => h.ok && h.g === 'guess').length;
+    if (guess >= 3) tips.push({ cls: 'star', html: `Bu hafta <b>${guess}</b> soruyu tahminle doğru yaptın. Bunlar ertesi gün yeniden geliyor; şansa bırakma, çözüm yolunu not et.` });
+    $('#sa-weekly').innerHTML = tips.map((t, i) => `<div class="wk ${t.cls}"><p>${t.html}</p>${t.topic ? `<button class="btn soft sm" data-wk="${i}">Bu konudan ${Math.min(WEEK_TOPIC_MAX, L.filter(q => q.ders === t.topic.ders && q.konu === t.topic.konu).length)} soru çöz</button>` : ''}</div>`).join('');
+    $('#sa-weekly').onclick = (e) => {
+      const b = e.target.closest('[data-wk]'); if (!b) return; const t = tips[+b.dataset.wk].topic;
+      const ids = live().filter(q => q.ders === t.ders && q.konu === t.konu).sort((a, b2) => (b2.lapses || 0) - (a.lapses || 0)).slice(0, WEEK_TOPIC_MAX).map(q => q.id);
+      if (ids.length) startSession(ids);
+    };
+  }
+
+  // ---------------------------------------------------------------------
+  // deneme netleri
+  // ---------------------------------------------------------------------
+  const fmtNet = (n) => Number(n.toFixed(2)).toLocaleString('tr-TR');
+  const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmtNet(Math.abs(n));
+  function examChart(xs, max) {
+    const W = 640, H = 170, L = 52, R = 34, T = 18, B = 26, pts = xs.slice(-12), nets = pts.map(Daily.examTotal);
+    const lo = Math.max(0, Math.floor((Math.min(...nets) - 5) / 10) * 10), hi = Math.min(max, Math.max(lo + 10, Math.ceil((Math.max(...nets) + 5) / 10) * 10));
+    const x = (i) => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1)), y = (v) => H - B - (v - lo) / (hi - lo) * (H - T - B);
+    const grid = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="ex-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="ex-ax">${Math.round(v)}</text>`).join('');
+    const line = pts.length > 1 ? `<polyline class="ex-line" points="${pts.map((e, i) => `${x(i).toFixed(1)},${y(nets[i]).toFixed(1)}`).join(' ')}"/>` : '';
+    const dots = pts.map((e, i) => `<circle cx="${x(i)}" cy="${y(nets[i])}" r="4.5" class="ex-dot"><title>${new Date(e.t).toLocaleDateString('tr-TR')}${e.ad ? ' · ' + esc(e.ad) : ''}: ${fmtNet(nets[i])} net</title></circle>
+      <text x="${x(i)}" y="${y(nets[i]) - 9}" text-anchor="middle" class="ex-val">${fmtNet(nets[i])}</text>
+      <text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="ex-ax">${new Date(e.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</text>`).join('');
+    return `<svg class="ex-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toplam net gidişatı">${grid}${line}${dots}</svg>`;
+  }
+  function renderExams() {
+    const all = Daily.exams(), box = $('#sa-exams');
+    if (!all.length) { box.innerHTML = '<p class="muted">Henüz deneme yok. İlk denemeni girince net grafiğin burada çıkar.</p>'; return; }
+    box.innerHTML = ['TYT', 'AYT'].map(tur => {
+      const xs = all.filter(e => e.tur === tur); if (!xs.length) return '';
+      const secs = Daily.SECTIONS[tur], max = secs.reduce((s, [, , m]) => s + m, 0), last = xs[xs.length - 1], prev = xs[xs.length - 2];
+      const tot = Daily.examTotal(last), avg3 = xs.slice(-3).reduce((s, e) => s + Daily.examTotal(e), 0) / Math.min(3, xs.length);
+      // en çok puan kaybettiğin bölüm: son denemede boş + yanlışın götürdüğü net (soru sayısına göre)
+      const loss = secs.map(([k, l, m]) => ({ l, lost: m - Daily.examNet(last, k), m })).sort((a, b) => b.lost - a.lost)[0];
+      const rows = secs.map(([k, l, m]) => {
+        const n = Daily.examNet(last, k), d = prev ? n - Daily.examNet(prev, k) : null, v = last.s[k];
+        return `<tr><td><b>${l}</b></td><td class="num">${v.d} / ${v.y} / ${m - v.d - v.y}</td><td class="num"><b>${fmtNet(n)}</b> <small class="muted">/ ${m}</small></td><td class="num ${d > 0 ? 'good-text' : d < 0 ? 'bad-text' : ''}">${d == null ? '–' : signed(d)}</td></tr>`;
+      }).join('');
+      const td = prev ? tot - Daily.examTotal(prev) : null;
+      return `<div class="ex-block"><div class="ex-sum"><span class="pill">${tur}${tur === 'AYT' ? ' Sayısal' : ''}</span>
+          <b class="ex-big">${fmtNet(tot)}</b><span class="muted">net (son deneme${td == null ? '' : `, öncekine göre <b class="${td > 0 ? 'good-text' : td < 0 ? 'bad-text' : ''}">${signed(td)}</b>`})</span>
+          ${xs.length >= 3 ? `<span class="muted">· son 3 ortalama ${fmtNet(avg3)}</span>` : ''}</div>
+        ${examChart(xs, max)}
+        <table class="topics ex-table"><thead><tr><th>Bölüm</th><th class="num">D / Y / B</th><th class="num">Net</th><th class="num">Değişim</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="ex-tip">En çok net kaybettiğin yer <b>${loss.l}</b>: ${fmtNet(loss.lost)} net açık (${loss.m} soruda). Yanlışlarını eklerken önce bu bölümün sorularını ekle.</p></div>`;
+    }).join('') + `<details class="ex-all"><summary>Tüm denemeler (${all.length})</summary>${all.slice().reverse().map(e =>
+      `<div class="ex-row"><span>${new Date(e.t).toLocaleDateString('tr-TR')} · ${e.tur}${e.ad ? ' · ' + esc(e.ad) : ''}</span><b>${fmtNet(Daily.examTotal(e))} net</b><button class="btn ghost sm" data-exdel="${esc(e.id)}">Sil</button></div>`).join('')}</details>`;
+  }
+  function openExamForm(tur = 'TYT') {
+    const secs = Daily.SECTIONS[tur], d = new Date(), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    openModal(`<h2>Deneme ekle</h2>
+      <div class="ex-tur"><button type="button" data-t="TYT" class="${tur === 'TYT' ? 'on' : ''}">TYT</button><button type="button" data-t="AYT" class="${tur === 'AYT' ? 'on' : ''}">AYT Sayısal</button></div>
+      <div class="grid-2"><label class="field">Tarih <input type="date" id="ex-date" value="${iso}"></label>
+        <label class="field">Yayın / ad <small>isteğe bağlı</small><input id="ex-ad" maxlength="60" placeholder="ör. Türkiye geneli 3"></label></div>
+      <table class="topics ex-form"><thead><tr><th>Bölüm</th><th class="num">Doğru</th><th class="num">Yanlış</th><th class="num">Net</th></tr></thead>
+        <tbody>${secs.map(([k, l, m]) => `<tr data-k="${k}" data-m="${m}"><td><b>${l}</b><br><small class="muted">${m} soru</small></td>
+          <td class="num"><input type="number" inputmode="numeric" min="0" max="${m}" class="ex-d"></td><td class="num"><input type="number" inputmode="numeric" min="0" max="${m}" class="ex-y"></td><td class="num ex-n">0</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td><b>Toplam</b></td><td></td><td></td><td class="num"><b id="ex-tot">0</b></td></tr></tfoot></table>
+      <div class="actions modal-actions"><button class="btn ghost" data-close>Vazgeç</button><button class="btn primary" id="ex-ok">Kaydet</button></div>`);
+    const read = () => [...$$('.ex-form tbody tr')].map(r => ({ k: r.dataset.k, m: +r.dataset.m, r, d: Math.max(0, parseInt(r.querySelector('.ex-d').value, 10) || 0), y: Math.max(0, parseInt(r.querySelector('.ex-y').value, 10) || 0) }));
+    const upd = () => {
+      let t = 0;
+      read().forEach(v => { const n = v.d - v.y / 4; t += n; v.r.querySelector('.ex-n').textContent = fmtNet(n); v.r.classList.toggle('bad', v.d + v.y > v.m); });
+      $('#ex-tot').textContent = fmtNet(t);
+    };
+    $('.ex-form').addEventListener('input', upd);
+    $$('.ex-tur button').forEach(b => { b.onclick = () => { if (b.dataset.t !== tur) openExamForm(b.dataset.t); }; });
+    $('#ex-ok').onclick = async () => {
+      const v = read(), bad = v.find(x => x.d + x.y > x.m);
+      if (bad) return toast(`${secs.find(s => s[0] === bad.k)[1]}: doğru + yanlış ${bad.m}'i geçemez.`);
+      if (!v.some(x => x.d + x.y > 0)) return toast('En az bir bölümün doğru/yanlışını gir.');
+      const day = $('#ex-date').value, t = day ? new Date(day + 'T12:00').getTime() : Date.now();
+      const prev = Daily.exams().filter(e => e.tur === tur && e.t <= t).pop();
+      const e = await Daily.addExam({ t, tur, ad: $('#ex-ad').value.trim(), s: Object.fromEntries(v.map(x => [x.k, { d: x.d, y: x.y }])) });
+      await markChanged(1);
+      closeModal(); renderStats();
+      const n = Daily.examTotal(e);
+      toast(prev ? `${tur}: ${fmtNet(n)} net (öncekine göre ${signed(n - Daily.examTotal(prev))}).` : `${tur}: ${fmtNet(n)} net kaydedildi.`, 4000);
+    };
+  }
+  $('#ex-add').addEventListener('click', () => openExamForm(Daily.exams().slice(-1)[0]?.tur || 'TYT'));
+  $('#sa-exams').addEventListener('click', async e => {
+    const b = e.target.closest('[data-exdel]'); if (!b) return;
+    if (!confirm('Bu deneme silinsin mi?')) return;
+    await Daily.delExam(b.dataset.exdel); await markChanged(1); renderStats();
+  });
   const fmtDur = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa ${m % 60} dk`; };
   function renderTime() {
     const now = Date.now(), days = [];

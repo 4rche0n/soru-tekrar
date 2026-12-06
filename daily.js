@@ -17,7 +17,29 @@
 
   let X = null;
   let P = { q: 20, c: 30, leech: 5, since: 0 };
-  let G = {}, U = {}, A = {};
+  let G = {}, U = {}, A = {}, E = [];
+
+  // ---------------------------------------------------------------------
+  // deneme netleri: exams = [{ id, t (deneme günü), c (kayıt anı), tur: 'TYT'|'AYT', ad, s: { bölüm: { d, y } } }]
+  // ---------------------------------------------------------------------
+  const SECTIONS = {
+    TYT: [['tr', 'Türkçe', 40], ['sos', 'Sosyal', 20], ['mat', 'Matematik', 40], ['fen', 'Fen', 20]],
+    AYT: [['mat', 'Matematik', 40], ['fiz', 'Fizik', 14], ['kim', 'Kimya', 13], ['bio', 'Biyoloji', 13]]
+  };
+  function cleanExam(e) {
+    e = obj(e); const tur = e.tur === 'AYT' ? 'AYT' : 'TYT', s = {};
+    for (const [k, , max] of SECTIONS[tur]) {
+      const v = obj(obj(e.s)[k]), d = clamp(Math.round(num(v.d, 0)), 0, max), y = clamp(Math.round(num(v.y, 0)), 0, max - d);
+      s[k] = { d, y };
+    }
+    return { id: typeof e.id === 'string' && e.id ? e.id : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: num(e.t, Date.now()), c: num(e.c, num(e.t, Date.now())), tur, ad: typeof e.ad === 'string' ? e.ad.slice(0, 60) : '', s };
+  }
+  const cleanExams = (a) => (Array.isArray(a) ? a.filter(x => x && typeof x === 'object').map(cleanExam) : []);
+  const examNet = (e, k) => { const v = e.s[k]; return v ? v.d - v.y / 4 : 0; };
+  const examTotal = (e) => SECTIONS[e.tur].reduce((t, [k]) => t + examNet(e, k), 0);
+  async function addExam(e) { const x = cleanExam({ ...e, c: Date.now() }); const next = [...E.filter(o => o.id !== x.id), x]; await X.setMeta('exams', next); E = next; return x; }
+  async function delExam(id) { const next = E.filter(o => o.id !== id); await X.setMeta('exams', next); E = next; }
+  const exams = () => E.slice().sort((a, b) => a.t - b.t || a.c - b.c);
 
   function cleanPrefs(p, since) {
     p = obj(p);
@@ -26,6 +48,7 @@
   async function load() {
     P = cleanPrefs(await X.getMeta('goalPrefs', null), dayStart(Date.now()));
     G = obj(await X.getMeta('goals', null)); U = obj(await X.getMeta('usage', null)); A = obj(await X.getMeta('leechAck', null));
+    E = cleanExams(await X.getMeta('exams', null));
   }
   async function init(ctx) {
     X = ctx; await load();
@@ -141,7 +164,7 @@
   // ---------------------------------------------------------------------
   // yedek: dışa aktarma ve birleştirme (geri yükleme app.js'teki tek işlemle yazılır)
   // ---------------------------------------------------------------------
-  const exportData = () => ({ goalPrefs: P, goals: G, usage: U, leechAck: A });
+  const exportData = () => ({ goalPrefs: P, goals: G, usage: U, leechAck: A, exams: E });
   // geri yüklemede yazılacak meta kayıtlarını hazırlar; commit() yazma başarılı olunca bellekteki hali günceller
   function prepareRestore(d) {
     d = obj(d);
@@ -155,10 +178,12 @@
     // bu cihazda henüz hiç plan günü yoksa (yeni kurulum) yedekteki hedef ayarları alınır; yoksa yerel ayar korunur
     const fresh = !Object.keys(G).some(k => k !== dayKey(Date.now()));
     const prefs = fresh && d.goalPrefs ? cleanPrefs({ ...obj(d.goalPrefs), since }, since) : { ...P, since };
+    // denemeler: kimliğe göre birleşir, bu cihazdaki kayıt kalır
+    const have = new Set(E.map(e => e.id)), exs = [...E, ...cleanExams(d.exams).filter(e => !have.has(e.id))];
     hold = true; // birleştirilen değerler yazılana kadar sayaç eski hali kaydetmesin
     return {
-      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }],
-      commit() { G = goals; U = usage; A = ack; P = prefs; hold = false; },
+      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }],
+      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; hold = false; },
       abort() { hold = false; }
     };
   }
@@ -170,20 +195,23 @@
     const usage = {}; for (const [k, u] of Object.entries(U)) if (k === today) usage[k] = u; else if (k in pu) usage[k] = pu[k];
     const ack = {}; for (const [id, at] of Object.entries(A)) if (at > t) ack[id] = at; else if (id in pa) ack[id] = pa[id];
     const prefs = prev.goalPrefs ? cleanPrefs(prev.goalPrefs, P.since) : P;
+    // denemeler: geri yüklemeden önceki liste + geri yüklemeden sonra girilenler
+    const pe = cleanExams(prev.exams), exs = [...pe, ...E.filter(e => e.c > t && !pe.some(p => p.id === e.id))];
     hold = true;
     return {
-      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }],
-      commit() { G = goals; U = usage; A = ack; P = prefs; hold = false; },
+      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }],
+      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; hold = false; },
       abort() { hold = false; }
     };
   }
-  async function wipe() { G = {}; U = {}; A = {}; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
+  async function wipe() { G = {}; U = {}; A = {}; E = []; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
 
   window.Daily = {
     dayStart, dayKey, init, reload: load,
     prefs: () => ({ ...P }), setPrefs, ensureToday, softToday, today: () => G[dayKey(Date.now())] || null,
     streak, markMet, cardsPiling, lastDays,
     failStreak, needsStudy, ackStudy,
-    usageOf, flush, exportData, prepareRestore, prepareUndo, wipe
+    usageOf, flush, exportData, prepareRestore, prepareUndo, wipe,
+    SECTIONS, exams, addExam, delExam, examNet, examTotal
   };
 })();

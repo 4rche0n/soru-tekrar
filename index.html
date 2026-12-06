@@ -336,6 +336,16 @@
   <section id="view-stats" class="view">
     <div class="page-head row-between"><div><p class="eyebrow">İlerleme</p><h1>Analiz</h1></div><label class="field inline-field">Ders <select id="sa-ders"></select></label></div>
     <div id="sa-tiles" class="tiles"></div>
+    <div class="panel yks-only">
+      <h2>Bu hafta ne yapmalı?</h2>
+      <p class="muted">Son iki haftadaki çözümlerinden çıkan somut öneriler.</p>
+      <div id="sa-weekly"></div>
+    </div>
+    <div class="panel yks-only" id="sa-exam-panel">
+      <div class="ex-head"><div><h2>Deneme netlerin</h2><p class="muted">Her denemeden sonra doğru/yanlışlarını gir. Gidişatı, hangi bölümün yükseldiğini ve en çok puan kaybettiğin yeri gösterir.</p></div>
+        <button class="btn primary sm" id="ex-add">Deneme ekle</button></div>
+      <div id="sa-exams"></div>
+    </div>
     <div class="panel">
       <h2>Çalışma süren</h2>
       <p class="muted">Uygulamada ekran açıkken geçen süre. Uzun süre dokunmadığın anlar sayılmaz.</p>
