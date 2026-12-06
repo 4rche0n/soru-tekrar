@@ -245,8 +245,8 @@
             <label class="field yks-only">Sayfa <small>isteğe bağlı</small><input id="ph-page" type="number" inputmode="numeric" min="1" max="9999" placeholder="—"></label>
             <div class="field">Şık sayısı <div class="seg ph-seg" id="ph-ch"><button type="button" data-ch="3">3</button><button type="button" data-ch="4">4</button><button type="button" data-ch="5" class="on">5</button></div></div>
           </div>
-          <div class="field">Senin cevabın <div class="ph-letters" id="ph-mine"></div></div>
-          <div class="field">Doğru cevap <small>cevap anahtarından</small><div class="ph-letters" id="ph-ans"></div></div>
+          <div class="field">Senin cevabın <small>isteğe bağlı</small><div class="ph-letters" id="ph-mine"></div></div>
+          <div class="field">Doğru cevap <small>isteğe bağlı, cevap anahtarından</small><div class="ph-letters" id="ph-ans"></div></div>
           <div id="ph-verdict" class="ph-verdict info"></div>
           <div class="actions">
             <label class="check"><input type="checkbox" id="ph-wrong" checked><span>Yanlış</span></label>
@@ -254,6 +254,7 @@
           </div>
           <div class="actions ph-save-row">
             <button type="button" id="ph-cancel" class="btn ghost">Vazgeç</button>
+            <button type="button" id="ph-more" class="btn soft lg" title="Kaydeder ve aynı fotoğraftan sıradaki soruyu çerçevelemeni sağlar">Kaydet + aynı fotoğraftan bir soru daha</button>
             <button type="button" id="ph-save" class="btn primary lg">Kaydet</button>
           </div>
         </div>

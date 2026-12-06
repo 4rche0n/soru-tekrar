@@ -1,7 +1,7 @@
 /* Günlük plan, seri, gizli süre sayacı ve "konuya dön" sayımı.
    Kayıtlar meta deposunda (şema değişmez):
      goalPrefs: { q, c, leech, since }      günlük soru/kart hedefi, konuya dön sınırı, özelliğin başladığı gün
-     goals:     { "2026-11-28": { q, c, qd, cd, met } }   o günün ilk açılışında sabitlenen hedef (qd/cd: o an sırası gelen)
+     goals:     { "2026-11-28": { q, c, qd, cd, met, soft? } }   o günün ilk açılışında sabitlenen hedef (qd/cd: o an sırası gelen; soft: "zor gün", yarım hedef)
      usage:     { "2026-11-28": { q, c, o } }   uygulamada geçen süre (ms): soru oturumu / kart oturumu / diğer
      leechAck:  { id: t }                       "Çalıştım" denen soru/kart: üst üste sayım bu andan sonra başlar
    Yapılan iş geçmişten sayılır (ayrı sayaç tutulmaz), böylece yedek birleştirmede kendiliğinden doğru kalır. */
@@ -48,6 +48,12 @@
   async function setPrefs(p, a) {
     P = cleanPrefs({ ...P, ...p }, P.since); await X.setMeta('goalPrefs', P);
     const k = dayKey(Date.now()); G[k] = { ...goalFrom(a), met: G[k] && G[k].met };
+    await X.setMeta('goals', G);
+  }
+  // zor gün: bugünün hedefi yarıya iner (seri bozulmasın); günde bir kez
+  async function softToday() {
+    const g = G[dayKey(Date.now())]; if (!g || g.soft) return;
+    g.q = Math.ceil(g.q / 2); g.c = Math.ceil(g.c / 2); g.soft = true;
     await X.setMeta('goals', G);
   }
   const metBy = (g, d) => (!g.q || d.q >= g.q) && (!g.c || d.c >= g.c);
@@ -139,7 +145,7 @@
   // geri yüklemede yazılacak meta kayıtlarını hazırlar; commit() yazma başarılı olunca bellekteki hali günceller
   function prepareRestore(d) {
     d = obj(d);
-    const goals = { ...G }; for (const [k, g] of Object.entries(obj(d.goals))) if (!goals[k] && g && typeof g === 'object') goals[k] = { q: num(g.q, 0), c: num(g.c, 0), qd: num(g.qd, 0), cd: num(g.cd, 0), met: !!g.met };
+    const goals = { ...G }; for (const [k, g] of Object.entries(obj(d.goals))) if (!goals[k] && g && typeof g === 'object') goals[k] = { q: num(g.q, 0), c: num(g.c, 0), qd: num(g.qd, 0), cd: num(g.cd, 0), met: !!g.met, ...(g.soft ? { soft: true } : {}) };
     const usage = {}; for (const k of new Set([...Object.keys(U), ...Object.keys(obj(d.usage))])) {
       const a = usageOf(k), b = obj(obj(d.usage)[k]);
       usage[k] = { q: Math.max(a.q, num(b.q, 0)), c: Math.max(a.c, num(b.c, 0)), o: Math.max(a.o, num(b.o, 0)) };
@@ -175,7 +181,7 @@
 
   window.Daily = {
     dayStart, dayKey, init, reload: load,
-    prefs: () => ({ ...P }), setPrefs, ensureToday, today: () => G[dayKey(Date.now())] || null,
+    prefs: () => ({ ...P }), setPrefs, ensureToday, softToday, today: () => G[dayKey(Date.now())] || null,
     streak, markMet, cardsPiling, lastDays,
     failStreak, needsStudy, ackStudy,
     usageOf, flush, exportData, prepareRestore, prepareUndo, wipe

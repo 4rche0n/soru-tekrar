@@ -75,6 +75,14 @@
   const newLeft = () => Math.max(0, P.newPerDay - newToday());
   const byFilter = () => { const d = $('#cd-ders').value, k = $('#cd-konu').value; return live().filter(c => (!d || c.ders === d) && (!k || c.konu === k)); };
   const deckOrder = (a, b) => (a.deck || '').localeCompare(b.deck || '') || a.ord - b.ord || a.created - b.created;
+  // yeni kartlar desteler arasında sırayla (biri, öbürü…) seçilir; yoksa hep alfabetik ilk desteden gelirdi
+  function pickFresh(list, n) {
+    const by = new Map();
+    for (const c of list.filter(isNew).sort(deckOrder)) { const k = c.deck || ''; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+    const lanes = [...by.values()], out = [];
+    for (let i = 0; out.length < n && lanes.some(l => i < l.length); i++) for (const l of lanes) if (i < l.length && out.length < n) out.push(l[i]);
+    return out;
+  }
 
   async function reload() { C = (await DB.cards.all()).map(normalize); refreshFilters(); renderHome(); X.onChange && X.onChange(); }
   async function save(c) {
@@ -100,7 +108,7 @@
     // vadesi gelen tekrarlar karışık sırada: konular birbirine karışır (karışık tekrar, benzer kavramları ayırt etmeyi çalıştırır)
     const due = pool.filter(c => isDue(c, now));
     for (let i = due.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [due[i], due[j]] = [due[j], due[i]]; }
-    const fresh = pool.filter(isNew).sort(deckOrder).slice(0, newLeft());
+    const fresh = pickFresh(pool, newLeft());
     // yeni kartlar tekrarların arasına serpiştirilir (karışık çalışma)
     const out = [], step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0;
     let j = 0;
@@ -333,8 +341,11 @@
   function planQueue(n) {
     const now = Date.now(), L = live();
     const overdue = (c) => (now - c.f.due) / (Math.max(1, c.f.s || 1) * DAY);
-    const due = L.filter(c => isDue(c, now)).sort((a, b) => b.lapses - a.lapses || overdue(b) - overdue(a)).slice(0, n);
-    const fresh = L.filter(isNew).sort(deckOrder).slice(0, Math.min(newLeft(), n - due.length));
+    // en gecikmişler seçilir, sonra karıştırılır; ilk kart en az unutulanlardan (kolay bir başlangıç)
+    const due = L.filter(c => isDue(c, now)).sort((a, b) => overdue(b) - overdue(a) || b.lapses - a.lapses).slice(0, n);
+    for (let i = due.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [due[i], due[j]] = [due[j], due[i]]; }
+    if (due.length > 1) { const e = due.reduce((m, c, i) => (c.lapses < due[m].lapses ? i : m), 0); [due[0], due[e]] = [due[e], due[0]]; }
+    const fresh = pickFresh(L, Math.min(newLeft(), n - due.length));
     const out = [], step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0;
     let j = 0;
     due.forEach((c, i) => { out.push(c.id); if (step && (i + 1) % step === 0 && j < fresh.length) out.push(fresh[j++].id); });
@@ -461,7 +472,8 @@
     catch (e) { Object.assign(c, before); if (before.rv === undefined) delete c.rv; R.phase = 'back'; X.toast('Kaydedilemedi (' + (e.message || 'depolama hatası') + '). Tekrar dene.', 6000); return; }
     if (!R.again.has(c.id)) R.results.push({ id: c.id, g });
     X.onGraded && X.onGraded();
-    if (g === 1 && wasReview && X.leechWarn) X.leechWarn({ id: c.id, ders: c.ders, konu: c.konu, ref: c.ref, entries: studyEntries(c), kind: 'kart' });
+    // uyarı açıksa sıradaki kart, uyarı kapanınca gelir (süresi uyarıyı okurken akmasın)
+    if (g === 1 && wasReview && X.leechWarn) await X.leechWarn({ id: c.id, ders: c.ders, konu: c.konu, ref: c.ref, entries: studyEntries(c), kind: 'kart' });
     // öğrenme adımındaki kart (dakikalar sonra) aynı oturumda yeniden gelir
     if (c.f.due - now < 30 * MIN) { R.again.add(c.id); R.q.splice(Math.min(R.i + 1 + Math.max(3, Math.round((c.f.due - now) / MIN)), R.q.length), 0, c.id); }
     R.i++; showCard();

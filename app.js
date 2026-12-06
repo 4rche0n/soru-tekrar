@@ -145,6 +145,7 @@
     if (q.no != null && typeof q.no !== 'number') q.no = num(+q.no, null);
     if (q.answer != null && !LETTERS.includes(q.answer)) q.answer = null;
     if (q.myAnswer != null && !LETTERS.includes(q.myAnswer)) q.myAnswer = null;
+    if (q.note != null && (typeof q.note !== 'string' || !q.note.trim())) delete q.note;
     if (q.choices != null && q.choices !== 3 && q.choices !== 4 && q.choices !== 5) q.choices = null;
     if (q.choices === 3 || q.choices === 4) { // 4 şıklı soruda E, 3 şıklıda D ve E olamaz
       const L = LETTERS.slice(0, q.choices);
@@ -181,6 +182,8 @@
   // Zorlandım → aralık yavaş büyür. Rahat → aralık kolaylık katsayısıyla büyür.
   // ---------------------------------------------------------------------
   const dueAfterDays = (now, d) => dayStart(now) + d * DAY;
+  // yeni eklenen sorunun ilk tekrarı ertesi sabah: aynı gün, cevap henüz akıldayken çözmek öğretmiyor
+  const firstDue = (now) => (MODE === 'sinif2' ? now : dueAfterDays(now, 1));
   function nextState(q, g, now = Date.now()) {
     let ivl = q.ivl || 0, ease = q.ease || 2.3, due;
     if (g === 'wrong') { ivl = 0; ease = Math.max(1.3, ease - 0.2); due = now + 10 * MIN; }
@@ -377,10 +380,14 @@
   }
   const todayCounts = (m = dayCounts()) => m.get(dayKey(Date.now())) || { q: 0, c: 0 };
   const streak = (m = dayCounts()) => Daily.streak(m);
-  // planın soru kuyruğu: sırası gelenler, en gecikmiş (aralığına göre) ve en çok yanlış yapılan önce
+  // planın soru kuyruğu: en gecikmiş (aralığına göre) sırası gelenler seçilir, sonra karıştırılır.
+  // İlk soru en az yanlış yapılanlardan: güne en zor sorularla başlamak başlamayı zorlaştırıyor.
   function planQuestions(n) {
     const now = Date.now(), overdue = (q) => (now - (q.due || 0)) / ((q.ivl || 0) * DAY + DAY);
-    return live().filter(isDue).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || overdue(b) - overdue(a)).slice(0, n);
+    const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const out = mix(live().filter(isDue).sort((a, b) => overdue(b) - overdue(a) || (b.lapses || 0) - (a.lapses || 0)).slice(0, n));
+    if (out.length > 1) { const e = out.reduce((m, q, i) => ((q.lapses || 0) < (out[m].lapses || 0) ? i : m), 0); [out[0], out[e]] = [out[e], out[0]]; }
+    return out;
   }
   function planAvail(m) {
     const d = todayCounts(m), ca = window.Cards ? Cards.avail() : { due: 0, avail: 0 }, qDue = live().filter(isDue).length;
@@ -396,8 +403,9 @@
     const met = tot > 0 && qd >= g.q && cd >= g.c, P = Daily.prefs();
     const R = 34, C = 2 * Math.PI * R;
     const qRem = g.q - qd, cRem = g.c - cd;
-    const next = met ? 'Bugünün planı tamam. Yarın görüşürüz.' : !tot ? 'Bugün sırası gelen iş yok. Seri bozulmaz.' :
-      `Sırada: ${qRem > 0 ? `${qRem} soru` : ''}${qRem > 0 && cRem > 0 ? ' · sonra ' : ''}${cRem > 0 ? `${cRem} kart` : ''}`;
+    const next = met ? (g.soft ? 'Zor bir günde bile bitirdin. Yarın görüşürüz.' : 'Bugünün planı tamam. Yarın görüşürüz.') : !tot ? 'Bugün sırası gelen iş yok. Seri bozulmaz.' :
+      `Sırada: ${qRem > 0 ? `${qRem} soru` : ''}${qRem > 0 && cRem > 0 ? ' · sonra ' : ''}${cRem > 0 ? `${cRem} kart` : ''}${g.soft ? ' · bugün yarım hedef' : ''}`;
+    const canSoft = !met && tot > 1 && !g.soft && MODE !== 'sinif2';
     const pile = Daily.cardsPiling() && Cards.newPerDay() > 0;
     box.innerHTML = `
       <div class="plan-head"><div><p class="eyebrow">Bugünün planı</p><h1>${met ? 'Tamamlandı' : 'Bugün'}</h1></div>
@@ -414,6 +422,7 @@
       <div class="plan-actions">
         ${met || !tot ? '' : `<button class="btn primary xl" id="plan-go"><svg><use href="#i-play"/></svg>Bugünün planını başlat</button>`}
         <button class="btn ghost sm" id="plan-set">Hedefi değiştir (${P.q} soru${MODE === 'sinif2' ? '' : ` · ${P.c} kart`})</button>
+        ${canSoft ? `<button class="btn ghost sm" id="plan-soft" title="Kulak çınlaması ya da odak kötüyse: bugünün hedefi yarıya iner, seri bozulmaz">Zor gün: yarım hedef</button>` : ''}
       </div>`;
     box.classList.remove('hidden');
   }
@@ -448,6 +457,11 @@
   $('#plan').addEventListener('click', async e => {
     if (e.target.closest('#plan-go')) planStart();
     else if (e.target.closest('#plan-set')) openGoalSettings();
+    else if (e.target.closest('#plan-soft')) {
+      await Daily.softToday(); renderPlan();
+      toast('Bugün yarım hedef. Az ama yaptın sayılır; seri bozulmaz.', 3500);
+      afterGraded().catch(() => {});
+    }
     else if (e.target.closest('#plan-lessnew')) {
       const cur = Cards.newPerDay(), n = [0, 10, 15, 20, 30, 50].filter(x => x < cur).pop() ?? 0;
       await Cards.setNewPerDay(n); toast(`Günlük yeni kart: ${n}.`); renderPlan();
@@ -458,9 +472,17 @@
     const m = dayCounts();
     if (await Daily.markMet(todayCounts(m))) toast(`Bugünün planı tamam. Seri ${streak(m)} gün.`, 4000);
   }
-  // konuya dön uyarısı: üst üste birkaç tekrarda bilinemeyen soru/kart
+  // açık pencere kapanınca çözülür (ne ile kapandığından bağımsız)
+  function modalClosed() {
+    return new Promise(res => {
+      const m = $('#modal'); if (m.classList.contains('hidden')) return res();
+      const ob = new MutationObserver(() => { if (m.classList.contains('hidden')) { ob.disconnect(); res(); } });
+      ob.observe(m, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+  // konuya dön uyarısı: üst üste birkaç tekrarda bilinemeyen soru/kart. Uyarı kapanınca çözülür.
   function leechWarn(it) {
-    if (!Daily.needsStudy(it.id, it.entries)) return;
+    if (!Daily.needsStudy(it.id, it.entries)) return Promise.resolve();
     const n = Daily.failStreak(it.id, it.entries);
     openModal(`<h2 class="bad-text">Konuya geri dön</h2>
       <p>Bu ${it.kind === 'kart' ? 'kartı' : 'soruyu'} <b>${n} kez üst üste</b> bilemedin. Tekrar etmek yetmiyor; konuyu kitaptan yeniden çalışman gerekiyor.</p>
@@ -468,6 +490,7 @@
       <div class="actions modal-actions"><button class="btn ghost" id="lw-later">Sonra hatırlat</button><button class="btn primary" id="lw-ok">Çalıştım, devam</button></div>`);
     $('#lw-later').onclick = closeModal;
     $('#lw-ok').onclick = async () => { await Daily.ackStudy(it.id); closeModal(); };
+    return modalClosed();
   }
   const qStudyEntries = (q) => q.history.filter(h => !h.rq && h.t > (q.resetAt || 0)).map(h => ({ t: h.t, fail: !h.ok }));
   function updateHome() {
@@ -483,7 +506,8 @@
     ban.classList.toggle('hidden', !need);
     if (need) ban.innerHTML = `<span>${BACKUP.last ? `Son yedeğin ${Math.floor(age / DAY)} gün önce alındı` : 'Henüz hiç yedek almadın'} · ${BACKUP.changes} değişiklik yedekte değil.</span><button class="btn primary" id="ban-go">Şimdi yedek al</button>`;
   }
-  $('#backup-banner').addEventListener('click', e => { if (e.target.closest('#ban-go')) exportBackup(); });
+  // iPad'de "Dosyalar'a kaydet" düğmesi Yedek sekmesinde çıkar: önce oraya geç
+  $('#backup-banner').addEventListener('click', e => { if (e.target.closest('#ban-go')) { show('backup'); exportBackup(); } });
   $('#st-today').addEventListener('click', e => { if (e.target.closest('[data-go=cards]')) show('cards'); });
   $('#st-ders').addEventListener('change', () => { refreshKonu('#st-ders', '#st-konu'); updateStudyCount(); });
   $('#st-konu').addEventListener('change', updateStudyCount);
@@ -585,6 +609,10 @@
       gr.innerHTML = MODE === 'sinif2' ? '' : `<div class="q">Neden yanlış yaptın? (isteğe bağlı)</div><div class="reasons">${REASONS.map(r => `<button data-r="${r.id}">${r.label}</button>`).join('')}</div>`;
       $('#run-next').classList.remove('hidden');
     }
+    // çözüm notu: cevaptan sonra görünür (önce kendin hatırlamaya çalış), istersen yazar/düzeltirsin
+    if (MODE !== 'sinif2') gr.insertAdjacentHTML('beforeend', `<div class="qnote">${q.note ? `<div class="qnote-show"><b>Notun:</b> ${esc(q.note)}</div>` : ''}
+      <details><summary>${q.note ? 'Notu düzenle' : 'Çözüm notu ekle'}</summary>
+      <textarea id="run-note" rows="2" maxlength="400" placeholder="Kilit nokta ya da yaptığın hata, tek cümle. Bir dahaki tekrarda cevaptan sonra görünür.">${esc(q.note || '')}</textarea></details></div>`);
     gr.className = 'grade';
   }
   $('#run-grade').addEventListener('click', e => {
@@ -598,7 +626,9 @@
     S.phase = 'saving';
     const q = S.cur, now = Date.now(), first = !S.seen.has(q.id);
     // kayıt başarısız olursa bellekteki soru eski haline döner ve kullanıcı yeniden deneyebilir
-    const before = { history: q.history.slice(), ivl: q.ivl, ease: q.ease, due: q.due, reps: q.reps, last: q.last, lapses: q.lapses, updated: q.updated, rv: q.rv };
+    const before = { history: q.history.slice(), ivl: q.ivl, ease: q.ease, due: q.due, reps: q.reps, last: q.last, lapses: q.lapses, updated: q.updated, rv: q.rv, note: q.note };
+    const nEl = $('#run-note'), note = nEl ? nEl.value.trim() : null;
+    if (note !== null && note !== (q.note || '')) { if (note) q.note = note; else delete q.note; }
     const entry = { t: now, c: S.choice, ok: S.ok, ms: S.ms, g };
     if (S.reason) entry.r = S.reason;
     if (!first) entry.rq = true; // aynı oturumdaki tekrar denemesi: istatistikte ayrı tutulur
@@ -606,7 +636,7 @@
     if (first) applyGrade(q, g, now);
     try { await saveQ(q); }
     catch (e) {
-      console.error(e); Object.assign(q, before); if (before.rv === undefined) delete q.rv;
+      console.error(e); Object.assign(q, before); if (before.rv === undefined) delete q.rv; if (before.note === undefined) delete q.note;
       S.phase = 'grade';
       toast('Kaydedilemedi (' + (e.message || 'depolama hatası') + '). Tekrar dene; sorun sürerse Yedek sekmesinden yer durumuna bak.', 6000);
       return;
@@ -614,7 +644,8 @@
     S.seen.add(q.id);
     if (first) S.results.push({ id: q.id, ok: S.ok, ms: S.ms, g, r: S.reason });
     afterGraded().catch(e => console.error(e));
-    if (first && !S.ok) leechWarn({ id: q.id, ders: q.ders, konu: q.konu, ref: `${q.kaynak ? q.kaynak + ' · ' : ''}${qLabel(q)}`, entries: qStudyEntries(q), kind: 'soru' });
+    // uyarı açıksa sıradaki soru (ve süresi) uyarı kapanınca başlar
+    if (first && !S.ok) await leechWarn({ id: q.id, ders: q.ders, konu: q.konu, ref: `${q.kaynak ? q.kaynak + ' · ' : ''}${qLabel(q)}`, entries: qStudyEntries(q), kind: 'soru' });
     // yanlışsa aynı oturumda birkaç soru sonra yeniden sor
     if (!S.ok && !S.requeued.has(q.id)) { S.requeued.add(q.id); S.queue.splice(Math.min(S.i + 4, S.queue.length), 0, q.id); }
     S.i++; next();
@@ -958,7 +989,7 @@
         const base = { id: i.id, bookId: i.bookId, bookPage: i.bookPage, ders: i.ders, kaynak: i.kaynak, konu: i.konu, test: i.test, printed: i.printed, no: i.no, page: i.page, file: i.file,
           answer: i.answer || (old && old.answer) || null, wrong: i.wrong, star: i.star, hasImg: true,
           crop: i.regen.fromBook ? { bookId: i.bookId, page: i.regen.page, box: i.regen.box } : null, updated: now, deleted: null, rv: null };
-        const q = old ? { ...old, ...base, wrong: old.wrong || i.wrong, star: old.star || i.star } : normalizeQ({ ...base, ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now, history: [], created: now });
+        const q = old ? { ...old, ...base, wrong: old.wrong || i.wrong, star: old.star || i.star } : normalizeQ({ ...base, ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: firstDue(now), history: [], created: now });
         return { q, blob: DB.dataURLToBlob(i.img) };
       });
       await DB.saveQuestions(out);
@@ -1105,7 +1136,8 @@
       ? { wrong: false, cls: 'ok', text: 'Doğru yapmışsın. Yine de tekrar listesine eklenir; önemliyse yıldızla.' }
       : { wrong: true, cls: 'bad', text: `Yanlış: senin cevabın ${PH.mine}, doğrusu ${PH.ans}.` };
     if (PH.mine && !PH.ans) return { wrong: true, cls: 'info', text: 'Doğru cevabı girmezsen soru yanlış olarak eklenir; cevap ilk tekrarında sorulur.' };
-    return { wrong: true, cls: 'info', text: 'Kendi cevabını seç; boş bıraktıysan "Boş"a dokun.' };
+    if (PH.ans) return { wrong: true, cls: 'info', text: 'Kendi cevabını seçmezsen yanlış olarak eklenir.' };
+    return { wrong: true, cls: 'info', text: 'İkisi de isteğe bağlı. Boş geçersen yanlış olarak eklenir, doğru cevap ilk tekrarında sorulur.' };
   }
   function phRender() {
     const L = LETTERS.slice(0, PH.ch);
@@ -1139,21 +1171,21 @@
     if (PH.out && !confirm('Bu soru kaydedilmeden silinsin mi?')) return;
     phReset(true);
   });
-  $('#ph-save').addEventListener('click', async () => {
+  // more: kaydettikten sonra aynı fotoğraftan bir soru daha kes (aynı sayfada birkaç yanlış varsa)
+  async function phSave(more) {
     if (PH.busy) return;
     const ders = pickerValue('ph-ders'), konu = pickerValue('ph-konu'), kaynak = pickerValue('ph-kaynak');
     if (!PH.out) return toast('Önce fotoğraf çek ya da seç.');
     if (!ders) return toast('Ders seç.');
     if (!konu) return toast('Konu seç.');
-    if (PH.mine === undefined) return toast('Kendi cevabını seç (boş bıraktıysan "Boş").');
     const no = parseInt($('#ph-no').value, 10), pg = parseInt($('#ph-page').value, 10);
-    const btn = $('#ph-save'); PH.busy = true; btn.disabled = true;
+    const btns = [$('#ph-save'), $('#ph-more')]; PH.busy = true; btns.forEach(b => { b.disabled = true; });
     try {
       const now = Date.now(), id = `foto|${now.toString(36)}|${Math.random().toString(36).slice(2, 8)}`;
       const q = normalizeQ({
         id, source: 'foto', ders, kaynak, konu, test: null, no: no > 0 ? no : null, printed: pg > 0 ? pg : null, page: null, file: null, bookId: null, crop: null,
         answer: PH.ans || null, myAnswer: PH.mine || null, choices: PH.ch, wrong: $('#ph-wrong').checked, star: $('#ph-star').checked, hasImg: true,
-        ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now, history: [], created: now, updated: now, deleted: null
+        ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: firstDue(now), history: [], created: now, updated: now, deleted: null
       });
       try { await DB.saveQuestions([{ q, blob: PH.out }]); } // soru + resim tek işlemde: ya ikisi de yazılır ya hiçbiri
       catch (e) {
@@ -1162,13 +1194,28 @@
       }
       // kayıt kesinleşti: form hemen temizlenir (sonraki adımlar başarısız olsa da aynı soru ikinci kez kaydedilmesin)
       PH.last = { ders, kaynak, konu };
-      phReset(true);
-      toast('Soru kaydedildi. Sıradakini çekebilirsin.', 3000);
       for (const step of [() => markChanged(1), () => DB.setMeta('photoLast', PH.last), reload]) {
         try { await step(); } catch (e) { console.warn('Kayıt sonrası adım başarısız', e); }
       }
-    } finally { PH.busy = false; btn.disabled = false; }
-  });
+      if (more && PH.work) {
+        // fotoğraf kalır; cevaplar ve kesim temizlenir, soru no bir artar, çerçeve yeniden açılır
+        if (PH.url) URL.revokeObjectURL(PH.url);
+        Object.assign(PH, { out: null, url: '', mine: undefined, ans: null, wrongTouched: false });
+        $('#ph-img').removeAttribute('src'); $('#ph-star').checked = false; $('#ph-no').value = no > 0 ? String(no + 1) : '';
+        phRender();
+        toast('Kaydedildi. Şimdi aynı fotoğraftaki sıradaki soruyu çerçevele.', 3000);
+        let ok = false;
+        try { ok = await phCrop(); } catch (e) { toast(e.message, 5000); }
+        if (!ok) phReset(true);
+        else $('#ph-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        phReset(true);
+        toast('Soru kaydedildi. Sıradakini çekebilirsin.', 3000);
+      }
+    } finally { PH.busy = false; btns.forEach(b => { b.disabled = false; }); }
+  }
+  $('#ph-save').addEventListener('click', () => phSave(false));
+  $('#ph-more').addEventListener('click', () => phSave(true));
 
   // =====================================================================
   // SORULAR
@@ -1257,6 +1304,7 @@
         <label class="inline"><input type="checkbox" id="md-star" ${q.star ? 'checked' : ''}> Yıldızlı</label>
       </div>
       ${q.source === 'foto' ? `<p class="muted small">Fotoğrafla eklendi${q.created ? ' · ' + new Date(q.created).toLocaleDateString('tr-TR') : ''} · ilk cevabın: <b>${q.myAnswer ? esc(q.myAnswer) : 'boş'}</b></p>` : ''}
+      <label class="field">Çözüm notu <small>isteğe bağlı, tekrarda cevaptan sonra görünür</small><textarea id="md-note" rows="2" maxlength="400">${esc(q.note || '')}</textarea></label>
       <p class="muted">${s.tries} deneme · ${s.wrong} yanlış · ort. süre ${fmtSec(s.avgMs)} · aralık ${q.ivl || 0} gün · kolaylık ${(q.ease || 2.3).toFixed(2)} · sıradaki tekrar ${isDue(q) ? 'şimdi' : new Date(q.due).toLocaleDateString('tr-TR')}</p>
       <details><summary>Çözüm geçmişi</summary><div class="hist">${hist}</div></details>
       <div class="row between" style="margin-top:12px">
@@ -1274,6 +1322,7 @@
       const ch = +$('#md-ch').value, ans = $('#md-ans').value || null;
       if (ans && !LETTERS.slice(0, ch).includes(ans)) return toast(`${ch} şıklı soruda doğru cevap ${ans} olamaz.`);
       q.answer = ans; q.wrong = $('#md-wrong').checked; q.star = $('#md-star').checked;
+      const nt = $('#md-note').value.trim(); if (nt) q.note = nt; else delete q.note;
       if (ch !== 5 || q.choices != null) q.choices = ch;
       if (q.myAnswer && !LETTERS.slice(0, ch).includes(q.myAnswer)) q.myAnswer = null;
       await saveQ(q); closeModal(); await reload(); renderList(true); toast('Kaydedildi.');
@@ -1477,7 +1526,7 @@
   $('#bk-export').addEventListener('click', exportBackup);
 
   // Birleştirme: çözüm geçmişleri birleşir; bilgi alanlarında en son düzenlenen, tekrar durumunda en son çözülen kazanır.
-  const META_KEYS = ['ders', 'kaynak', 'konu', 'answer', 'myAnswer', 'choices', 'source', 'wrong', 'star', 'deleted', 'crop', 'test', 'printed', 'no', 'bookId', 'bookPage', 'page', 'file', 'created', 'updated'];
+  const META_KEYS = ['ders', 'kaynak', 'konu', 'answer', 'myAnswer', 'choices', 'source', 'wrong', 'star', 'deleted', 'crop', 'test', 'printed', 'no', 'bookId', 'bookPage', 'page', 'file', 'note', 'created', 'updated'];
   const SRS_KEYS = ['ivl', 'ease', 'due', 'lapses', 'reps', 'last'];
   // "Geçmişi sıfırla" zamanı (resetAt) birleştirmede korunur: sıfırlamadan önceki geçmiş eski bir yedekten geri gelmez
   const lastT = (q) => Math.max(q.last || 0, q.resetAt || 0, ...(q.history || []).map(h => h.t));
