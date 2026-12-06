@@ -76,9 +76,11 @@
       const blob = await getBlob(s.file); if (!blob) throw new Error('Resim bulunamadı: ' + s.file);
       if (old) { old.answer = s.answer; old.pkVer = pk.ver || 1; old.updated = Date.now(); delete old.rv; items.push({ q: old, blob }); fixed++; }
       else {
-        items.push({ blob, q: normalizeQ({ id, source: 'paket', ders: pk.ders || 'BİLSEM', kaynak: pk.kaynak || '', konu: s.konu || 'Diğer', test: null, no: s.no ?? null, printed: null, page: null, file: null, bookId: null, crop: null,
+        const q = normalizeQ({ id, source: 'paket', ders: pk.ders || 'BİLSEM', kaynak: pk.kaynak || '', konu: s.konu || 'Diğer', test: pk.banka ? (s.test ?? null) : null, no: s.no ?? null, printed: null, page: null, file: null, bookId: null, crop: null,
           answer: s.answer || null, myAnswer: null, choices: pk.choices || 4, pkVer: pk.ver || 1, wrong: false, star: false, hasImg: true,
-          ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: now + i, history: [], created: now + i, updated: now + i, deleted: null }) });
+          ivl: 0, ease: 2.3, lapses: 0, reps: 0, due: pk.banka ? BANK_DUE : now + i, history: [], created: now + i, updated: now + i, deleted: null });
+        if (pk.banka) q.bank = true; // soru bankası: çözülene kadar tekrar planına girmez
+        items.push({ blob, q });
         added++;
       }
       if (onStep) onStep(items.length);
@@ -121,6 +123,66 @@
       } catch (e) { console.warn('paket eşitlenemedi', pid, e); }
     }
   }
+  // ---------------------------------------------------------------------
+  // Soru bankası: kitaplardan kesilmiş paketler gizli GitHub deposunda; kişisel erişim anahtarıyla çekilir
+  // ---------------------------------------------------------------------
+  const BANK_REPO = '4rche0n/soru-bankasi', BANK_DUE = 8.64e15, BANK_SESSION = 20;
+  const BANK = { token: '' };
+  const bankQs = () => Q.filter(q => q.bank && !q.deleted);
+  const normKonu = (s) => String(s || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g, '');
+  async function bankFetch(path) {
+    const url = `https://api.github.com/repos/${BANK_REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+    let r;
+    try { r = await fetch(url, { headers: { Authorization: `Bearer ${BANK.token}`, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }); }
+    catch (e) { throw new Error('İnternete bağlanılamadı.'); }
+    if (r.status === 401 || r.status === 403) throw new Error('Erişim anahtarı geçersiz ya da süresi dolmuş.');
+    if (!r.ok) throw new Error('Bulunamadı: ' + path);
+    return r;
+  }
+  async function renderBank() {
+    const el = $('#bank-list'); if (!el || MODE === 'sinif2') return;
+    if (!BANK.token) {
+      el.innerHTML = `<p class="muted small">Bir kez erişim anahtarını gir (GitHub › Settings › Developer settings › Fine-grained tokens; yalnız <b>soru-bankasi</b> deposu, Contents: Read-only). Anahtar yalnız bu iPad'de saklanır.</p>
+        <div class="bank-key"><input id="bank-token" type="password" autocomplete="off" placeholder="github_pat_…"><button class="btn primary" id="bank-save">Kaydet</button></div>`;
+      return;
+    }
+    el.innerHTML = '<p class="muted small">Liste yükleniyor…</p>';
+    let list;
+    try { list = await (await bankFetch('paketler/index.json')).json(); }
+    catch (e) { el.innerHTML = `<p class="bad-text small">${esc(e.message)}</p><button class="btn ghost sm" id="bank-forget">Anahtarı değiştir</button>`; return; }
+    const ders = [...new Set(list.map(p => p.ders))].sort(trSort);
+    el.innerHTML = ders.map(d => `<h3 class="bank-ders">${esc(d)}</h3>` + list.filter(p => p.ders === d).map(p => {
+      const mine = Q.filter(q => q.id.startsWith(`paket|${p.id}|`)), fresh = mine.filter(q => q.bank && !q.deleted && !q.history.length).length;
+      return `<div class="pk-row"><div><b>${esc(p.konu || p.ad)}</b><div class="muted small">${esc(p.kaynak || '')} · ${p.adet} soru${mine.length ? ` · ${fresh} çözülmemiş` : ''}</div></div>
+        <div class="row">${mine.length < p.adet ? `<button class="btn ${mine.length ? 'soft' : 'primary'} sm" data-bank-add="${esc(p.id)}">${mine.length ? 'Kalanları indir' : 'İndir'}</button>` : ''}
+        ${fresh ? `<button class="btn primary sm" data-bank-go="${esc(p.id)}">Çöz</button>` : ''}</div></div>`;
+    }).join('')).join('') + `<p class="muted small" style="margin-top:12px">Doğru çözdüğün soru bankada kalır. Yanlış yaptığın ya da tahminle bildiğin soru tekrar listesine geçer. <button class="btn ghost sm" id="bank-forget">Anahtarı değiştir</button></p>`;
+  }
+  async function bankAdd(pid, btn) {
+    btn.disabled = true; btn.textContent = 'İndiriliyor…';
+    try {
+      const pk = await (await bankFetch(`paketler/${pid}/paket.json`)).json(); pk.banka = true;
+      const r = await installPack(pk, async f => (await bankFetch(`paketler/${pk.id}/${f}`)).blob(), n => { btn.textContent = `İndiriliyor… ${n}`; });
+      toast(r.added ? `${r.added} soru indirildi. "Çöz"e dokunarak başlayabilirsin.` : 'Bu sorular zaten var.');
+    } catch (e) { console.error(e); toast('İndirilemedi: ' + e.message, 5000); }
+    renderBank();
+  }
+  function bankStart(qs) {
+    const ids = qs.filter(q => !q.history.length).sort((a, b) => (a.test ?? 0) - (b.test ?? 0) || (a.no ?? 0) - (b.no ?? 0)).slice(0, BANK_SESSION).map(q => q.id);
+    if (!ids.length) return toast('Bu konuda çözülmemiş soru kalmadı.');
+    startSession(ids);
+  }
+  document.addEventListener('click', async e => {
+    const add = e.target.closest('[data-bank-add]'); if (add && !add.disabled) return bankAdd(add.dataset.bankAdd, add);
+    const go = e.target.closest('[data-bank-go]'); if (go) return bankStart(bankQs().filter(q => q.id.startsWith(`paket|${go.dataset.bankGo}|`)));
+    if (e.target.closest('#bank-save')) {
+      const t = $('#bank-token').value.trim(); if (!t) return toast('Anahtarı yapıştır.');
+      BANK.token = t; await DB.setMeta('bankToken', t); renderBank();
+    } else if (e.target.closest('#bank-forget')) {
+      if (!confirm('Kayıtlı erişim anahtarı silinsin mi? İndirilmiş sorular kalır.')) return;
+      BANK.token = ''; await DB.setMeta('bankToken', ''); renderBank();
+    }
+  });
   document.addEventListener('change', e => { if (e.target.id === 'pk-file' && e.target.files[0]) { addPackFile(e.target.files[0]); e.target.value = ''; } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b && !b.disabled) addPack(b.dataset.pk, b); });
   function renderModeBox() {
@@ -129,7 +191,8 @@
       <div class="actions"><button class="btn soft" id="mode-switch">${MODE === 'sinif2' ? 'Lise (YKS) moduna geç' : 'İlkokul 2. sınıf moduna geç'}</button></div>`;
     $('#mode-switch').onclick = async () => { if (!confirm('Mod değiştirilsin mi?')) return; await setMode(MODE === 'sinif2' ? 'yks' : 'sinif2'); toast('Mod değişti.'); };
   }
-  const live = () => Q.filter(q => !q.deleted);
+  // soru bankasındaki (henüz tekrar listesine geçmemiş) sorular tekrar, analiz ve listelere girmez
+  const live = () => Q.filter(q => !q.deleted && !q.bank);
 
   async function reload() { Q = await DB.all(); Q.forEach(normalizeQ); refreshFilters(); updateHome(); }
   // Kayıt biçimini her zaman güvenli hale getirir (eski sürümler, bozuk ya da elle düzenlenmiş yedekler):
@@ -240,7 +303,7 @@
     if (view === 'stats') renderStats();
     if (view === 'study') { updateStudyCount(); updateHome(); }
     if (view === 'backup') { renderBackup(); renderModeBox(); }
-    if (view === 'import') renderPacks();
+    if (view === 'import') { renderPacks(); renderBank(); }
     if (view === 'cards' && window.Cards) Cards.renderHome();
     window.scrollTo({ top: 0 });
   }
@@ -376,7 +439,7 @@
   // gün gün çalışılan farklı soru ve kart sayısı (oturum içi ikinci denemeler sayılmaz)
   function dayCounts() {
     const m = new Map(), add = (k, f, id) => { let d = m.get(k); if (!d) m.set(k, d = { q: 0, c: 0, qs: new Set(), cs: new Set() }); if (!d[f + 's'].has(id)) { d[f + 's'].add(id); d[f]++; } };
-    for (const q of Q) for (const h of q.history) if (!h.rq) add(dayKey(h.t), 'q', q.id);
+    for (const q of Q) if (!q.bank) for (const h of q.history) if (!h.rq) add(dayKey(h.t), 'q', q.id);
     if (window.Cards) for (const c of Cards.all()) for (const h of c.history) add(dayKey(h.t), 'c', c.id);
     return m;
   }
@@ -638,9 +701,16 @@
     if (!first) entry.rq = true; // aynı oturumdaki tekrar denemesi: istatistikte ayrı tutulur
     q.history.push(entry);
     if (first) applyGrade(q, g, now);
+    // soru bankası: yanlış ya da tahminle doğruysa tekrar listesine geçer; emin doğruysa bankada kalır
+    const wasBank = !!q.bank, wasWrong = q.wrong;
+    if (first && q.bank) {
+      if (!S.ok || g === 'guess') { delete q.bank; if (!S.ok) q.wrong = true; }
+      else q.due = BANK_DUE;
+    }
     try { await saveQ(q); }
     catch (e) {
       console.error(e); Object.assign(q, before); if (before.rv === undefined) delete q.rv; if (before.note === undefined) delete q.note;
+      if (wasBank) q.bank = true; q.wrong = wasWrong;
       S.phase = 'grade';
       toast('Kaydedilemedi (' + (e.message || 'depolama hatası') + '). Tekrar dene; sorun sürerse Yedek sekmesinden yer durumuna bak.', 6000);
       return;
@@ -1462,7 +1532,9 @@
     $('#sa-weekly').innerHTML = tips.map((t, i) => `<div class="wk ${t.cls}"><p>${t.html}</p>${t.topic ? `<button class="btn soft sm" data-wk="${i}">Bu konudan ${Math.min(WEEK_TOPIC_MAX, L.filter(q => q.ders === t.topic.ders && q.konu === t.topic.konu).length)} soru çöz</button>` : ''}</div>`).join('');
     $('#sa-weekly').onclick = (e) => {
       const b = e.target.closest('[data-wk]'); if (!b) return; const t = tips[+b.dataset.wk].topic;
-      const ids = live().filter(q => q.ders === t.ders && q.konu === t.konu).sort((a, b2) => (b2.lapses || 0) - (a.lapses || 0)).slice(0, WEEK_TOPIC_MAX).map(q => q.id);
+      // kendi soruların + soru bankasından aynı konudan hiç görmediğin birkaç soru (ezberi değil yöntemi ölçer)
+      const fresh = bankQs().filter(q => !q.history.length && q.ders === t.ders && normKonu(q.konu) === normKonu(t.konu)).slice(0, 5).map(q => q.id);
+      const ids = [...live().filter(q => q.ders === t.ders && q.konu === t.konu).sort((a, b2) => (b2.lapses || 0) - (a.lapses || 0)).slice(0, WEEK_TOPIC_MAX - fresh.length).map(q => q.id), ...fresh];
       if (ids.length) startSession(ids);
     };
   }
@@ -1607,7 +1679,8 @@
   }
 
   async function buildBackup(onProgress) {
-    const qs = await DB.all(), books = (await DB.books.all()).map(b => ({ ...b, hasFile: false }));
+    // hiç çözülmemiş soru bankası soruları yedeğe girmez (depodan yeniden indirilebilir; yedek küçük kalsın)
+    const qs = (await DB.all()).filter(q => !(q.bank && !(q.history || []).length)), books = (await DB.books.all()).map(b => ({ ...b, hasFile: false }));
     const keys = new Set(await DB.images.keys());
     const entries = [], imgMap = {};
     let n = 0;
@@ -1847,6 +1920,7 @@
       if (p) PREFS = { fav: { ...PREFS.fav, ...p.fav }, recent: { ...PREFS.recent, ...p.recent }, custom: { ders: p.custom?.ders || [], konu: p.custom?.konu || {}, kaynak: p.custom?.kaynak || {} } };
       BACKUP = await DB.getMeta('backup', BACKUP);
       const pl = await DB.getMeta('photoLast', null); if (pl && typeof pl === 'object') PH.last = pl;
+      const bt = await DB.getMeta('bankToken', ''); if (typeof bt === 'string') BANK.token = bt;
       Q = await DB.all(); await purgeTrash();
       // mod: kayıtlı değilse, veri olan cihaz (lise kullanıcısı) sessizce YKS'de kalır; boş cihazda sorulur
       const savedMode = await DB.getMeta('mode', null);

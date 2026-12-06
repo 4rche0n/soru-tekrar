@@ -451,6 +451,11 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--r
 .grade-btns.three { grid-template-columns: repeat(3, 1fr); }
 .grade-btns .guess:hover, .grade-btns .guess.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
 .good-text { color: var(--good); }
+/* soru bankası */
+.bank-key { display: flex; gap: 8px; margin-top: 8px; }
+.bank-key input { flex: 1; height: 44px; padding: 0 12px; font: inherit; border-radius: 10px; border: 1.5px solid var(--line-2); background: var(--surface); color: inherit; }
+.bank-ders { margin: 16px 0 4px; font-size: 15px; color: var(--muted); }
+#bank-list .row { gap: 6px; flex-wrap: nowrap; }
 /* haftalık öneriler */
 .wk { padding: 12px 14px; border-radius: var(--r-sm); margin-top: 10px; border-left: 4px solid var(--blue); background: var(--blue-soft); }
 .wk.bad { border-left-color: var(--bad); background: var(--bad-soft); }
