@@ -278,8 +278,8 @@ table.topics td.num, table.topics th.num { text-align: right; }
 .picker .ph { color: var(--muted); font-weight: 450; }
 .picker::after { content: ""; width: 12px; height: 8px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235a686d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat center; }
 .picker span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sheet h3 { margin-bottom: 10px; }
-.sheet .search { margin-bottom: 12px; }
+.pick-sheet h3 { margin-bottom: 10px; }
+.pick-sheet .search { margin-bottom: 12px; }
 .sheet-sec { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 4px 6px; }
 .opt-list { display: flex; flex-direction: column; gap: 2px; }
 .opt { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 6px 0 14px; border-radius: 12px; cursor: pointer; font-size: 15px; font-weight: 500; }

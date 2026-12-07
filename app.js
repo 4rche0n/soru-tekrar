@@ -364,11 +364,11 @@
   }
   function openPicker({ kind, ders, current, onPick }) {
     const title = { ders: 'Ders seç', konu: `Konu seç${ders ? ' · ' + ders : ''}`, kaynak: `Kaynak seç${ders ? ' · ' + ders : ''}` }[kind];
-    openModal(`<div class="sheet"><div class="row between"><h3>${esc(title)}</h3><button data-close>Kapat</button></div>
-      <span class="search"><svg><use href="#i-search"/></svg><input id="pk-q" type="search" placeholder="Ara ya da yeni ekle…" autocomplete="off"></span>
-      <div id="pk-list"></div></div>`, 'narrow');
+    openModal(`<div class="pick-sheet"><div class="row between"><h3>${esc(title)}</h3><button data-close>Kapat</button></div>
+      <span class="search"><svg><use href="#i-search"/></svg><input id="pkr-q" type="search" placeholder="Ara ya da yeni ekle…" autocomplete="off"></span>
+      <div id="pkr-list"></div></div>`, 'narrow');
     const render = () => {
-      const all = optionsFor(kind, ders), q = lower($('#pk-q').value.trim());
+      const all = optionsFor(kind, ders), q = lower($('#pkr-q').value.trim());
       const favs = PREFS.fav[kind].filter(k => kind !== 'konu' || k.startsWith(ders + '::')).map(k => kind === 'konu' ? k.split('::')[1] : k).filter(v => all.includes(v) || kind !== 'konu');
       const recents = PREFS.recent[kind].filter(k => kind !== 'konu' || k.startsWith(ders + '::')).map(k => kind === 'konu' ? k.split('::')[1] : k).filter(v => !favs.includes(v));
       const match = (v) => !q || lower(v).includes(q);
@@ -379,19 +379,19 @@
       if (F.length) html += `<div class="sheet-sec">Favoriler</div><div class="opt-list">${F.map(row).join('')}</div>`;
       if (R.length) html += `<div class="sheet-sec">Son kullanılanlar</div><div class="opt-list">${R.map(row).join('')}</div>`;
       if (A.length) html += `<div class="sheet-sec">${F.length || R.length ? 'Tümü' : 'Seçenekler'}</div><div class="opt-list">${A.map(row).join('')}</div>`;
-      const typed = $('#pk-q').value.trim();
+      const typed = $('#pkr-q').value.trim();
       if (typed && !all.some(v => lower(v) === lower(typed))) html += `<div class="opt-list"><div class="opt add" data-add="1"><span class="t">+ "${esc(typed)}" ekle</span></div></div>`;
       if (!html) html = '<p class="muted">Sonuç yok.</p>';
-      $('#pk-list').innerHTML = html;
+      $('#pkr-list').innerHTML = html;
     };
-    $('#pk-q').addEventListener('input', render);
-    $('#pk-list').addEventListener('click', async e => {
+    $('#pkr-q').addEventListener('input', render);
+    $('#pkr-list').addEventListener('click', async e => {
       const fav = e.target.closest('[data-fav]');
       if (fav) { e.stopPropagation(); const fk = favKey(kind, ders, fav.dataset.fav), L = PREFS.fav[kind]; const i = L.indexOf(fk); i >= 0 ? L.splice(i, 1) : L.unshift(fk); await savePrefs(); render(); return; }
       const opt = e.target.closest('.opt'); if (!opt) return;
       let v = opt.dataset.v;
       if (opt.dataset.add) {
-        v = $('#pk-q').value.trim();
+        v = $('#pkr-q').value.trim();
         if (kind === 'ders') PREFS.custom.ders.push(v); else (PREFS.custom[kind][ders] ||= []).push(v);
       }
       const rk = favKey(kind, ders, v), R = PREFS.recent[kind];
@@ -399,7 +399,7 @@
       await savePrefs(); closeModal(); onPick(v);
     });
     render();
-    if (matchMedia('(hover: hover)').matches) $('#pk-q').focus();
+    if (matchMedia('(hover: hover)').matches) $('#pkr-q').focus();
   }
   const pickerValue = (id) => $('#' + id).dataset.value || '';
   function setPicker(id, v) { const b = $('#' + id); b.dataset.value = v || ''; b.innerHTML = v ? `<span>${esc(v)}</span>` : '<span class="ph">Seç…</span>'; }

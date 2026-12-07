@@ -301,7 +301,7 @@
   function openEdit(c) {
     if (!c) return;
     const st = c.f ? `Kalıcılık ${c.f.s.toFixed(1)} gün · zorluk ${c.f.d.toFixed(1)}/10 · ${c.history.length} tekrar · ${c.lapses} kez unutuldu` : 'Henüz çalışılmadı';
-    X.openModal(`<div class="sheet"><div class="row between"><h3>Kartı düzenle</h3><button data-close>Kapat</button></div>
+    X.openModal(`<div class="pick-sheet"><div class="row between"><h3>Kartı düzenle</h3><button data-close>Kapat</button></div>
       <p class="muted small">${X.esc(c.ders)} · ${X.esc(c.konu)}${c.ref ? ' · ' + X.esc(c.ref) : ''}<br>${st}</p>
       <label class="field">Ön yüz <textarea id="ce-front" rows="3">${X.esc(c.front)}</textarea></label>
       <label class="field">Arka yüz <textarea id="ce-back" rows="4">${X.esc(c.back)}</textarea></label>
