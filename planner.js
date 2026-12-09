@@ -90,16 +90,15 @@
         if (bank) {
           const n = k.t[bank];
           for (let t = 1; t <= n; t++) list.push({ ...base, id: `${d.id}|${ki}|${bank}|${t}`, tip: 'test', kaynak: bank, no: t, n,
-            g: t <= Math.ceil(n * 0.4) ? 1 : t <= Math.ceil(n * 0.8) ? 2 : 3, est: 25 });
+            est: 25 });
         }
       });
       ITEMS[d.id] = list; list.forEach(it => BYID.set(it.id, it));
     }
   }
   const acc = (r) => (r && r.d + r.y >= 5 ? r.d / (r.d + r.y) : null);
-  // aynı katmanda bir testte %80 ve üstü: o katmanın kalan testleri atlanır (bildiğin şeye zaman harcanmasın)
-  const skipped = (it) => it.tip === 'test' && ITEMS[it.ders].some(x => x.tip === 'test' && x.ki === it.ki && x.g === it.g && x.no < it.no && (acc(S.done[x.id]) ?? 0) >= 0.8);
-  const open = (it) => !S.done[it.id] && !skipped(it);
+  // bütün testler sırayla çözülür, hiçbiri atlanmaz (kullanıcı, 2026-12-09)
+  const open = (it) => !S.done[it.id];
   const queue = (ders) => (ITEMS[ders] || []).filter(open);
   const restMin = (ders) => queue(ders).reduce((t, it) => t + it.est, 0);
   const totalMin = (ders) => (ITEMS[ders] || []).reduce((t, it) => t + it.est, 0);
@@ -163,7 +162,7 @@
     if (id === 'tekrar') return C.tekrarMet() ? 'done' : 'open';
     if (id.startsWith('rv|')) { const r = S.rv[id.slice(3)]; return !r || r.last === dk() || r.due >= ds() + DAY ? 'done' : 'open'; }
     if (S.done[id]) return 'done';
-    const it = BYID.get(id); return !it ? 'done' : skipped(it) ? 'skip' : 'open';
+    const it = BYID.get(id); return !it ? 'done' : 'open';
   }
   // haftalık alışma: geçen hafta en az 4 gün listeyi bitirdiysen yük bir basamak artar; geri düşmek yok
   function weekly() {
@@ -217,14 +216,14 @@
     }
     const it = BYID.get(id); if (!it) return null;
     if (it.tip === 'video') return { icon: 'i-play', ders: it.ders, title: it.konu, sub: `${it.kaynak} · video ${it.a}${it.b > it.a ? `–${it.b}` : ''} · ${it.dk} dk · çözümden önce durdur, tahminini yaz`, est: it.est, it };
-    return { icon: 'i-file', ders: it.ders, title: it.konu, sub: `${it.kaynak} · ${it.no}. test (${it.n} testten) · ${['kolay', 'orta', 'zor'][it.g - 1]}`, est: it.est, it };
+    return { icon: 'i-file', ders: it.ders, title: it.konu, sub: `${it.kaynak} · ${it.no}. test (${it.n} testten)`, est: it.est, it };
   }
   function card(id) {
     const x = describe(id); if (!x) return '';
     const st = state(id), done = st !== 'open';
     return `<div class="pg-task${done ? ' done' : ''}" data-id="${esc(id)}">
       <span class="pg-ic"><svg><use href="#${x.icon}"/></svg></span>
-      <div class="pg-txt">${x.ders ? `<span class="pg-ders">${esc(KISA[x.ders] || x.ders)}</span>` : ''}<b>${esc(x.title)}</b><small>${esc(x.sub)}${st === 'skip' ? ' · atlandı, bu zorluğu geçtin' : ''}</small></div>
+      <div class="pg-txt">${x.ders ? `<span class="pg-ders">${esc(KISA[x.ders] || x.ders)}</span>` : ''}<b>${esc(x.title)}</b><small>${esc(x.sub)}</small></div>
       <div class="pg-act">${done ? '<span class="pg-ok">✓</span>' : `${id === 'tekrar' ? '' : '<button class="btn ghost sm" data-a="later" title="Ertesi güne bırak">Ertele</button><button class="btn soft sm" data-a="done">Bitti</button>'}<button class="btn primary sm" data-a="go">Başla</button>`}</div>
     </div>`;
   }
@@ -312,7 +311,7 @@
     C.openModal(`<form id="pg-f"><h2>Test bitti</h2><p class="muted">${esc(x.title)} · ${esc(x.sub.split(' · ').slice(0, 2).join(' · '))}</p>
       <div class="grid-2"><label class="field">Doğru <input type="number" inputmode="numeric" id="pg-d" min="0" max="99"></label>
       <label class="field">Yanlış <input type="number" inputmode="numeric" id="pg-y" min="0" max="99"></label></div>
-      <p class="muted small">İstersen boş bırak. %80 ve üstüyse bu zorluktaki kalan testler atlanır.</p>
+      <p class="muted small">İstersen boş bırak.</p>
       <div class="actions modal-actions"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="submit" class="btn primary" id="pg-ok">Kaydet</button></div></form>`, 'narrow');
     $('#pg-f').addEventListener('submit', async e => {
       e.preventDefault();
