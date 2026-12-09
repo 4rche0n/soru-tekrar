@@ -90,7 +90,7 @@
         if (bank) {
           const n = k.t[bank];
           for (let t = 1; t <= n; t++) list.push({ ...base, id: `${d.id}|${ki}|${bank}|${t}`, tip: 'test', kaynak: bank, no: t, n,
-            est: 25 });
+            est: n === 1 ? 45 : 25 }); // n = 1: test sayısı bilinmiyor, konunun bütün testleri tek görev
         }
       });
       ITEMS[d.id] = list; list.forEach(it => BYID.set(it.id, it));
@@ -219,7 +219,7 @@
     }
     const it = BYID.get(id); if (!it) return null;
     if (it.tip === 'video') return { icon: 'i-play', ders: it.ders, title: it.konu, sub: `${it.kaynak} · video ${it.a}${it.b > it.a ? `–${it.b}` : ''} · ${it.dk} dk · çözümden önce durdur, tahminini yaz`, est: it.est, it };
-    return { icon: 'i-file', ders: it.ders, title: it.konu, sub: `${it.kaynak} · ${it.no}. test (${it.n} testten)`, est: it.est, it };
+    return { icon: 'i-file', ders: it.ders, title: it.konu, sub: it.n === 1 ? `${it.kaynak} · bu konunun bütün testleri` : `${it.kaynak} · ${it.no}. test (${it.n} testten)`, est: it.est, it };
   }
   function card(id) {
     const x = describe(id); if (!x) return '';

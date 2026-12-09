@@ -1,11 +1,11 @@
 {
- "ver": 2,
+ "ver": 3,
  "dersler": [
   {
    "id": "TYT Türkçe",
    "video": "Deniz Hoca (TYT Türkçe Kampı 2027)",
    "banka": [
-    "Meşakkat Dil Bilgisi"
+    "345 Dil Bilgisi"
    ],
    "konular": [
     {
@@ -15,7 +15,9 @@
       87,
       38
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Noktalama işaretleri",
@@ -24,7 +26,9 @@
       52,
       35
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Ses bilgisi",
@@ -33,7 +37,9 @@
       64,
       54
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Sözcükte yapı ve ekler",
@@ -42,7 +48,9 @@
       71,
       59
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "İsimler ve isim tamlamaları",
@@ -51,7 +59,9 @@
       56,
       51
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Sıfat ve sıfat tamlaması",
@@ -60,7 +70,9 @@
       44,
       36
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Zamir",
@@ -69,7 +81,9 @@
       38,
       37
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Zarf",
@@ -78,7 +92,9 @@
       35,
       35
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Edat, bağlaç ve ünlem",
@@ -87,7 +103,9 @@
       56,
       36
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Fiilde yapı ve çekimli fiil",
@@ -96,7 +114,9 @@
       43,
       39
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Fiilde çatı",
@@ -105,7 +125,9 @@
       39,
       31
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Ek fiil",
@@ -114,7 +136,9 @@
       30,
       43
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Fiilimsi",
@@ -123,7 +147,9 @@
       50,
       51
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Cümlenin ögeleri",
@@ -132,7 +158,9 @@
       64,
       54
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Cümle türleri",
@@ -141,7 +169,9 @@
       37,
       29
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Anlatım bozuklukları",
@@ -150,7 +180,9 @@
       41,
       31
      ],
-     "t": {}
+     "t": {
+      "345 Dil Bilgisi": 1
+     }
     },
     {
      "ad": "Sözcükte anlam",
