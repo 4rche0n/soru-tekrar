@@ -1,1409 +1,1580 @@
 {
-  "ver": 1,
-  "dersler": [
+ "ver": 2,
+ "dersler": [
+  {
+   "id": "TYT Türkçe",
+   "video": "Deniz Hoca (TYT Türkçe Kampı 2027)",
+   "banka": [
+    "Meşakkat Dil Bilgisi"
+   ],
+   "konular": [
     {
-      "id": "TYT Matematik",
-      "video": "Eyüp B. (VDD)",
-      "banka": [
-        "Orijinal",
-        "Bilgi Sarmal"
-      ],
-      "konular": [
-        {
-          "ad": "Temel Kavramlar",
-          "katalog": "Temel Kavramlar",
-          "v": [
-            26,
-            27,
-            19,
-            12,
-            30
-          ],
-          "t": {
-            "Orijinal": 9,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Tek-Çift ve Pozitif-Negatif Sayılar",
-          "katalog": "Tek - Çift Sayılar",
-          "v": [
-            26,
-            22,
-            25
-          ],
-          "t": {
-            "Orijinal": 3,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Ardışık Sayılar",
-          "katalog": "Ardışık Sayılar",
-          "v": [
-            35,
-            12,
-            28
-          ],
-          "t": {
-            "Orijinal": 4,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Faktöriyel",
-          "katalog": "Faktöriyel",
-          "v": [
-            39,
-            20
-          ],
-          "t": {
-            "Orijinal": 2,
-            "Bilgi Sarmal": 1
-          }
-        },
-        {
-          "ad": "Asal Sayılar",
-          "katalog": "Asal Sayılar ve Asal Çarpanlarına Ayırma",
-          "v": [
-            29,
-            17
-          ],
-          "t": {
-            "Orijinal": 1,
-            "Bilgi Sarmal": 1
-          }
-        },
-        {
-          "ad": "Sayı Basamakları",
-          "katalog": "Basamak Kavramı",
-          "v": [
-            27,
-            19,
-            25
-          ],
-          "t": {
-            "Orijinal": 3,
-            "Bilgi Sarmal": 10
-          }
-        },
-        {
-          "ad": "Bölme ve Bölünebilme",
-          "katalog": "Bölme - Bölünebilme",
-          "v": [
-            17,
-            26,
-            41,
-            19,
-            29
-          ],
-          "t": {
-            "Orijinal": 6,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Asal Çarpanlara Ayırma",
-          "katalog": "Asal Sayılar ve Asal Çarpanlarına Ayırma",
-          "v": [
-            38,
-            18,
-            28
-          ],
-          "t": {
-            "Orijinal": 0,
-            "Bilgi Sarmal": 1
-          }
-        },
-        {
-          "ad": "EBOB ve EKOK",
-          "katalog": "Ebob - Ekok",
-          "v": [
-            36,
-            23,
-            22,
-            31
-          ],
-          "t": {
-            "Orijinal": 5,
-            "Bilgi Sarmal": 5
-          }
-        },
-        {
-          "ad": "Periyodik Problemler",
-          "katalog": "Periyodik Problemler",
-          "v": [
-            21,
-            12,
-            9
-          ],
-          "t": {
-            "Orijinal": 4,
-            "Bilgi Sarmal": 5
-          }
-        },
-        {
-          "ad": "Rasyonel ve Ondalıklı Sayılar",
-          "katalog": "Rasyonel Sayılar",
-          "v": [
-            30,
-            19,
-            11,
-            17
-          ],
-          "t": {
-            "Orijinal": 7,
-            "Bilgi Sarmal": 9
-          }
-        },
-        {
-          "ad": "Birinci Dereceden Denklemler",
-          "katalog": "1. Dereceden Denklemler",
-          "v": [
-            39,
-            23,
-            18
-          ],
-          "t": {
-            "Orijinal": 2,
-            "Bilgi Sarmal": 6
-          }
-        },
-        {
-          "ad": "Basit Eşitsizlikler",
-          "katalog": "Basit Eşitsizlikler",
-          "v": [
-            27,
-            33,
-            19,
-            24
-          ],
-          "t": {
-            "Orijinal": 9,
-            "Bilgi Sarmal": 7
-          }
-        },
-        {
-          "ad": "Mutlak Değer",
-          "katalog": "Mutlak Değer",
-          "v": [
-            48,
-            29,
-            27,
-            15,
-            28
-          ],
-          "t": {
-            "Orijinal": 7,
-            "Bilgi Sarmal": 7
-          }
-        },
-        {
-          "ad": "Üslü Sayılar",
-          "katalog": "Üslü Sayılar",
-          "v": [
-            29,
-            25,
-            29,
-            8,
-            16,
-            27
-          ],
-          "t": {
-            "Orijinal": 8,
-            "Bilgi Sarmal": 9
-          }
-        },
-        {
-          "ad": "Köklü Sayılar",
-          "katalog": "Köklü Sayılar",
-          "v": [
-            41,
-            35,
-            13,
-            21
-          ],
-          "t": {
-            "Orijinal": 9,
-            "Bilgi Sarmal": 8
-          }
-        },
-        {
-          "ad": "Çarpanlara Ayırma",
-          "katalog": "Çarpanlara Ayırma",
-          "v": [
-            33,
-            26,
-            26,
-            7,
-            27
-          ],
-          "t": {
-            "Orijinal": 6,
-            "Bilgi Sarmal": 5
-          }
-        },
-        {
-          "ad": "Oran ve Orantı",
-          "katalog": "Oran - Orantı",
-          "v": [
-            23,
-            25,
-            26,
-            18,
-            29,
-            39
-          ],
-          "t": {
-            "Orijinal": 7,
-            "Bilgi Sarmal": 8
-          }
-        },
-        {
-          "ad": "Sayı Problemleri",
-          "katalog": "Sayı Problemleri",
-          "v": [
-            36,
-            28,
-            26,
-            18,
-            31
-          ],
-          "t": {
-            "Orijinal": 8,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Kesir Problemleri",
-          "katalog": "Kesir Problemleri",
-          "v": [
-            31,
-            17,
-            40
-          ],
-          "t": {
-            "Orijinal": 4,
-            "Bilgi Sarmal": 10
-          }
-        },
-        {
-          "ad": "Yaş Problemleri",
-          "katalog": "Yaş Problemleri",
-          "v": [
-            18,
-            9,
-            17
-          ],
-          "t": {
-            "Orijinal": 3,
-            "Bilgi Sarmal": 5
-          }
-        },
-        {
-          "ad": "İşçi Problemleri",
-          "katalog": "İşçi Problemleri",
-          "v": [
-            39,
-            12,
-            28
-          ],
-          "t": {
-            "Orijinal": 4,
-            "Bilgi Sarmal": 3
-          }
-        },
-        {
-          "ad": "Hız Problemleri",
-          "katalog": "Hız Problemleri",
-          "v": [
-            24,
-            28,
-            12,
-            20,
-            16,
-            17,
-            15
-          ],
-          "t": {
-            "Orijinal": 7,
-            "Bilgi Sarmal": 6
-          }
-        },
-        {
-          "ad": "Yüzde ve Kâr-Zarar Problemleri",
-          "katalog": "Yüzde ve Kâr - Zarar Problemleri",
-          "v": [
-            20,
-            37,
-            22,
-            15,
-            19
-          ],
-          "t": {
-            "Orijinal": 7,
-            "Bilgi Sarmal": 6
-          }
-        },
-        {
-          "ad": "Karışım Problemleri",
-          "katalog": "Karışım Problemleri",
-          "v": [
-            30,
-            16,
-            27
-          ],
-          "t": {
-            "Orijinal": 4,
-            "Bilgi Sarmal": 4
-          }
-        },
-        {
-          "ad": "Grafik Problemleri",
-          "katalog": "Grafik Problemleri",
-          "v": [
-            19,
-            22,
-            26
-          ],
-          "t": {
-            "Orijinal": 13,
-            "Bilgi Sarmal": 1
-          }
-        },
-        {
-          "ad": "Veri Analizi ve Grafikler",
-          "katalog": "Veri Analizi ve Grafikler",
-          "v": [
-            31,
-            20,
-            19
-          ],
-          "t": {
-            "Orijinal": 3,
-            "Bilgi Sarmal": 4
-          }
-        },
-        {
-          "ad": "Kümeler ve Kartezyen Çarpım",
-          "katalog": "Kümeler ve Kartezyen Çarpımı",
-          "v": [
-            21,
-            30,
-            13,
-            32,
-            35,
-            27,
-            26,
-            35,
-            19
-          ],
-          "t": {
-            "Orijinal": 6,
-            "Bilgi Sarmal": 6
-          }
-        },
-        {
-          "ad": "Fonksiyonlarda Tanım ve İşlemler",
-          "katalog": "Fonksiyonlar",
-          "v": [
-            27,
-            34,
-            20,
-            23,
-            10
-          ],
-          "t": {
-            "Orijinal": 2,
-            "Bilgi Sarmal": 0
-          }
-        },
-        {
-          "ad": "Fonksiyon Çeşitleri ve Soru Çözümü",
-          "katalog": "Fonksiyonlar",
-          "v": [
-            30,
-            39,
-            21,
-            16,
-            22,
-            32
-          ],
-          "t": {
-            "Orijinal": 2,
-            "Bilgi Sarmal": 1
-          }
-        },
-        {
-          "ad": "Ters ve Bileşke Fonksiyon, Grafikler",
-          "katalog": "Fonksiyonlar",
-          "v": [
-            29,
-            12,
-            43,
-            65,
-            45,
-            20,
-            32,
-            43,
-            34
-          ],
-          "t": {
-            "Orijinal": 5,
-            "Bilgi Sarmal": 8
-          }
-        },
-        {
-          "ad": "Sayma ve Permütasyon",
-          "katalog": "Sayma - Permütasyon - Kombinasyon",
-          "v": [
-            45,
-            19,
-            21,
-            24,
-            24,
-            13,
-            19,
-            31,
-            27,
-            31
-          ],
-          "t": {
-            "Orijinal": 5,
-            "Bilgi Sarmal": 1
-          }
-        },
-        {
-          "ad": "Kombinasyon",
-          "katalog": "Sayma - Permütasyon - Kombinasyon",
-          "v": [
-            26,
-            17,
-            38,
-            28,
-            31,
-            35
-          ],
-          "t": {
-            "Orijinal": 4,
-            "Bilgi Sarmal": 1
-          }
-        },
-        {
-          "ad": "Binom",
-          "katalog": "Binom",
-          "v": [
-            41,
-            10,
-            16
-          ],
-          "t": {
-            "Orijinal": 2,
-            "Bilgi Sarmal": 0
-          }
-        },
-        {
-          "ad": "Olasılık",
-          "katalog": "Olasılık",
-          "v": [
-            21,
-            14,
-            12,
-            11,
-            12,
-            28
-          ],
-          "t": {
-            "Orijinal": 5,
-            "Bilgi Sarmal": 6
-          }
-        },
-        {
-          "ad": "Mantık",
-          "katalog": "Mantık",
-          "v": [
-            19,
-            14,
-            17,
-            8,
-            18,
-            20
-          ],
-          "t": {
-            "Orijinal": 5,
-            "Bilgi Sarmal": 5
-          }
-        },
-        {
-          "ad": "Polinomlar",
-          "katalog": "Polinomlar",
-          "v": [
-            30,
-            7,
-            18,
-            16,
-            29,
-            10,
-            50,
-            30,
-            27
-          ],
-          "t": {
-            "Orijinal": 3,
-            "Bilgi Sarmal": 4
-          }
-        },
-        {
-          "ad": "İkinci Dereceden Denklemler",
-          "katalog": "2. Dereceden Denklemler",
-          "v": [
-            22,
-            21,
-            16,
-            17,
-            29,
-            11,
-            16,
-            13,
-            28
-          ],
-          "t": {
-            "Orijinal": 4,
-            "Bilgi Sarmal": 4
-          }
-        }
-      ]
+     "ad": "Yazım kuralları",
+     "katalog": "Yazım Kuralları",
+     "v": [
+      87,
+      38
+     ],
+     "t": {}
     },
     {
-      "id": "TYT Fizik",
-      "video": "Özcan Aykın (55 Günde TYT Fizik)",
-      "banka": [
-        "3D",
-        "345"
-      ],
-      "konular": [
-        {
-          "ad": "Başlangıç ve Sınav Tanıtımı",
-          "katalog": "Başlangıç ve Sınav Tanıtımı",
-          "v": [
-            5
-          ],
-          "t": {
-            "345": 0,
-            "3D": 0
-          }
-        },
-        {
-          "ad": "Fizik Bilimine Giriş",
-          "katalog": "Fizik Bilimine Giriş",
-          "v": [
-            28,
-            28,
-            28
-          ],
-          "t": {
-            "345": 7,
-            "3D": 7
-          }
-        },
-        {
-          "ad": "Madde ve Özellikleri",
-          "katalog": "Madde ve Özellikleri",
-          "v": [
-            30,
-            25,
-            22,
-            27,
-            24,
-            33,
-            32
-          ],
-          "t": {
-            "345": 11,
-            "3D": 10
-          }
-        },
-        {
-          "ad": "Hareket",
-          "katalog": "Hareket ve Kuvvet",
-          "v": [
-            37,
-            32,
-            30,
-            27,
-            20
-          ],
-          "t": {
-            "345": 13,
-            "3D": 11
-          }
-        },
-        {
-          "ad": "Kuvvet",
-          "katalog": "Hareket ve Kuvvet",
-          "v": [
-            24,
-            37,
-            26,
-            30,
-            22,
-            26
-          ],
-          "t": {
-            "345": 14,
-            "3D": 9
-          }
-        },
-        {
-          "ad": "İş, Güç ve Enerji",
-          "katalog": "İş, Güç ve Enerji",
-          "v": [
-            29,
-            31,
-            32,
-            23,
-            24,
-            21
-          ],
-          "t": {
-            "345": 15,
-            "3D": 11
-          }
-        },
-        {
-          "ad": "Isı ve Sıcaklık",
-          "katalog": "Isı, Sıcaklık ve Genleşme",
-          "v": [
-            31,
-            15,
-            29,
-            41,
-            32,
-            32,
-            25,
-            23
-          ],
-          "t": {
-            "345": 4,
-            "3D": 9
-          }
-        },
-        {
-          "ad": "Genleşme",
-          "katalog": "Isı, Sıcaklık ve Genleşme",
-          "v": [
-            23,
-            22,
-            31
-          ],
-          "t": {
-            "345": 11,
-            "3D": 8
-          }
-        },
-        {
-          "ad": "Elektrostatik",
-          "katalog": "Elektrostatik",
-          "v": [
-            20,
-            37,
-            28,
-            29,
-            19,
-            23,
-            27,
-            23
-          ],
-          "t": {
-            "345": 11,
-            "3D": 3
-          }
-        },
-        {
-          "ad": "Elektrik Akımı ve Devreler",
-          "katalog": "Elektrik Akımı ve Devreler",
-          "v": [
-            38,
-            25,
-            42,
-            38,
-            29,
-            19,
-            18,
-            38,
-            24,
-            18
-          ],
-          "t": {
-            "345": 14,
-            "3D": 11
-          }
-        },
-        {
-          "ad": "Manyetizma",
-          "katalog": "Manyetizma",
-          "v": [
-            34,
-            35,
-            22,
-            14,
-            31,
-            21
-          ],
-          "t": {
-            "345": 6,
-            "3D": 7
-          }
-        },
-        {
-          "ad": "Katı ve Sıvı Basıncı",
-          "katalog": "Basınç",
-          "v": [
-            29,
-            20,
-            26,
-            23,
-            29
-          ],
-          "t": {
-            "345": 2,
-            "3D": 4
-          }
-        },
-        {
-          "ad": "Gaz ve Akışkan Basıncı",
-          "katalog": "Basınç",
-          "v": [
-            32,
-            29,
-            27,
-            26,
-            26,
-            16,
-            22,
-            23
-          ],
-          "t": {
-            "345": 11,
-            "3D": 9
-          }
-        },
-        {
-          "ad": "Kaldırma Kuvveti",
-          "katalog": "Kaldırma Kuvveti",
-          "v": [
-            34,
-            34,
-            31,
-            28
-          ],
-          "t": {
-            "345": 10,
-            "3D": 11
-          }
-        },
-        {
-          "ad": "Aydınlanma",
-          "katalog": "Optik",
-          "v": [
-            24,
-            24,
-            24
-          ],
-          "t": {
-            "345": 1,
-            "3D": 1
-          }
-        },
-        {
-          "ad": "Gölge",
-          "katalog": "Optik",
-          "v": [
-            26,
-            30,
-            21
-          ],
-          "t": {
-            "345": 5,
-            "3D": 2
-          }
-        },
-        {
-          "ad": "Yansıma ve Düzlem Ayna",
-          "katalog": "Optik",
-          "v": [
-            34,
-            36,
-            22,
-            27
-          ],
-          "t": {
-            "345": 4,
-            "3D": 2
-          }
-        },
-        {
-          "ad": "Küresel Aynalar",
-          "katalog": "Optik",
-          "v": [
-            31,
-            14,
-            39,
-            19,
-            26
-          ],
-          "t": {
-            "345": 5,
-            "3D": 3
-          }
-        },
-        {
-          "ad": "Işığın Kırılması",
-          "katalog": "Optik",
-          "v": [
-            33,
-            39,
-            25,
-            33
-          ],
-          "t": {
-            "345": 8,
-            "3D": 4
-          }
-        },
-        {
-          "ad": "Mercekler",
-          "katalog": "Optik",
-          "v": [
-            33,
-            23,
-            40,
-            31
-          ],
-          "t": {
-            "345": 4,
-            "3D": 3
-          }
-        },
-        {
-          "ad": "Prizmalar ve Renkler",
-          "katalog": "Optik",
-          "v": [
-            33,
-            40,
-            24
-          ],
-          "t": {
-            "345": 0,
-            "3D": 6
-          }
-        },
-        {
-          "ad": "Dalgaların Temel Kavramları",
-          "katalog": "Dalgalar",
-          "v": [
-            34,
-            28
-          ],
-          "t": {
-            "345": 0,
-            "3D": 1
-          }
-        },
-        {
-          "ad": "Yay Dalgaları",
-          "katalog": "Dalgalar",
-          "v": [
-            38,
-            38,
-            32,
-            27
-          ],
-          "t": {
-            "345": 8,
-            "3D": 3
-          }
-        },
-        {
-          "ad": "Su Dalgaları",
-          "katalog": "Dalgalar",
-          "v": [
-            21,
-            31,
-            16,
-            40,
-            37
-          ],
-          "t": {
-            "345": 8,
-            "3D": 3
-          }
-        },
-        {
-          "ad": "Ses ve Deprem Dalgaları",
-          "katalog": "Dalgalar",
-          "v": [
-            44,
-            22
-          ],
-          "t": {
-            "345": 6,
-            "3D": 5
-          }
-        }
-      ]
+     "ad": "Noktalama işaretleri",
+     "katalog": "Noktalama İşaretleri",
+     "v": [
+      52,
+      35
+     ],
+     "t": {}
     },
     {
-      "id": "TYT Kimya",
-      "video": "Yakup Demir (Ferrum 2027)",
-      "banka": [
-        "Orbital",
-        "Palme"
-      ],
-      "konular": [
-        {
-          "ad": "Kimya Bilimi",
-          "katalog": "Kimya Bilimi",
-          "v": [
-            20,
-            18,
-            25,
-            21,
-            18,
-            27
-          ],
-          "t": {
-            "Orbital": 13,
-            "Palme": 11
-          }
-        },
-        {
-          "ad": "Atom ve Periyodik Sistem",
-          "katalog": "Atom ve Periyodik Sistem",
-          "v": [
-            21,
-            21,
-            29,
-            16,
-            27,
-            17,
-            21,
-            27,
-            16
-          ],
-          "t": {
-            "Orbital": 17,
-            "Palme": 19
-          }
-        },
-        {
-          "ad": "Kimyasal Türler ve Güçlü Etkileşimler",
-          "katalog": "Kimyasal Türler Arası Etkileşimler",
-          "v": [
-            25,
-            19,
-            26,
-            27,
-            18,
-            19,
-            33,
-            10,
-            14
-          ],
-          "t": {
-            "Orbital": 9,
-            "Palme": 15
-          }
-        },
-        {
-          "ad": "Zayıf Etkileşimler ve Değişimler",
-          "katalog": "Kimyasal Türler Arası Etkileşimler",
-          "v": [
-            16,
-            25,
-            18,
-            15
-          ],
-          "t": {
-            "Orbital": 8,
-            "Palme": 3
-          }
-        },
-        {
-          "ad": "Maddenin Hâlleri",
-          "katalog": "Maddenin Halleri",
-          "v": [
-            25,
-            18,
-            22,
-            19,
-            37,
-            22,
-            15,
-            5
-          ],
-          "t": {
-            "Orbital": 17,
-            "Palme": 13
-          }
-        },
-        {
-          "ad": "Doğa ve Kimya",
-          "katalog": "Doğa ve Kimya",
-          "v": [
-            19,
-            13,
-            20
-          ],
-          "t": {
-            "Orbital": 6,
-            "Palme": 5
-          }
-        },
-        {
-          "ad": "Kimyanın Temel Kanunları",
-          "katalog": "Kimyanın Temel Kanunları",
-          "v": [
-            23,
-            21,
-            29
-          ],
-          "t": {
-            "Orbital": 10,
-            "Palme": 7
-          }
-        },
-        {
-          "ad": "Mol Kavramı",
-          "katalog": "Mol Kavramı",
-          "v": [
-            35,
-            20,
-            27,
-            20,
-            27
-          ],
-          "t": {
-            "Orbital": 10,
-            "Palme": 8
-          }
-        },
-        {
-          "ad": "Kimyasal Tepkimeler ve Denklemler",
-          "katalog": "Kimyasal Tepkimeler ve Hesaplamalar",
-          "v": [
-            33,
-            27,
-            19
-          ],
-          "t": {
-            "Orbital": 2,
-            "Palme": 7
-          }
-        },
-        {
-          "ad": "Kimyasal Hesaplamalar",
-          "katalog": "Kimyasal Tepkimeler ve Hesaplamalar",
-          "v": [
-            23,
-            36,
-            29,
-            25
-          ],
-          "t": {
-            "Orbital": 11,
-            "Palme": 8
-          }
-        },
-        {
-          "ad": "Karışımlar",
-          "katalog": "Karışımlar",
-          "v": [
-            24,
-            22,
-            25,
-            28,
-            14,
-            26,
-            19
-          ],
-          "t": {
-            "Orbital": 17,
-            "Palme": 15
-          }
-        },
-        {
-          "ad": "Asitler, Bazlar ve Tuzlar",
-          "katalog": "Asitler, Bazlar ve Tuzlar",
-          "v": [
-            25,
-            14,
-            26,
-            16,
-            13,
-            11
-          ],
-          "t": {
-            "Orbital": 14,
-            "Palme": 13
-          }
-        },
-        {
-          "ad": "Kimya Her Yerde",
-          "katalog": "Kimya Her Yerde",
-          "v": [
-            18,
-            19,
-            11
-          ],
-          "t": {
-            "Orbital": 7,
-            "Palme": 10
-          }
-        }
-      ]
+     "ad": "Ses bilgisi",
+     "katalog": "Ses Bilgisi",
+     "v": [
+      64,
+      54
+     ],
+     "t": {}
     },
     {
-      "id": "TYT Biyoloji",
-      "video": "Dr. Biyoloji",
-      "banka": [
-        "Biyotik",
-        "Palme",
-        "Bilgi Sarmal"
-      ],
-      "konular": [
-        {
-          "ad": "Canlıların Ortak Özellikleri ve Virüsler",
-          "katalog": "Canlıların Ortak Özellikleri",
-          "v": [
-            33,
-            10,
-            18
-          ],
-          "t": {
-            "Biyotik": 7,
-            "Palme": 6,
-            "Bilgi Sarmal": 4
-          }
-        },
-        {
-          "ad": "İnorganik Bileşikler",
-          "katalog": "Canlıların Temel Bileşenleri",
-          "v": [
-            10,
-            13,
-            15
-          ],
-          "t": {
-            "Biyotik": 3,
-            "Palme": 2,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Organik Bileşikler",
-          "katalog": "Canlıların Temel Bileşenleri",
-          "v": [
-            21,
-            12,
-            14,
-            17
-          ],
-          "t": {
-            "Biyotik": 8,
-            "Palme": 3,
-            "Bilgi Sarmal": 3
-          }
-        },
-        {
-          "ad": "Enzimler ve Vitaminler",
-          "katalog": "Canlıların Temel Bileşenleri",
-          "v": [
-            19,
-            16,
-            8,
-            14
-          ],
-          "t": {
-            "Biyotik": 5,
-            "Palme": 3,
-            "Bilgi Sarmal": 3
-          }
-        },
-        {
-          "ad": "Nükleik Asitler ve ATP",
-          "katalog": "Canlıların Temel Bileşenleri",
-          "v": [
-            16,
-            14,
-            19
-          ],
-          "t": {
-            "Biyotik": 7,
-            "Palme": 2,
-            "Bilgi Sarmal": 11
-          }
-        },
-        {
-          "ad": "Hücre Organelleri",
-          "katalog": "Hücre ve Organelleri",
-          "v": [
-            27,
-            14,
-            19
-          ],
-          "t": {
-            "Biyotik": 6,
-            "Palme": 5,
-            "Bilgi Sarmal": 6
-          }
-        },
-        {
-          "ad": "Hücre Zarı ve Bilimsel Yöntem",
-          "katalog": "Hücre Zarından Madde Geçişi",
-          "v": [
-            28,
-            8,
-            8,
-            19
-          ],
-          "t": {
-            "Biyotik": 16,
-            "Palme": 10,
-            "Bilgi Sarmal": 13
-          }
-        },
-        {
-          "ad": "Sınıflandırma, Bakteri ve Arke",
-          "katalog": "Canlıların Sınıflandırılması",
-          "v": [
-            15,
-            17,
-            13
-          ],
-          "t": {
-            "Biyotik": 8,
-            "Palme": 8,
-            "Bilgi Sarmal": 3
-          }
-        },
-        {
-          "ad": "Protista, Bitkiler ve Mantarlar",
-          "katalog": "Canlıların Sınıflandırılması",
-          "v": [
-            8,
-            8,
-            5,
-            14
-          ],
-          "t": {
-            "Biyotik": 2,
-            "Palme": 5,
-            "Bilgi Sarmal": 3
-          }
-        },
-        {
-          "ad": "Hayvanlar",
-          "katalog": "Canlıların Sınıflandırılması",
-          "v": [
-            12,
-            13,
-            15
-          ],
-          "t": {
-            "Biyotik": 6,
-            "Palme": 5,
-            "Bilgi Sarmal": 13
-          }
-        },
-        {
-          "ad": "Mitoz Bölünme",
-          "katalog": "Hücre Bölünmeleri (Mitoz - Mayoz)",
-          "v": [
-            23,
-            15
-          ],
-          "t": {
-            "Biyotik": 5,
-            "Palme": 3,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Mayoz Bölünme",
-          "katalog": "Hücre Bölünmeleri (Mitoz - Mayoz)",
-          "v": [
-            10,
-            19
-          ],
-          "t": {
-            "Biyotik": 4,
-            "Palme": 7,
-            "Bilgi Sarmal": 2
-          }
-        },
-        {
-          "ad": "Eşeysiz ve Eşeyli Üreme",
-          "katalog": "Eşeyli ve Eşeysiz Üreme",
-          "v": [
-            20,
-            11,
-            15
-          ],
-          "t": {
-            "Biyotik": 11,
-            "Palme": 10,
-            "Bilgi Sarmal": 13
-          }
-        },
-        {
-          "ad": "Kalıtım",
-          "katalog": "Kalıtım",
-          "v": [
-            9,
-            18,
-            10,
-            15,
-            12,
-            6,
-            28
-          ],
-          "t": {
-            "Biyotik": 19,
-            "Palme": 23,
-            "Bilgi Sarmal": 24
-          }
-        },
-        {
-          "ad": "Ekosistem Ekolojisi",
-          "katalog": "Ekosistem Ekolojisi",
-          "v": [
-            8,
-            12,
-            11,
-            15
-          ],
-          "t": {
-            "Biyotik": 4,
-            "Palme": 5,
-            "Bilgi Sarmal": 3
-          }
-        },
-        {
-          "ad": "Madde Döngüleri ve Çevre Sorunları",
-          "katalog": "Güncel Çevre Sorunları",
-          "v": [
-            9,
-            11,
-            14
-          ],
-          "t": {
-            "Biyotik": 8,
-            "Palme": 8,
-            "Bilgi Sarmal": 14
-          }
-        }
-      ]
+     "ad": "Sözcükte yapı ve ekler",
+     "katalog": "Sözcükte Yapı",
+     "v": [
+      71,
+      59
+     ],
+     "t": {}
+    },
+    {
+     "ad": "İsimler ve isim tamlamaları",
+     "katalog": "İsim ve Sıfat",
+     "v": [
+      56,
+      51
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Sıfat ve sıfat tamlaması",
+     "katalog": "İsim ve Sıfat",
+     "v": [
+      44,
+      36
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Zamir",
+     "katalog": "Zamir",
+     "v": [
+      38,
+      37
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Zarf",
+     "katalog": "Zarf",
+     "v": [
+      35,
+      35
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Edat, bağlaç ve ünlem",
+     "katalog": "Edat, Bağlaç, Ünlem",
+     "v": [
+      56,
+      36
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Fiilde yapı ve çekimli fiil",
+     "katalog": "Fiil, Ek Fiil",
+     "v": [
+      43,
+      39
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Fiilde çatı",
+     "katalog": "Fiilde Çatı",
+     "v": [
+      39,
+      31
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Ek fiil",
+     "katalog": "Fiil, Ek Fiil",
+     "v": [
+      30,
+      43
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Fiilimsi",
+     "katalog": "Fiilimsi",
+     "v": [
+      50,
+      51
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Cümlenin ögeleri",
+     "katalog": "Cümlenin Ögeleri",
+     "v": [
+      64,
+      54
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Cümle türleri",
+     "katalog": "Cümle Türleri",
+     "v": [
+      37,
+      29
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Anlatım bozuklukları",
+     "katalog": "Anlatım Bozuklukları",
+     "v": [
+      41,
+      31
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Sözcükte anlam",
+     "katalog": "Sözcükte Anlam",
+     "v": [
+      60,
+      44
+     ],
+     "t": {}
+    },
+    {
+     "ad": "Cümlede anlam",
+     "katalog": "Cümlede Anlam",
+     "v": [
+      59,
+      56
+     ],
+     "t": {}
     }
-  ]
+   ]
+  },
+  {
+   "id": "TYT Matematik",
+   "video": "Eyüp B. (VDD)",
+   "banka": [
+    "Orijinal",
+    "Bilgi Sarmal"
+   ],
+   "konular": [
+    {
+     "ad": "Temel Kavramlar",
+     "katalog": "Temel Kavramlar",
+     "v": [
+      26,
+      27,
+      19,
+      12,
+      30
+     ],
+     "t": {
+      "Orijinal": 9,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Tek-Çift ve Pozitif-Negatif Sayılar",
+     "katalog": "Tek - Çift Sayılar",
+     "v": [
+      26,
+      22,
+      25
+     ],
+     "t": {
+      "Orijinal": 3,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Ardışık Sayılar",
+     "katalog": "Ardışık Sayılar",
+     "v": [
+      35,
+      12,
+      28
+     ],
+     "t": {
+      "Orijinal": 4,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Faktöriyel",
+     "katalog": "Faktöriyel",
+     "v": [
+      39,
+      20
+     ],
+     "t": {
+      "Orijinal": 2,
+      "Bilgi Sarmal": 1
+     }
+    },
+    {
+     "ad": "Asal Sayılar",
+     "katalog": "Asal Sayılar ve Asal Çarpanlarına Ayırma",
+     "v": [
+      29,
+      17
+     ],
+     "t": {
+      "Orijinal": 1,
+      "Bilgi Sarmal": 1
+     }
+    },
+    {
+     "ad": "Sayı Basamakları",
+     "katalog": "Basamak Kavramı",
+     "v": [
+      27,
+      19,
+      25
+     ],
+     "t": {
+      "Orijinal": 3,
+      "Bilgi Sarmal": 10
+     }
+    },
+    {
+     "ad": "Bölme ve Bölünebilme",
+     "katalog": "Bölme - Bölünebilme",
+     "v": [
+      17,
+      26,
+      41,
+      19,
+      29
+     ],
+     "t": {
+      "Orijinal": 6,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Asal Çarpanlara Ayırma",
+     "katalog": "Asal Sayılar ve Asal Çarpanlarına Ayırma",
+     "v": [
+      38,
+      18,
+      28
+     ],
+     "t": {
+      "Orijinal": 0,
+      "Bilgi Sarmal": 1
+     }
+    },
+    {
+     "ad": "EBOB ve EKOK",
+     "katalog": "Ebob - Ekok",
+     "v": [
+      36,
+      23,
+      22,
+      31
+     ],
+     "t": {
+      "Orijinal": 5,
+      "Bilgi Sarmal": 5
+     }
+    },
+    {
+     "ad": "Periyodik Problemler",
+     "katalog": "Periyodik Problemler",
+     "v": [
+      21,
+      12,
+      9
+     ],
+     "t": {
+      "Orijinal": 4,
+      "Bilgi Sarmal": 5
+     }
+    },
+    {
+     "ad": "Rasyonel ve Ondalıklı Sayılar",
+     "katalog": "Rasyonel Sayılar",
+     "v": [
+      30,
+      19,
+      11,
+      17
+     ],
+     "t": {
+      "Orijinal": 7,
+      "Bilgi Sarmal": 9
+     }
+    },
+    {
+     "ad": "Birinci Dereceden Denklemler",
+     "katalog": "1. Dereceden Denklemler",
+     "v": [
+      39,
+      23,
+      18
+     ],
+     "t": {
+      "Orijinal": 2,
+      "Bilgi Sarmal": 6
+     }
+    },
+    {
+     "ad": "Basit Eşitsizlikler",
+     "katalog": "Basit Eşitsizlikler",
+     "v": [
+      27,
+      33,
+      19,
+      24
+     ],
+     "t": {
+      "Orijinal": 9,
+      "Bilgi Sarmal": 7
+     }
+    },
+    {
+     "ad": "Mutlak Değer",
+     "katalog": "Mutlak Değer",
+     "v": [
+      48,
+      29,
+      27,
+      15,
+      28
+     ],
+     "t": {
+      "Orijinal": 7,
+      "Bilgi Sarmal": 7
+     }
+    },
+    {
+     "ad": "Üslü Sayılar",
+     "katalog": "Üslü Sayılar",
+     "v": [
+      29,
+      25,
+      29,
+      8,
+      16,
+      27
+     ],
+     "t": {
+      "Orijinal": 8,
+      "Bilgi Sarmal": 9
+     }
+    },
+    {
+     "ad": "Köklü Sayılar",
+     "katalog": "Köklü Sayılar",
+     "v": [
+      41,
+      35,
+      13,
+      21
+     ],
+     "t": {
+      "Orijinal": 9,
+      "Bilgi Sarmal": 8
+     }
+    },
+    {
+     "ad": "Çarpanlara Ayırma",
+     "katalog": "Çarpanlara Ayırma",
+     "v": [
+      33,
+      26,
+      26,
+      7,
+      27
+     ],
+     "t": {
+      "Orijinal": 6,
+      "Bilgi Sarmal": 5
+     }
+    },
+    {
+     "ad": "Oran ve Orantı",
+     "katalog": "Oran - Orantı",
+     "v": [
+      23,
+      25,
+      26,
+      18,
+      29,
+      39
+     ],
+     "t": {
+      "Orijinal": 7,
+      "Bilgi Sarmal": 8
+     }
+    },
+    {
+     "ad": "Sayı Problemleri",
+     "katalog": "Sayı Problemleri",
+     "v": [
+      36,
+      28,
+      26,
+      18,
+      31
+     ],
+     "t": {
+      "Orijinal": 8,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Kesir Problemleri",
+     "katalog": "Kesir Problemleri",
+     "v": [
+      31,
+      17,
+      40
+     ],
+     "t": {
+      "Orijinal": 4,
+      "Bilgi Sarmal": 10
+     }
+    },
+    {
+     "ad": "Yaş Problemleri",
+     "katalog": "Yaş Problemleri",
+     "v": [
+      18,
+      9,
+      17
+     ],
+     "t": {
+      "Orijinal": 3,
+      "Bilgi Sarmal": 5
+     }
+    },
+    {
+     "ad": "İşçi Problemleri",
+     "katalog": "İşçi Problemleri",
+     "v": [
+      39,
+      12,
+      28
+     ],
+     "t": {
+      "Orijinal": 4,
+      "Bilgi Sarmal": 3
+     }
+    },
+    {
+     "ad": "Hız Problemleri",
+     "katalog": "Hız Problemleri",
+     "v": [
+      24,
+      28,
+      12,
+      20,
+      16,
+      17,
+      15
+     ],
+     "t": {
+      "Orijinal": 7,
+      "Bilgi Sarmal": 6
+     }
+    },
+    {
+     "ad": "Yüzde ve Kâr-Zarar Problemleri",
+     "katalog": "Yüzde ve Kâr - Zarar Problemleri",
+     "v": [
+      20,
+      37,
+      22,
+      15,
+      19
+     ],
+     "t": {
+      "Orijinal": 7,
+      "Bilgi Sarmal": 6
+     }
+    },
+    {
+     "ad": "Karışım Problemleri",
+     "katalog": "Karışım Problemleri",
+     "v": [
+      30,
+      16,
+      27
+     ],
+     "t": {
+      "Orijinal": 4,
+      "Bilgi Sarmal": 4
+     }
+    },
+    {
+     "ad": "Grafik Problemleri",
+     "katalog": "Grafik Problemleri",
+     "v": [
+      19,
+      22,
+      26
+     ],
+     "t": {
+      "Orijinal": 13,
+      "Bilgi Sarmal": 1
+     }
+    },
+    {
+     "ad": "Veri Analizi ve Grafikler",
+     "katalog": "Veri Analizi ve Grafikler",
+     "v": [
+      31,
+      20,
+      19
+     ],
+     "t": {
+      "Orijinal": 3,
+      "Bilgi Sarmal": 4
+     }
+    },
+    {
+     "ad": "Kümeler ve Kartezyen Çarpım",
+     "katalog": "Kümeler ve Kartezyen Çarpımı",
+     "v": [
+      21,
+      30,
+      13,
+      32,
+      35,
+      27,
+      26,
+      35,
+      19
+     ],
+     "t": {
+      "Orijinal": 6,
+      "Bilgi Sarmal": 6
+     }
+    },
+    {
+     "ad": "Fonksiyonlarda Tanım ve İşlemler",
+     "katalog": "Fonksiyonlar",
+     "v": [
+      27,
+      34,
+      20,
+      23,
+      10
+     ],
+     "t": {
+      "Orijinal": 2,
+      "Bilgi Sarmal": 0
+     }
+    },
+    {
+     "ad": "Fonksiyon Çeşitleri ve Soru Çözümü",
+     "katalog": "Fonksiyonlar",
+     "v": [
+      30,
+      39,
+      21,
+      16,
+      22,
+      32
+     ],
+     "t": {
+      "Orijinal": 2,
+      "Bilgi Sarmal": 1
+     }
+    },
+    {
+     "ad": "Ters ve Bileşke Fonksiyon, Grafikler",
+     "katalog": "Fonksiyonlar",
+     "v": [
+      29,
+      12,
+      43,
+      65,
+      45,
+      20,
+      32,
+      43,
+      34
+     ],
+     "t": {
+      "Orijinal": 5,
+      "Bilgi Sarmal": 8
+     }
+    },
+    {
+     "ad": "Sayma ve Permütasyon",
+     "katalog": "Sayma - Permütasyon - Kombinasyon",
+     "v": [
+      45,
+      19,
+      21,
+      24,
+      24,
+      13,
+      19,
+      31,
+      27,
+      31
+     ],
+     "t": {
+      "Orijinal": 5,
+      "Bilgi Sarmal": 1
+     }
+    },
+    {
+     "ad": "Kombinasyon",
+     "katalog": "Sayma - Permütasyon - Kombinasyon",
+     "v": [
+      26,
+      17,
+      38,
+      28,
+      31,
+      35
+     ],
+     "t": {
+      "Orijinal": 4,
+      "Bilgi Sarmal": 1
+     }
+    },
+    {
+     "ad": "Binom",
+     "katalog": "Binom",
+     "v": [
+      41,
+      10,
+      16
+     ],
+     "t": {
+      "Orijinal": 2,
+      "Bilgi Sarmal": 0
+     }
+    },
+    {
+     "ad": "Olasılık",
+     "katalog": "Olasılık",
+     "v": [
+      21,
+      14,
+      12,
+      11,
+      12,
+      28
+     ],
+     "t": {
+      "Orijinal": 5,
+      "Bilgi Sarmal": 6
+     }
+    },
+    {
+     "ad": "Mantık",
+     "katalog": "Mantık",
+     "v": [
+      19,
+      14,
+      17,
+      8,
+      18,
+      20
+     ],
+     "t": {
+      "Orijinal": 5,
+      "Bilgi Sarmal": 5
+     }
+    },
+    {
+     "ad": "Polinomlar",
+     "katalog": "Polinomlar",
+     "v": [
+      30,
+      7,
+      18,
+      16,
+      29,
+      10,
+      50,
+      30,
+      27
+     ],
+     "t": {
+      "Orijinal": 3,
+      "Bilgi Sarmal": 4
+     }
+    },
+    {
+     "ad": "İkinci Dereceden Denklemler",
+     "katalog": "2. Dereceden Denklemler",
+     "v": [
+      22,
+      21,
+      16,
+      17,
+      29,
+      11,
+      16,
+      13,
+      28
+     ],
+     "t": {
+      "Orijinal": 4,
+      "Bilgi Sarmal": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "TYT Fizik",
+   "video": "Özcan Aykın (55 Günde TYT Fizik)",
+   "banka": [
+    "3D",
+    "345"
+   ],
+   "konular": [
+    {
+     "ad": "Başlangıç ve Sınav Tanıtımı",
+     "katalog": "Başlangıç ve Sınav Tanıtımı",
+     "v": [
+      5
+     ],
+     "t": {
+      "345": 0,
+      "3D": 0
+     }
+    },
+    {
+     "ad": "Fizik Bilimine Giriş",
+     "katalog": "Fizik Bilimine Giriş",
+     "v": [
+      28,
+      28,
+      28
+     ],
+     "t": {
+      "345": 7,
+      "3D": 7
+     }
+    },
+    {
+     "ad": "Madde ve Özellikleri",
+     "katalog": "Madde ve Özellikleri",
+     "v": [
+      30,
+      25,
+      22,
+      27,
+      24,
+      33,
+      32
+     ],
+     "t": {
+      "345": 11,
+      "3D": 10
+     }
+    },
+    {
+     "ad": "Hareket",
+     "katalog": "Hareket ve Kuvvet",
+     "v": [
+      37,
+      32,
+      30,
+      27,
+      20
+     ],
+     "t": {
+      "345": 13,
+      "3D": 11
+     }
+    },
+    {
+     "ad": "Kuvvet",
+     "katalog": "Hareket ve Kuvvet",
+     "v": [
+      24,
+      37,
+      26,
+      30,
+      22,
+      26
+     ],
+     "t": {
+      "345": 14,
+      "3D": 9
+     }
+    },
+    {
+     "ad": "İş, Güç ve Enerji",
+     "katalog": "İş, Güç ve Enerji",
+     "v": [
+      29,
+      31,
+      32,
+      23,
+      24,
+      21
+     ],
+     "t": {
+      "345": 15,
+      "3D": 11
+     }
+    },
+    {
+     "ad": "Isı ve Sıcaklık",
+     "katalog": "Isı, Sıcaklık ve Genleşme",
+     "v": [
+      31,
+      15,
+      29,
+      41,
+      32,
+      32,
+      25,
+      23
+     ],
+     "t": {
+      "345": 4,
+      "3D": 9
+     }
+    },
+    {
+     "ad": "Genleşme",
+     "katalog": "Isı, Sıcaklık ve Genleşme",
+     "v": [
+      23,
+      22,
+      31
+     ],
+     "t": {
+      "345": 11,
+      "3D": 8
+     }
+    },
+    {
+     "ad": "Elektrostatik",
+     "katalog": "Elektrostatik",
+     "v": [
+      20,
+      37,
+      28,
+      29,
+      19,
+      23,
+      27,
+      23
+     ],
+     "t": {
+      "345": 11,
+      "3D": 3
+     }
+    },
+    {
+     "ad": "Elektrik Akımı ve Devreler",
+     "katalog": "Elektrik Akımı ve Devreler",
+     "v": [
+      38,
+      25,
+      42,
+      38,
+      29,
+      19,
+      18,
+      38,
+      24,
+      18
+     ],
+     "t": {
+      "345": 14,
+      "3D": 11
+     }
+    },
+    {
+     "ad": "Manyetizma",
+     "katalog": "Manyetizma",
+     "v": [
+      34,
+      35,
+      22,
+      14,
+      31,
+      21
+     ],
+     "t": {
+      "345": 6,
+      "3D": 7
+     }
+    },
+    {
+     "ad": "Katı ve Sıvı Basıncı",
+     "katalog": "Basınç",
+     "v": [
+      29,
+      20,
+      26,
+      23,
+      29
+     ],
+     "t": {
+      "345": 2,
+      "3D": 4
+     }
+    },
+    {
+     "ad": "Gaz ve Akışkan Basıncı",
+     "katalog": "Basınç",
+     "v": [
+      32,
+      29,
+      27,
+      26,
+      26,
+      16,
+      22,
+      23
+     ],
+     "t": {
+      "345": 11,
+      "3D": 9
+     }
+    },
+    {
+     "ad": "Kaldırma Kuvveti",
+     "katalog": "Kaldırma Kuvveti",
+     "v": [
+      34,
+      34,
+      31,
+      28
+     ],
+     "t": {
+      "345": 10,
+      "3D": 11
+     }
+    },
+    {
+     "ad": "Aydınlanma",
+     "katalog": "Optik",
+     "v": [
+      24,
+      24,
+      24
+     ],
+     "t": {
+      "345": 1,
+      "3D": 1
+     }
+    },
+    {
+     "ad": "Gölge",
+     "katalog": "Optik",
+     "v": [
+      26,
+      30,
+      21
+     ],
+     "t": {
+      "345": 5,
+      "3D": 2
+     }
+    },
+    {
+     "ad": "Yansıma ve Düzlem Ayna",
+     "katalog": "Optik",
+     "v": [
+      34,
+      36,
+      22,
+      27
+     ],
+     "t": {
+      "345": 4,
+      "3D": 2
+     }
+    },
+    {
+     "ad": "Küresel Aynalar",
+     "katalog": "Optik",
+     "v": [
+      31,
+      14,
+      39,
+      19,
+      26
+     ],
+     "t": {
+      "345": 5,
+      "3D": 3
+     }
+    },
+    {
+     "ad": "Işığın Kırılması",
+     "katalog": "Optik",
+     "v": [
+      33,
+      39,
+      25,
+      33
+     ],
+     "t": {
+      "345": 8,
+      "3D": 4
+     }
+    },
+    {
+     "ad": "Mercekler",
+     "katalog": "Optik",
+     "v": [
+      33,
+      23,
+      40,
+      31
+     ],
+     "t": {
+      "345": 4,
+      "3D": 3
+     }
+    },
+    {
+     "ad": "Prizmalar ve Renkler",
+     "katalog": "Optik",
+     "v": [
+      33,
+      40,
+      24
+     ],
+     "t": {
+      "345": 0,
+      "3D": 6
+     }
+    },
+    {
+     "ad": "Dalgaların Temel Kavramları",
+     "katalog": "Dalgalar",
+     "v": [
+      34,
+      28
+     ],
+     "t": {
+      "345": 0,
+      "3D": 1
+     }
+    },
+    {
+     "ad": "Yay Dalgaları",
+     "katalog": "Dalgalar",
+     "v": [
+      38,
+      38,
+      32,
+      27
+     ],
+     "t": {
+      "345": 8,
+      "3D": 3
+     }
+    },
+    {
+     "ad": "Su Dalgaları",
+     "katalog": "Dalgalar",
+     "v": [
+      21,
+      31,
+      16,
+      40,
+      37
+     ],
+     "t": {
+      "345": 8,
+      "3D": 3
+     }
+    },
+    {
+     "ad": "Ses ve Deprem Dalgaları",
+     "katalog": "Dalgalar",
+     "v": [
+      44,
+      22
+     ],
+     "t": {
+      "345": 6,
+      "3D": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "TYT Kimya",
+   "video": "Yakup Demir (Ferrum 2027)",
+   "banka": [
+    "Orbital",
+    "Palme"
+   ],
+   "konular": [
+    {
+     "ad": "Kimya Bilimi",
+     "katalog": "Kimya Bilimi",
+     "v": [
+      20,
+      18,
+      25,
+      21,
+      18,
+      27
+     ],
+     "t": {
+      "Orbital": 13,
+      "Palme": 11
+     }
+    },
+    {
+     "ad": "Atom ve Periyodik Sistem",
+     "katalog": "Atom ve Periyodik Sistem",
+     "v": [
+      21,
+      21,
+      29,
+      16,
+      27,
+      17,
+      21,
+      27,
+      16
+     ],
+     "t": {
+      "Orbital": 17,
+      "Palme": 19
+     }
+    },
+    {
+     "ad": "Kimyasal Türler ve Güçlü Etkileşimler",
+     "katalog": "Kimyasal Türler Arası Etkileşimler",
+     "v": [
+      25,
+      19,
+      26,
+      27,
+      18,
+      19,
+      33,
+      10,
+      14
+     ],
+     "t": {
+      "Orbital": 9,
+      "Palme": 15
+     }
+    },
+    {
+     "ad": "Zayıf Etkileşimler ve Değişimler",
+     "katalog": "Kimyasal Türler Arası Etkileşimler",
+     "v": [
+      16,
+      25,
+      18,
+      15
+     ],
+     "t": {
+      "Orbital": 8,
+      "Palme": 3
+     }
+    },
+    {
+     "ad": "Maddenin Hâlleri",
+     "katalog": "Maddenin Halleri",
+     "v": [
+      25,
+      18,
+      22,
+      19,
+      37,
+      22,
+      15,
+      5
+     ],
+     "t": {
+      "Orbital": 17,
+      "Palme": 13
+     }
+    },
+    {
+     "ad": "Doğa ve Kimya",
+     "katalog": "Doğa ve Kimya",
+     "v": [
+      19,
+      13,
+      20
+     ],
+     "t": {
+      "Orbital": 6,
+      "Palme": 5
+     }
+    },
+    {
+     "ad": "Kimyanın Temel Kanunları",
+     "katalog": "Kimyanın Temel Kanunları",
+     "v": [
+      23,
+      21,
+      29
+     ],
+     "t": {
+      "Orbital": 10,
+      "Palme": 7
+     }
+    },
+    {
+     "ad": "Mol Kavramı",
+     "katalog": "Mol Kavramı",
+     "v": [
+      35,
+      20,
+      27,
+      20,
+      27
+     ],
+     "t": {
+      "Orbital": 10,
+      "Palme": 8
+     }
+    },
+    {
+     "ad": "Kimyasal Tepkimeler ve Denklemler",
+     "katalog": "Kimyasal Tepkimeler ve Hesaplamalar",
+     "v": [
+      33,
+      27,
+      19
+     ],
+     "t": {
+      "Orbital": 2,
+      "Palme": 7
+     }
+    },
+    {
+     "ad": "Kimyasal Hesaplamalar",
+     "katalog": "Kimyasal Tepkimeler ve Hesaplamalar",
+     "v": [
+      23,
+      36,
+      29,
+      25
+     ],
+     "t": {
+      "Orbital": 11,
+      "Palme": 8
+     }
+    },
+    {
+     "ad": "Karışımlar",
+     "katalog": "Karışımlar",
+     "v": [
+      24,
+      22,
+      25,
+      28,
+      14,
+      26,
+      19
+     ],
+     "t": {
+      "Orbital": 17,
+      "Palme": 15
+     }
+    },
+    {
+     "ad": "Asitler, Bazlar ve Tuzlar",
+     "katalog": "Asitler, Bazlar ve Tuzlar",
+     "v": [
+      25,
+      14,
+      26,
+      16,
+      13,
+      11
+     ],
+     "t": {
+      "Orbital": 14,
+      "Palme": 13
+     }
+    },
+    {
+     "ad": "Kimya Her Yerde",
+     "katalog": "Kimya Her Yerde",
+     "v": [
+      18,
+      19,
+      11
+     ],
+     "t": {
+      "Orbital": 7,
+      "Palme": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "TYT Biyoloji",
+   "video": "Dr. Biyoloji",
+   "banka": [
+    "Biyotik",
+    "Palme",
+    "Bilgi Sarmal"
+   ],
+   "konular": [
+    {
+     "ad": "Canlıların Ortak Özellikleri ve Virüsler",
+     "katalog": "Canlıların Ortak Özellikleri",
+     "v": [
+      33,
+      10,
+      18
+     ],
+     "t": {
+      "Biyotik": 7,
+      "Palme": 6,
+      "Bilgi Sarmal": 4
+     }
+    },
+    {
+     "ad": "İnorganik Bileşikler",
+     "katalog": "Canlıların Temel Bileşenleri",
+     "v": [
+      10,
+      13,
+      15
+     ],
+     "t": {
+      "Biyotik": 3,
+      "Palme": 2,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Organik Bileşikler",
+     "katalog": "Canlıların Temel Bileşenleri",
+     "v": [
+      21,
+      12,
+      14,
+      17
+     ],
+     "t": {
+      "Biyotik": 8,
+      "Palme": 3,
+      "Bilgi Sarmal": 3
+     }
+    },
+    {
+     "ad": "Enzimler ve Vitaminler",
+     "katalog": "Canlıların Temel Bileşenleri",
+     "v": [
+      19,
+      16,
+      8,
+      14
+     ],
+     "t": {
+      "Biyotik": 5,
+      "Palme": 3,
+      "Bilgi Sarmal": 3
+     }
+    },
+    {
+     "ad": "Nükleik Asitler ve ATP",
+     "katalog": "Canlıların Temel Bileşenleri",
+     "v": [
+      16,
+      14,
+      19
+     ],
+     "t": {
+      "Biyotik": 7,
+      "Palme": 2,
+      "Bilgi Sarmal": 11
+     }
+    },
+    {
+     "ad": "Hücre Organelleri",
+     "katalog": "Hücre ve Organelleri",
+     "v": [
+      27,
+      14,
+      19
+     ],
+     "t": {
+      "Biyotik": 6,
+      "Palme": 5,
+      "Bilgi Sarmal": 6
+     }
+    },
+    {
+     "ad": "Hücre Zarı ve Bilimsel Yöntem",
+     "katalog": "Hücre Zarından Madde Geçişi",
+     "v": [
+      28,
+      8,
+      8,
+      19
+     ],
+     "t": {
+      "Biyotik": 16,
+      "Palme": 10,
+      "Bilgi Sarmal": 13
+     }
+    },
+    {
+     "ad": "Sınıflandırma, Bakteri ve Arke",
+     "katalog": "Canlıların Sınıflandırılması",
+     "v": [
+      15,
+      17,
+      13
+     ],
+     "t": {
+      "Biyotik": 8,
+      "Palme": 8,
+      "Bilgi Sarmal": 3
+     }
+    },
+    {
+     "ad": "Protista, Bitkiler ve Mantarlar",
+     "katalog": "Canlıların Sınıflandırılması",
+     "v": [
+      8,
+      8,
+      5,
+      14
+     ],
+     "t": {
+      "Biyotik": 2,
+      "Palme": 5,
+      "Bilgi Sarmal": 3
+     }
+    },
+    {
+     "ad": "Hayvanlar",
+     "katalog": "Canlıların Sınıflandırılması",
+     "v": [
+      12,
+      13,
+      15
+     ],
+     "t": {
+      "Biyotik": 6,
+      "Palme": 5,
+      "Bilgi Sarmal": 13
+     }
+    },
+    {
+     "ad": "Mitoz Bölünme",
+     "katalog": "Hücre Bölünmeleri (Mitoz - Mayoz)",
+     "v": [
+      23,
+      15
+     ],
+     "t": {
+      "Biyotik": 5,
+      "Palme": 3,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Mayoz Bölünme",
+     "katalog": "Hücre Bölünmeleri (Mitoz - Mayoz)",
+     "v": [
+      10,
+      19
+     ],
+     "t": {
+      "Biyotik": 4,
+      "Palme": 7,
+      "Bilgi Sarmal": 2
+     }
+    },
+    {
+     "ad": "Eşeysiz ve Eşeyli Üreme",
+     "katalog": "Eşeyli ve Eşeysiz Üreme",
+     "v": [
+      20,
+      11,
+      15
+     ],
+     "t": {
+      "Biyotik": 11,
+      "Palme": 10,
+      "Bilgi Sarmal": 13
+     }
+    },
+    {
+     "ad": "Kalıtım",
+     "katalog": "Kalıtım",
+     "v": [
+      9,
+      18,
+      10,
+      15,
+      12,
+      6,
+      28
+     ],
+     "t": {
+      "Biyotik": 19,
+      "Palme": 23,
+      "Bilgi Sarmal": 24
+     }
+    },
+    {
+     "ad": "Ekosistem Ekolojisi",
+     "katalog": "Ekosistem Ekolojisi",
+     "v": [
+      8,
+      12,
+      11,
+      15
+     ],
+     "t": {
+      "Biyotik": 4,
+      "Palme": 5,
+      "Bilgi Sarmal": 3
+     }
+    },
+    {
+     "ad": "Madde Döngüleri ve Çevre Sorunları",
+     "katalog": "Güncel Çevre Sorunları",
+     "v": [
+      9,
+      11,
+      14
+     ],
+     "t": {
+      "Biyotik": 8,
+      "Palme": 8,
+      "Bilgi Sarmal": 14
+     }
+    }
+   ]
+  }
+ ]
 }

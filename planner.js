@@ -21,7 +21,7 @@
   const mins = (L, dk, t = Date.now()) => (L === 0 ? (new Date(ds(t) + 12 * 3600e3).getDate() % 2 ? dk : dk - ADIM) : Math.min(TAVAN, dk + (L - 1) * ADIM));
   const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const SAAT = [[180, '3 saat'], [210, '3,5 saat'], [240, '4 saat']];
-  const KISA = { 'TYT Matematik': 'Mat', 'TYT Fizik': 'Fizik', 'TYT Kimya': 'Kimya', 'TYT Biyoloji': 'Biyo' };
+  const KISA = { 'TYT Türkçe': 'Türkçe', 'TYT Matematik': 'Mat', 'TYT Fizik': 'Fizik', 'TYT Kimya': 'Kimya', 'TYT Biyoloji': 'Biyo' };
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
   const $ = (s, r = document) => r.querySelector(s);
@@ -137,6 +137,7 @@
     let left = budget;
     if (withFixed) {
       if (C.tekrarDue()) { ids.push('tekrar'); left -= 20; }
+      if (dersOf('TYT Türkçe')) { ids.push('par|' + dk()); left -= 30; } // her gün paragraf
       for (const id of dueReviews().slice(0, 2)) { ids.push(id); left -= 20; }
     }
     const vids = {}; for (const id of have) { const it = BYID.get(id); if (it && it.tip === 'video') vids[it.ders] = 1; }
@@ -160,6 +161,7 @@
   }
   function state(id) {
     if (id === 'tekrar') return C.tekrarMet() ? 'done' : 'open';
+    if (id.startsWith('par|')) return S.done[id] ? 'done' : 'open';
     if (id.startsWith('rv|')) { const r = S.rv[id.slice(3)]; return !r || r.last === dk() || r.due >= ds() + DAY ? 'done' : 'open'; }
     if (S.done[id]) return 'done';
     const it = BYID.get(id); return !it ? 'done' : 'open';
@@ -171,7 +173,7 @@
     if (S.ramp.w) {
       let ok = 0;
       // gün tamam: o gün tamamlandı diye işaretlenmiş ya da listedeki bütün video/testler o gün bitirilmiş
-      const dayOk = (k) => S.ok[k] || ((S.gun[k] || []).length && S.gun[k].every(id => BYID.has(id) && S.done[id] && dk(S.done[id].t) === k));
+      const dayOk = (k) => S.ok[k] || ((S.gun[k] || []).length && S.gun[k].every(id => (BYID.has(id) || id.startsWith('par|')) && S.done[id] && dk(S.done[id].t) === k));
       for (let i = 1; i <= 7; i++) if (dayOk(dk(wk - i * DAY + 12 * 3600e3))) ok++;
       if (ok >= 4) S.ramp.L = Math.min(maxL(S.kur.dk), S.ramp.L + 1);
     }
@@ -207,6 +209,7 @@
   const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}` : `${m} dk`);
   function describe(id) {
     if (id === 'tekrar') { const t = C.tekrarInfo(); return { icon: 'i-repeat', title: 'Sırası gelen tekrarlar', sub: `${t.q ? `${t.q} soru` : ''}${t.q && t.c ? ' · ' : ''}${t.c ? `${t.c} kart` : ''}${t.q || t.c ? ' · ' : ''}her gün ilk iş`, est: 20 }; }
+    if (id.startsWith('par|')) return { icon: 'i-book', ders: 'TYT Türkçe', title: 'Paragraf', sub: '15–20 soru · süre tut, yanlışları işaretle', est: 30, par: true };
     if (id.startsWith('rv|')) {
       const key = id.slice(3), L = rvLabel(key), r = S.rv[key]; if (!L || !r) return null;
       const qs = C.konuQuestions(L.ders, L.kat), d = dersOf(L.ders), b2 = d.banka[1], n2 = (b2 && d.konular[L.ki].t[b2]) || 0;
@@ -267,6 +270,7 @@
     if (id.startsWith('rv|') && x.qs.length) { await finish(id, { lvl: 3 }); return C.startSession(x.qs.slice(0, 12)); }
     if (window.Timer && Timer.running()) { C.toast('Önce çalışan sayacı bitir.'); return C.show('timer'); }
     const o = x.it ? { ders: x.it.ders, konu: x.it.kat, kaynak: x.it.kaynak, tur: x.it.tip === 'video' ? 'konu' : 'soru' }
+      : x.par ? { ders: 'TYT Türkçe', konu: 'Paragraf', kaynak: '', tur: 'soru' }
       : { ders: x.L.ders, konu: x.L.kat, kaynak: x.bank || '', tur: 'tekrar' };
     await Timer.start(o);
     const rid = Timer.runId() || '';
