@@ -199,7 +199,8 @@
     const t1 = Date.now(), ms = manual ? 0 : activeMs(R, t1), sid = manual ? 'w' + t1.toString(36) + Math.random().toString(36).slice(2, 7) : R.id;
     const c = counted(o) && o.tur !== 'deneme';
     const d = new Date(manual ? t1 - 60 * MIN : o.t0), iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    const scale = (id, txt, lo, hi, names) => `<div class="tm-scale${names ? ' words' : ''}" id="${id}"><span class="lab">${txt}</span><div class="seg tm-seg">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}">${names ? names[i - 1] : i}</button>`).join('')}</div><small>${names ? `${lo} ${hi}` : `${lo} · ${hi}`}</small></div>`;
+    // 3 seçenek: kayıtta 1 / 3 / 5 (eski 1–5 kayıtları ve analiz eşikleri aynen çalışır)
+    const scale = (id, txt, hint, names) => `<div class="tm-scale words" id="${id}"><span class="lab">${txt}</span><div class="seg tm-seg">${[1, 3, 5].map((v, i) => `<button type="button" data-v="${v}">${names[i]}</button>`).join('')}</div>${hint ? `<small>${hint}</small>` : ''}</div>`;
     C.openModal(`<form id="tm-form" autocomplete="off">
       <h2>${manual ? 'Sayaçsız oturum ekle' : 'Oturumu bitir'}</h2>
       <p class="muted">${esc(label(o))} · ${TUR[o.tur]}</p>
@@ -214,8 +215,8 @@
       </div><p class="tm-calc muted" id="tf-calc">Boş ve net kendiliğinden hesaplanır (4 yanlış 1 doğruyu götürür).</p>` : ''}
       ${o.tur === 'deneme' ? `<p class="muted">Deneme netlerini bölüm bölüm girmek için kaydettikten sonra deneme formu açılır.</p>` : ''}
       <details class="tm-more" open><summary>Nasıl geçti? <small>isteğe bağlı, atlayabilirsin</small></summary>
-        ${scale('tf-odak', 'Odak', '1 dağınık', '5 çok iyi')}
-        ${scale('tf-tin', 'Tinnitus', 'çalışırken', 'ne kadar rahatsız etti?', ['Hiç', 'Az', 'Orta', 'Çok', 'Aşırı'])}
+        ${scale('tf-odak', 'Odak', '', ['Dağınık', 'Orta', 'İyi'])}
+        ${scale('tf-tin', 'Tinnitus', 'çalışırken ne kadar rahatsız etti?', ['Düşük', 'Orta', 'Yüksek'])}
         <div class="tm-scale"><span class="lab">Müzik</span><div class="seg tm-seg" id="tf-muz"><button type="button" data-v="1" class="${SET.muz === 1 ? 'on' : ''}">Açıktı</button><button type="button" data-v="0" class="${SET.muz === 0 ? 'on' : ''}">Kapalıydı</button></div></div>
         <label class="field">Not <input id="tf-not" maxlength="160" placeholder="ör. türev çok zorladı"></label>
       </details>
@@ -438,8 +439,8 @@
     const need = (a) => `${Math.min(a.qk, MINK)}/${MINK} oturum, ${Math.min(a.d + a.y, MINQ)}/${MINQ} soru`;
     const tests = [
       { t: 'Müzik', a: ['açıkken', q.filter(s => s.muz === 1)], b: ['kapalıyken', q.filter(s => s.muz === 0)] },
-      { t: 'Odak', a: ['iyi olduğunda (4–5)', q.filter(s => s.odak >= 4)], b: ['dağınık olduğunda (1–2)', q.filter(s => s.odak && s.odak <= 2)] },
-      { t: 'Tinnitus', a: ['az rahatsız ettiğinde (1–2)', q.filter(s => s.tin && s.tin <= 2)], b: ['çok rahatsız ettiğinde (4–5)', q.filter(s => s.tin >= 4)] },
+      { t: 'Odak', a: ['iyi olduğunda', q.filter(s => s.odak >= 4)], b: ['dağınık olduğunda', q.filter(s => s.odak && s.odak <= 2)] },
+      { t: 'Tinnitus', a: ['düşükken', q.filter(s => s.tin && s.tin <= 2)], b: ['yüksekken', q.filter(s => s.tin >= 4)] },
       { t: 'Oturum uzunluğu', a: ['1 saatten kısa oturumlarda', q.filter(s => s.ms < 60 * MIN)], b: ['1,5 saati geçen oturumlarda', q.filter(s => s.ms >= 90 * MIN)] }
     ];
     const out = [], wait = [];
