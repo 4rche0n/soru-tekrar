@@ -230,7 +230,8 @@
   // ---------------------------------------------------------------------
   // yedek: dışa aktarma ve birleştirme (geri yükleme app.js'teki tek işlemle yazılır)
   // ---------------------------------------------------------------------
-  const exportData = () => ({ goalPrefs: P, goals: G, usage: U, leechAck: A, exams: E, sessions: S });
+  const PL = () => window.Planner; // Program (planner.js): yedekte daily.plan alanı, aynı tek işlemle yazılır
+  const exportData = () => ({ goalPrefs: P, goals: G, usage: U, leechAck: A, exams: E, sessions: S, plan: PL() ? PL().exportData() : undefined });
   // geri yüklemede yazılacak meta kayıtlarını hazırlar; commit() yazma başarılı olunca bellekteki hali günceller
   function prepareRestore(d) {
     d = obj(d);
@@ -248,12 +249,13 @@
     const have = new Set(E.map(e => e.id)), exs = [...E, ...cleanExams(d.exams).filter(e => !have.has(e.id))];
     // masa başı oturumlar: kimliğe göre, son değişen / silinen kazanır
     const sr = mergeSessions(S, cleanSessions(d.sessions)), ses = sr.list;
+    const pp = PL() ? PL().prepareRestore(d.plan) : null;
     hold = true; // birleştirilen değerler yazılana kadar sayaç eski hali kaydetmesin
     return {
-      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }],
+      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }, ...(pp ? pp.meta : [])],
       sesTaken: sr.taken, // geri yüklemenin yazdığı oturumlar [id, u]: geri alırken yalnız bunlar (hâlâ aynıysa) eski haline döner
-      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; },
-      abort() { hold = false; }
+      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; pp && pp.commit(); },
+      abort() { hold = false; pp && pp.abort(); }
     };
   }
   // geri yüklemeyi geri alma: geri yüklemenin getirdiği günler/değerler kalkar; bugün ve sonradan yapılanlar korunur
@@ -277,14 +279,15 @@
       for (const s of S) if (s.u > t) ps.set(s.id, s);
       ses = [...ps.values()];
     }
+    const pp = PL() && prev.plan ? PL().prepareUndo(prev.plan, t) : null;
     hold = true;
     return {
-      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }],
-      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; },
-      abort() { hold = false; }
+      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }, ...(pp ? pp.meta : [])],
+      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; pp && pp.commit(); },
+      abort() { hold = false; pp && pp.abort(); }
     };
   }
-  async function wipe() { G = {}; U = {}; A = {}; E = []; S = []; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech, m: P.m }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
+  async function wipe() { if (PL()) await PL().wipe(); G = {}; U = {}; A = {}; E = []; S = []; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech, m: P.m }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
 
   window.Daily = {
     dayStart, dayKey, init, reload: load,

@@ -269,6 +269,7 @@
         SET.muz = pick.muz; saveSet().catch(() => {});
         await C.markChanged(1).catch(() => {});
         C.closeModal(); render();
+        dispatchEvent(new CustomEvent('tm:saved', { detail: s })); // Program: sayaçla başlatılan görev tamamlanır
         C.toast(`Kaydedildi: ${fmtDur(s.ms)}${s.n ? ` · ${s.n} soru · ${fmtNet(net(s.d, s.y))} net` : ''}.`, 3500);
         if (o.tur === 'deneme') C.openExamForm();
         else if (s.y >= 3 && o.tur === 'soru') wrongHint(s);
@@ -486,5 +487,5 @@
 
   // "Tüm verileri sil": çalışan sayaç ve hızlı başlat listesi de gider
   async function wipe() { R = null; unlockScreen(); document.title = baseTitle; SET = { last: [], muz: 1, brk: 0, tur: 'soru' }; await C.setMeta(RUN_KEY, null); await saveSet(); render(); }
-  window.Timer = { init, render, wipe, running: () => !!R, todayMs, statsHtml, weeklyTips, fmtDur, TUR, label };
+  window.Timer = { init, render, wipe, start, runId: () => (R ? R.id : ''), running: () => !!R, todayMs, statsHtml, weeklyTips, fmtDur, TUR, label };
 })();

@@ -731,3 +731,29 @@ html.kid .eyebrow { color: #1f6f84; }
 @media (max-width: 1180px) and (pointer: coarse), (max-width: 700px) { .tm-go .btn { width: 100%; } }
 @media (min-width: 600px) { .tm-tur { grid-template-columns: repeat(4, 1fr) !important; } .tm-tur button { white-space: nowrap; } }
 .tm-tur button.on { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* Program (planner.js): günün görev kartları */
+.pg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pg-head h1 { margin: 0; }
+.pg-sum { margin: 6px 0 12px; }
+.pg-list { display: grid; gap: 8px; }
+.pg-task { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.pg-task.done { opacity: .55; }
+.pg-task.done b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.pg-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); }
+.pg-ic svg { width: 18px; height: 18px; }
+.pg-txt { display: grid; gap: 2px; min-width: 0; }
+.pg-txt b { font-size: 15px; }
+.pg-txt small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.pg-ders { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); }
+.pg-act { display: flex; gap: 6px; align-items: center; }
+.pg-ok { font-size: 20px; color: var(--accent-text); font-weight: 700; padding: 0 6px; }
+.pg-h3 { font-size: 15px; margin: 18px 0 8px; }
+.pg-rows { display: grid; gap: 12px; margin: 12px 0; }
+.pg-row { display: grid; grid-template-columns: 1fr 120px 40px; gap: 10px; align-items: center; }
+.pg-row small { display: block; }
+.pg-row .progress { height: 8px; }
+.pg-hol { display: flex; gap: 8px; align-items: center; }
+.pg-3 button { min-width: 80px; }
+.pg-dk button { min-width: 72px; width: auto; padding: 0 12px; }
+@media (max-width: 560px) { .pg-task { grid-template-columns: 32px 1fr; } .pg-act { grid-column: 1 / -1; justify-content: flex-end; } .pg-row { grid-template-columns: 1fr 70px 36px; } }

@@ -501,7 +501,7 @@
     box.classList.remove('hidden');
   }
   // açık bekleyen ekranda 04:00 gün dönümü ve vadesi gelenler için planı tazele
-  const planTick = () => { if (READY && !document.hidden && $('#view-study').classList.contains('active') && !$('#study-setup').classList.contains('hidden') && $('#modal').classList.contains('hidden')) renderPlan().catch(() => {}); };
+  const planTick = () => { if (READY && !document.hidden && $('#view-study').classList.contains('active') && !$('#study-setup').classList.contains('hidden') && $('#modal').classList.contains('hidden')) { renderPlan().catch(() => {}); if (window.Planner) Planner.refresh().catch(() => {}); } };
   setInterval(planTick, 60000); document.addEventListener('visibilitychange', planTick);
   // plan akışı: önce sorular, sonra kartlar
   async function planStart() {
@@ -573,6 +573,7 @@
     const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
     $('#st-today').innerHTML = L.length ? tile(L.filter(isDue).length, 'Bekleyen tekrar') + tile(doneToday, 'Bugün çözülen') + tile(L.length, 'Toplam soru') : '';
     renderPlan().catch(e => console.error(e));
+    if (window.Planner && READY) Planner.render();
     if (window.Cards && Cards.count()) $('#st-today').insertAdjacentHTML('beforeend', `<button class="tile tile-link" data-go="cards"><div class="v">${Cards.dueCount()}</div><div class="k">Bekleyen kart →</div></button>`);
     // yedek hatırlatıcı
     const ban = $('#backup-banner'), age = Date.now() - (BACKUP.last || 0);
@@ -1955,6 +1956,13 @@
         openExamForm: () => openExamForm(Daily.exams().slice(-1)[0]?.tur || 'TYT'), onChange: () => { refreshFilters(); updateHome(); },
         onImported: () => { Timer.render(); refreshFilters(); updateHome(); if ($('#view-stats').classList.contains('active')) renderStats(); } };
       await Transfer.init(tctx); await Timer.init(tctx);
+      // Program (günlük görevler): tekrar akışı, konu soruları ve sayaçla bağlantı
+      await Planner.init({ getMeta: DB.getMeta, setMeta: DB.setMeta, updateMeta: DB.updateMeta, esc, toast, openModal, closeModal, show, startSession, planStart,
+        mode: () => MODE, onChange: () => markChanged(1).catch(() => {}),
+        tekrarInfo: () => { const g = Daily.today(); const m = dayCounts(), d = todayCounts(m); return g ? { q: Math.max(0, g.q - d.q), c: Math.max(0, g.c - d.c) } : { q: 0, c: 0 }; },
+        tekrarDue: () => { const a = planAvail(dayCounts()); return a.qDue + a.cDue > 0; },
+        tekrarMet: () => { const g = Daily.today(); if (!g) return false; const d = todayCounts(dayCounts()); return g.met || (d.q >= g.q && d.c >= g.c); },
+        konuQuestions: (ders, konu) => live().filter(q => q.ders === ders && q.konu === konu).sort((a, b) => (a.due ?? 0) - (b.due ?? 0)).map(q => q.id) });
       READY = true;
       // sayaç çalışıyorsa ya da bilgisayardaki kısayoldan (#sayac) açıldıysa doğrudan Sayaç ekranı
       show(MODE !== 'sinif2' && (Timer.running() || location.hash === '#sayac') ? 'timer' : 'study');
