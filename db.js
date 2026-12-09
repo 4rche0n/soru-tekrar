@@ -72,6 +72,13 @@
     books: store('books'), bookfiles: store('bookfiles'), images: store('images'), cards: store('cards'), meta,
     getMeta: async (key, def) => { const r = await meta.get(key); return r ? r.value : def; },
     setMeta: (key, value) => meta.put({ key, value }),
+    // oku-değiştir-yaz TEK işlemde: aynı anda açık iki sekme birbirinin yazdığını ezmez.
+    // f(eski değer) → [yeni değer, dönüş]; yeni değer undefined ise yazılmaz
+    updateMeta: (key, f) => tx('meta', 'readwrite', t => new Promise((res, rej) => {
+      const s = t.objectStore('meta'), r = s.get(key);
+      r.onsuccess = () => { try { const [v, out] = f(r.result ? r.result.value : undefined); if (v !== undefined) s.put({ key, value: v }); res(out); } catch (e) { rej(e); } };
+      r.onerror = () => rej(r.error);
+    })),
     // soru + resim tek işlemde (yarım kayıt kalmaz)
     saveQuestions: (items) => tx(['questions', 'images'], 'readwrite', t => {
       const qs = t.objectStore('questions'), im = t.objectStore('images');

@@ -41,14 +41,80 @@
   async function delExam(id) { const next = E.filter(o => o.id !== id); await X.setMeta('exams', next); E = next; }
   const exams = () => E.slice().sort((a, b) => a.t - b.t || a.c - b.c);
 
+  // ---------------------------------------------------------------------
+  // masa başı çalışma oturumları (sayaç): sessions = [{ id, t0, t1, ms (çalışılan, aralar hariç), ders, konu, kaynak,
+  //   tur: 'soru'|'konu'|'tekrar'|'deneme', n (soru), d, y, odak 0–5, tin (tinnitus) 0–5 (0 = girilmedi), muz 1/0/-1 (bilinmiyor),
+  //   not, dev ('pc'|'tablet'), c (kayıt anı), u (son değişiklik) }]. Silinen oturum { id, del: 1, u } olarak kalır:
+  //   başka cihazdan (QR/yedek) yeniden gelirse geri canlanmaz. Aynı kimlikte son değişen kazanır, silme her zaman kazanır.
+  // ---------------------------------------------------------------------
+  const TURLER = ['soru', 'konu', 'tekrar', 'deneme'];
+  const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const int = (v, lo, hi, d = lo) => clamp(Math.round(num(typeof v === 'string' && v !== '' ? +v : v, d)), lo, hi);
+  const newId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function cleanSession(s) {
+    s = obj(s);
+    const id = typeof s.id === 'string' && s.id ? s.id.slice(0, 40) : newId('w');
+    const u = num(s.u, num(s.c, Date.now()));
+    if (s.del) return { id, del: 1, u };
+    const t0 = num(s.t0, Date.now()), t1 = Math.max(t0, num(s.t1, t0));
+    const ms = clamp(Math.round(num(s.ms, t1 - t0)), 0, 16 * 3600e3);
+    const tur = TURLER.includes(s.tur) ? s.tur : 'soru';
+    const d = int(s.d, 0, 999), y = int(s.y, 0, 999 - d);
+    let n = int(s.n, 0, 999);
+    if (n < d + y) n = d + y; // her zaman d + y ≤ n ≤ 999
+    const muz = s.muz === 1 || s.muz === 0 ? s.muz : -1;
+    return { id, t0, t1, ms, ders: str(s.ders, 60), konu: str(s.konu, 80), kaynak: str(s.kaynak, 60), tur, n, d, y,
+      odak: int(s.odak, 0, 5), tin: int(s.tin, 0, 5), muz, not: str(s.not, 160), dev: str(s.dev, 10), c: num(s.c, u), u };
+  }
+  const cleanSessions = (a) => (Array.isArray(a) ? a.filter(x => x && typeof x === 'object').map(cleanSession) : []);
+  // iki kayıttan hangisi kalır: silme kazanır; yoksa son değişen
+  const pickSess = (a, b) => (!a ? b : !b ? a : a.del && !b.del ? a : b.del && !a.del ? b : (b.u > a.u ? b : a));
+  function mergeSessions(base, inc) {
+    const m = new Map(base.map(s => [s.id, s]));
+    let added = 0, changed = 0, wrote = 0, taken = [];
+    for (const s of inc) {
+      const o = m.get(s.id), w = pickSess(o, s);
+      if (w === o) continue;
+      if (!o) { if (!s.del) added++; } else changed++;
+      wrote++; taken.push([s.id, s.u]); // yeni silme kaydı da (karşılığı olmasa bile) yazılmalı: eski kopya sonra gelirse canlanmasın
+      m.set(s.id, w);
+    }
+    return { list: [...m.values()], added, changed, wrote, taken };
+  }
+  let S = [];
+  const sessions = () => S.filter(s => !s.del).sort((a, b) => a.t0 - b.t0);
+  const sessionById = (id) => S.find(s => s.id === id && !s.del) || null;
+  // yazmadan hemen önce kayıtlı listeyi okuyup birleştirir: aynı anda açık başka sekmenin eklediği/sildiği oturum kaybolmaz
+  // kayıtlı liste esas alınır (bellekteki eski liste karıştırılmaz: başka sekmede silinen/geri alınan oturum dirilmez)
+  async function mergeWrite(inc) {
+    if (X.updateMeta) { const r = await X.updateMeta('sessions', (v) => { const r = mergeSessions(cleanSessions(v), inc); return [r.list, r]; }); S = r.list; return r; }
+    const r = mergeSessions(cleanSessions(await X.getMeta('sessions', null)), inc);
+    await X.setMeta('sessions', r.list); S = r.list; return r;
+  }
+  // geri yükleme/geri alma hesabından önce: başka sekmenin yazdıklarını belleğe al
+  async function reloadSessions() { S = cleanSessions(await X.getMeta('sessions', null)); }
+  async function saveSession(s) {
+    const x = cleanSession({ ...s, c: num(s.c, Date.now()), u: Date.now() });
+    await mergeWrite([x]); return x;
+  }
+  async function delSession(id) { await mergeWrite([{ id, del: 1, u: Date.now() }]); }
+  // başka cihazdan gelen oturumlar (QR): kimliğe göre birleşir, aynısı ikinci kez eklenmez
+  async function importSessions(arr) {
+    const inc = cleanSessions(arr), r = mergeSessions(S, inc);
+    if (r.wrote) await mergeWrite(inc);
+    return { added: r.added, changed: r.changed };
+  }
+
   function cleanPrefs(p, since) {
     p = obj(p);
-    return { q: clamp(Math.round(num(p.q, 20)), 0, 200), c: clamp(Math.round(num(p.c, 30)), 0, 300), leech: clamp(Math.round(num(p.leech, 5)), 3, 8), since: num(p.since, since) };
+    return { q: clamp(Math.round(num(p.q, 20)), 0, 200), c: clamp(Math.round(num(p.c, 30)), 0, 300), leech: clamp(Math.round(num(p.leech, 5)), 3, 8), since: num(p.since, since),
+      m: clamp(Math.round(num(p.m, 0)), 0, 960) }; // m: günlük masa başı çalışma hedefi (dakika), 0 = kapalı
   }
   async function load() {
     P = cleanPrefs(await X.getMeta('goalPrefs', null), dayStart(Date.now()));
     G = obj(await X.getMeta('goals', null)); U = obj(await X.getMeta('usage', null)); A = obj(await X.getMeta('leechAck', null));
     E = cleanExams(await X.getMeta('exams', null));
+    S = cleanSessions(await X.getMeta('sessions', null));
   }
   async function init(ctx) {
     X = ctx; await load();
@@ -164,7 +230,7 @@
   // ---------------------------------------------------------------------
   // yedek: dışa aktarma ve birleştirme (geri yükleme app.js'teki tek işlemle yazılır)
   // ---------------------------------------------------------------------
-  const exportData = () => ({ goalPrefs: P, goals: G, usage: U, leechAck: A, exams: E });
+  const exportData = () => ({ goalPrefs: P, goals: G, usage: U, leechAck: A, exams: E, sessions: S });
   // geri yüklemede yazılacak meta kayıtlarını hazırlar; commit() yazma başarılı olunca bellekteki hali günceller
   function prepareRestore(d) {
     d = obj(d);
@@ -180,16 +246,19 @@
     const prefs = fresh && d.goalPrefs ? cleanPrefs({ ...obj(d.goalPrefs), since }, since) : { ...P, since };
     // denemeler: kimliğe göre birleşir, bu cihazdaki kayıt kalır
     const have = new Set(E.map(e => e.id)), exs = [...E, ...cleanExams(d.exams).filter(e => !have.has(e.id))];
+    // masa başı oturumlar: kimliğe göre, son değişen / silinen kazanır
+    const sr = mergeSessions(S, cleanSessions(d.sessions)), ses = sr.list;
     hold = true; // birleştirilen değerler yazılana kadar sayaç eski hali kaydetmesin
     return {
-      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }],
-      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; hold = false; },
+      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }],
+      sesTaken: sr.taken, // geri yüklemenin yazdığı oturumlar [id, u]: geri alırken yalnız bunlar (hâlâ aynıysa) eski haline döner
+      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; },
       abort() { hold = false; }
     };
   }
   // geri yüklemeyi geri alma: geri yüklemenin getirdiği günler/değerler kalkar; bugün ve sonradan yapılanlar korunur
-  // prev: geri yüklemeden önceki exportData(), t: geri yükleme anı. Döner: yazılacak meta kayıtları + commit
-  function prepareUndo(prev, t) {
+  // prev: geri yüklemeden önceki exportData(), t: geri yükleme anı, taken: geri yüklemenin yazdığı oturumlar (yoksa eski kural)
+  function prepareUndo(prev, t, taken) {
     prev = obj(prev); const today = dayKey(Date.now()), pg = obj(prev.goals), pu = obj(prev.usage), pa = obj(prev.leechAck);
     const goals = {}; for (const [k, g] of Object.entries(G)) if (k in pg || k === today) goals[k] = k === today ? g : pg[k];
     const usage = {}; for (const [k, u] of Object.entries(U)) if (k === today) usage[k] = u; else if (k in pu) usage[k] = pu[k];
@@ -197,21 +266,35 @@
     const prefs = prev.goalPrefs ? cleanPrefs(prev.goalPrefs, P.since) : P;
     // denemeler: geri yüklemeden önceki liste + geri yüklemeden sonra girilenler
     const pe = cleanExams(prev.exams), exs = [...pe, ...E.filter(e => e.c > t && !pe.some(p => p.id === e.id))];
+    // oturumlar: geri yüklemeden önceki hal + geri yüklemeden sonra eklenen/değiştirilen/silinenler
+    let ses;
+    if (Array.isArray(taken)) {
+      // geri yüklemenin yazdığı ve sonradan değişmemiş kayıt → önceki hali (yoksa kalkar); diğer her şey (sonradan QR ile gelen dahil) kalır
+      const pm = new Map(cleanSessions(prev.sessions).map(s => [s.id, s])), tk = new Map(taken);
+      ses = []; for (const s of S) { if (tk.has(s.id) && tk.get(s.id) === s.u) { if (pm.has(s.id)) ses.push(pm.get(s.id)); } else ses.push(s); }
+    } else {
+      const ps = new Map(cleanSessions(prev.sessions).map(s => [s.id, s]));
+      for (const s of S) if (s.u > t) ps.set(s.id, s);
+      ses = [...ps.values()];
+    }
     hold = true;
     return {
-      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }],
-      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; hold = false; },
+      meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }],
+      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; },
       abort() { hold = false; }
     };
   }
-  async function wipe() { G = {}; U = {}; A = {}; E = []; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
+  async function wipe() { G = {}; U = {}; A = {}; E = []; S = []; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech, m: P.m }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
 
   window.Daily = {
     dayStart, dayKey, init, reload: load,
-    prefs: () => ({ ...P }), setPrefs, ensureToday, softToday, today: () => G[dayKey(Date.now())] || null,
+    reloadSessions, prefs: () => ({ ...P }), setPrefs, ensureToday, softToday, today: () => G[dayKey(Date.now())] || null,
     streak, markMet, cardsPiling, lastDays,
     failStreak, needsStudy, ackStudy,
     usageOf, flush, exportData, prepareRestore, prepareUndo, wipe,
-    SECTIONS, exams, addExam, delExam, examNet, examTotal
+    SECTIONS, exams, addExam, delExam, examNet, examTotal,
+    TURLER, sessions, sessionById, saveSession, delSession, importSessions, cleanSession,
+    allSessions: () => S.slice(), // silinenler dahil (aktarımda silme de gitsin)
+    async setDeskGoal(m) { P = cleanPrefs({ ...P, m }, P.since); await X.setMeta('goalPrefs', P); }
   };
 })();

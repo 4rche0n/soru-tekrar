@@ -282,7 +282,9 @@
   }
   function refreshFilters() {
     const L = live(), dersler = uniq(L.map(q => q.ders)).sort(trSort);
-    for (const id of ['#st-ders', '#ls-ders', '#sa-ders']) fillSelect($(id), dersler);
+    for (const id of ['#st-ders', '#ls-ders']) fillSelect($(id), dersler);
+    // Analiz filtresinde yalnız sayaçla çalışılan dersler de seçilebilsin
+    fillSelect($('#sa-ders'), uniq([...dersler, ...Daily.sessions().map(s => s.ders)]).sort(trSort));
     refreshKonu('#st-ders', '#st-konu'); refreshKonu('#ls-ders', '#ls-konu');
     updateStudyCount();
   }
@@ -296,6 +298,7 @@
   // sekmeler
   // ---------------------------------------------------------------------
   function show(view) {
+    if (view === 'timer' && MODE === 'sinif2') view = 'study'; // sayaç YKS'ye özgü
     if (view !== 'study' && window.Pad) Pad.end(); // sekme değişirken yarım kalan kalem çizgisini bitir
     $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
@@ -305,9 +308,12 @@
     if (view === 'backup') { renderBackup(); renderModeBox(); }
     if (view === 'import') { renderPacks(); renderBank(); }
     if (view === 'cards' && window.Cards) Cards.renderHome();
+    if (view === 'timer' && window.Timer) Timer.render();
     window.scrollTo({ top: 0 });
   }
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
+  // sayfa içi "şuraya git" düğmeleri (Sayaç / Analiz panelleri)
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tmgo]'); if (b) { closeModal(); show(b.dataset.tmgo); } });
 
   // ---------------------------------------------------------------------
   // modal, tam ekran görüntüleyici
@@ -411,6 +417,7 @@
     openPicker({ kind, ders, current: b.dataset.value, onPick: (v) => {
       setPicker(b.id, v);
       if (kind === 'ders') $$(`.picker[data-ders-from="${b.id}"]`).forEach(x => setPicker(x.id, ''));
+      if (b.id.startsWith('tm-') && window.Timer) Timer.render(); // hızlı başlat listesi seçime göre değişir
     } });
   });
 
@@ -462,7 +469,8 @@
   async function renderPlan() {
     if (!READY) return;
     const box = $('#plan'), L = live(), hasCards = window.Cards && Cards.count();
-    if (!L.length && !hasCards) { box.classList.add('hidden'); return; }
+    // içerik yoksa da günün (0/0) hedefi sabitlenir: sonradan eklenen soru bugünün hedefini değiştirmez
+    if (!L.length && !hasCards && !(MODE !== 'sinif2' && Daily.prefs().m)) { await Daily.ensureToday(planAvail(dayCounts())); box.classList.add('hidden'); return; }
     const m = dayCounts(), d = todayCounts(m), g = await Daily.ensureToday(planAvail(m)), s = streak(m);
     const qd = Math.min(d.q, g.q), cd = Math.min(d.c, g.c), tot = g.q + g.c, pct = tot ? Math.round((qd + cd) / tot * 100) : 100;
     const met = tot > 0 && qd >= g.q && cd >= g.c, P = Daily.prefs();
@@ -479,6 +487,7 @@
         <svg class="ring" viewBox="0 0 84 84" aria-label="Yüzde ${pct}"><circle cx="42" cy="42" r="${R}" class="ring-bg"/><circle cx="42" cy="42" r="${R}" class="ring-fg${met ? ' done' : ''}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">%${pct}</text></svg>
         <div class="plan-nums">
           <div>Sorular <b>${qd} / ${g.q}</b></div>${MODE === 'sinif2' ? '' : `<div>Kartlar <b>${cd} / ${g.c}</b></div>`}
+          ${MODE !== 'sinif2' && P.m && window.Timer ? `<div>Masa başı <b>${Timer.fmtDur(Timer.todayMs())} / ${Timer.fmtDur(P.m * MIN)}</b></div>` : ''}
           <div class="muted small">${met ? `Seri ${s} gün oldu.` : tot ? `Bitirince seri ${s + 1} gün olur.` : ''}</div>
         </div>
       </div>
@@ -1491,6 +1500,7 @@
     $('#sa-worst').innerHTML = worst.map(cardSmall).join('') || '<p class="muted">Tekrarlarda henüz yanlış yok.</p>';
     bindCards($('#sa-worst'));
     renderTime(); renderGoalDays(); renderStudyList(list); renderExams(); renderWeekly();
+    if (window.Timer) $('#sa-desk').innerHTML = Timer.statsHtml($('#sa-ders').value);
   }
 
   // ---------------------------------------------------------------------
@@ -1501,7 +1511,10 @@
     const now = Date.now(), d7 = now - 7 * DAY, d14 = now - 14 * DAY, L = live();
     const hs = L.flatMap(q => q.history.filter(h => !h.rq && h.t > d14).map(h => ({ ...h, q })));
     const tips = [];
-    if (!hs.length) { $('#sa-weekly').innerHTML = '<p class="muted">Son iki haftada çözülmüş tekrar yok. Birkaç gün plan yapınca öneriler burada çıkar.</p>'; return; }
+    // masa başı (sayaç) oturumlarından çıkan öneriler: tekrar olmasa da gösterilir
+    const desk = window.Timer ? Timer.weeklyTips($('#sa-ders').value) : [];
+    const wkHtml = (t, i) => `<div class="wk ${t.cls}"><p>${t.html}</p>${t.topic ? `<button class="btn soft sm" data-wk="${i}">Bu konudan ${Math.min(WEEK_TOPIC_MAX, L.filter(q => q.ders === t.topic.ders && q.konu === t.topic.konu).length)} soru çöz</button>` : ''}</div>`;
+    if (!hs.length) { $('#sa-weekly').innerHTML = desk.map(wkHtml).join('') + '<p class="muted">Son iki haftada çözülmüş tekrar yok. Birkaç gün plan yapınca tekrar önerileri de burada çıkar.</p>'; return; }
     // 1) bu hafta / geçen hafta
     const w1 = hs.filter(h => h.t > d7), w0 = hs.filter(h => h.t <= d7), acc = (a) => (a.length ? a.filter(h => h.ok).length / a.length : null);
     const a1 = acc(w1), a0 = acc(w0);
@@ -1529,7 +1542,8 @@
     // 5) tahminle doğru bilinenler
     const guess = w1.filter(h => h.ok && h.g === 'guess').length;
     if (guess >= 3) tips.push({ cls: 'star', html: `Bu hafta <b>${guess}</b> soruyu tahminle doğru yaptın. Bunlar ertesi gün yeniden geliyor; şansa bırakma, çözüm yolunu not et.` });
-    $('#sa-weekly').innerHTML = tips.map((t, i) => `<div class="wk ${t.cls}"><p>${t.html}</p>${t.topic ? `<button class="btn soft sm" data-wk="${i}">Bu konudan ${Math.min(WEEK_TOPIC_MAX, L.filter(q => q.ders === t.topic.ders && q.konu === t.topic.konu).length)} soru çöz</button>` : ''}</div>`).join('');
+    tips.push(...desk);
+    $('#sa-weekly').innerHTML = tips.map(wkHtml).join('');
     $('#sa-weekly').onclick = (e) => {
       const b = e.target.closest('[data-wk]'); if (!b) return; const t = tips[+b.dataset.wk].topic;
       // kendi soruların + soru bankasından aynı konudan hiç görmediğin birkaç soru (ezberi değil yöntemi ölçer)
@@ -1802,12 +1816,14 @@
       writes.forEach(w => { w.q.rv = now; });
       bookWrites.forEach(b => { b.rv = now; });
       cardPrep.writes.forEach(c => { c.rv = now; });
-      const restorePoint = { t: now, added, prevQ, prevImg, addedImg, addedBooks, prevBooks, prevPrefs, newPrefs: JSON.stringify(newPrefs), addedCards: cardPrep.added, prevCards: cardPrep.prev, dailyPrev: JSON.parse(JSON.stringify(Daily.exportData())) };
+      await Daily.reloadSessions();
+      const dailyPrev = JSON.parse(JSON.stringify(Daily.exportData()));
+      // günlük hedef, süre, "konuya dön" ve masa başı oturumları birleştirilir (eski yedeklerde yok); aynı işlemle yazılır
+      const dailyPrep = Daily.prepareRestore(data.daily);
+      const restorePoint = { t: now, added, prevQ, prevImg, addedImg, addedBooks, prevBooks, prevPrefs, newPrefs: JSON.stringify(newPrefs), addedCards: cardPrep.added, prevCards: cardPrep.prev, dailyPrev, sesTaken: dailyPrep.sesTaken };
 
       // 2) YAZMA — tek işlem: ya hepsi yazılır ya hiçbiri
       st.textContent = 'Geri yükleniyor…';
-      // günlük hedef, süre ve "konuya dön" kayıtları birleştirilir (eski yedeklerde yok); aynı işlemle yazılır
-      const dailyPrep = Daily.prepareRestore(data.daily);
       try { await DB.applyRestore({ questions: writes, books: bookWrites, cards: cardPrep.writes, meta: [{ key: 'prefs', value: newPrefs }, { key: 'restorePoint', value: restorePoint }, ...dailyPrep.meta] }); }
       catch (e) { dailyPrep.abort(); throw e; }
       dailyPrep.commit();
@@ -1844,7 +1860,8 @@
     const cmap = new Map(Cards.all().map(c => [c.id, c])), cardUntouched = (id) => cmap.get(id) && cmap.get(id).rv === rp.t;
     const delCards = (rp.addedCards || []).filter(cardUntouched), putCards = (rp.prevCards || []).filter(c => cardUntouched(c.id));
     // günlük hedef/süre kayıtları: geri yüklemenin getirdikleri kalkar, bugün ve sonrası korunur (eski geri alma noktalarında yok)
-    const dailyUndo = rp.dailyPrev ? Daily.prepareUndo(rp.dailyPrev, rp.t) : null;
+    if (rp.dailyPrev) await Daily.reloadSessions();
+    const dailyUndo = rp.dailyPrev ? Daily.prepareUndo(rp.dailyPrev, rp.t, rp.sesTaken) : null;
     try { await DB.applyUndo({ delQ, putQ, putImg, delBooks, putBooks, meta: [...undoMeta, ...(dailyUndo ? dailyUndo.meta : [])], delMeta: ['restorePoint'], delImg, delCards, putCards }); }
     catch (e) { dailyUndo && dailyUndo.abort(); throw e; }
     dailyUndo && dailyUndo.commit();
@@ -1858,7 +1875,7 @@
     if (!t || t.trim().toLocaleUpperCase('tr') !== 'SİL') return toast('Silme iptal edildi.');
     await DB.clearAll(); bookPdfCache.clear(); imgCache.forEach(u => URL.revokeObjectURL(u)); imgCache.clear();
     BACKUP = { last: 0, changes: 0 };
-    await Daily.wipe();
+    await Daily.wipe(); await Timer.wipe(); await Transfer.wipe();
     await reload(); await loadBooks(); await Cards.reload(); renderBackup(); toast('Tüm veriler silindi.');
   });
 
@@ -1929,12 +1946,18 @@
       else await chooseMode();
       if (MODE === 'sinif2') { PH.ch = 3; setTimeout(() => syncPacks(), 3000); }
       // gizli süre sayacı: hangi ekranda geçtiği (soru oturumu / kart oturumu / diğer)
-      await Daily.init({ getMeta: DB.getMeta, setMeta: DB.setMeta,
+      await Daily.init({ getMeta: DB.getMeta, setMeta: DB.setMeta, updateMeta: DB.updateMeta,
         category: () => (!$('#study-run').classList.contains('hidden') && $('#view-study').classList.contains('active') ? 'q' : Cards.running() && $('#view-cards').classList.contains('active') ? 'c' : 'o') });
       await reload(); await loadBooks();
       await Cards.init({ esc, toast, openModal, closeModal, dayStart, dayKey, markChanged, fmtDays, onChange: updateHome, show, leechWarn, onGraded: () => afterGraded().catch(e => console.error(e)) });
+      // masa başı sayaç ve cihazlar arası QR aktarımı
+      const tctx = { getMeta: DB.getMeta, setMeta: DB.setMeta, updateMeta: DB.updateMeta, toast, openModal, closeModal, setPicker, pickerValue, markChanged, show, renderStats,
+        openExamForm: () => openExamForm(Daily.exams().slice(-1)[0]?.tur || 'TYT'), onChange: () => { refreshFilters(); updateHome(); },
+        onImported: () => { Timer.render(); refreshFilters(); updateHome(); if ($('#view-stats').classList.contains('active')) renderStats(); } };
+      await Transfer.init(tctx); await Timer.init(tctx);
       READY = true;
-      show('study');
+      // sayaç çalışıyorsa ya da bilgisayardaki kısayoldan (#sayac) açıldıysa doğrudan Sayaç ekranı
+      show(MODE !== 'sinif2' && (Timer.running() || location.hash === '#sayac') ? 'timer' : 'study');
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (e) {
       console.error(e);

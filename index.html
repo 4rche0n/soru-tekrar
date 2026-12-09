@@ -48,13 +48,16 @@
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.3-1.7A1.5 1.5 0 0 1 10.8 3.7h2.4a1.5 1.5 0 0 1 1.2.6L15.7 6h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9.5" r="1.7"/><path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></symbol>
   <symbol id="i-chev"viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <header class="top">
   <div class="brand"><span class="logo">S</span><span>Soru Tekrar</span></div>
+  <button id="tm-pill" class="pill tm-pill hidden" title="Çalışan sayaç"><svg><use href="#i-clock"/></svg><b>00:00</b></button>
   <nav id="tabs">
     <button data-view="study" class="active"><svg><use href="#i-play"/></svg><span>Çalış</span></button>
+    <button data-view="timer" class="yks-only"><svg><use href="#i-clock"/></svg><span>Sayaç</span></button>
     <button data-view="cards"><svg><use href="#i-cards"/></svg><span>Kartlar</span></button>
     <button data-view="import"><svg><use href="#i-plus"/></svg><span>Soru Ekle</span></button>
     <button data-view="list"><svg><use href="#i-grid"/></svg><span>Sorular</span></button>
@@ -140,6 +143,54 @@
     </div>
 
     <div id="study-done" class="panel hidden"></div>
+  </section>
+
+  <!-- SAYAÇ (masa başı çalışma) -->
+  <section id="view-timer" class="view">
+    <div id="tm-setup">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Masa başı çalışma</p>
+          <h1>Çalışma sayacı</h1>
+          <p class="muted">Müziğin çalarken başlat, ders çalış. Bitince kaç soru çözdüğünü gir; gelişimin Analiz'de görünür.</p>
+        </div>
+      </div>
+      <div id="tm-quick" class="chips tm-quick"></div>
+      <div class="panel">
+        <div class="grid-3 tm-pick">
+          <div class="field"><span>Ders</span><button type="button" class="picker" id="tm-ders" data-kind="ders"></button></div>
+          <div class="field"><span>Konu <small>isteğe bağlı</small></span><button type="button" class="picker" id="tm-konu" data-kind="konu" data-ders-from="tm-ders"></button></div>
+          <div class="field"><span>Kaynak <small>isteğe bağlı</small></span><button type="button" class="picker" id="tm-kaynak" data-kind="kaynak" data-ders-from="tm-ders"></button></div>
+        </div>
+        <div class="tm-tur" id="tm-tur" role="group" aria-label="Çalışma türü">
+          <button type="button" data-t="soru">Soru çözme</button><button type="button" data-t="konu">Konu çalışma</button><button type="button" data-t="tekrar">Tekrar</button><button type="button" data-t="deneme">Deneme</button>
+        </div>
+        <div class="tm-opts">
+          <label class="field inline-field">Mola hatırlatıcı <select id="tm-brk" class="compact"><option value="0">Kapalı</option><option value="25">25 dk'da bir</option><option value="50">50 dk'da bir</option><option value="90">90 dk'da bir</option></select></label>
+          <label class="field inline-field">Günlük hedef <select id="tm-goal" class="compact"><option value="0">Kapalı</option><option value="60">1 saat</option><option value="120">2 saat</option><option value="180">3 saat</option><option value="240">4 saat</option><option value="300">5 saat</option><option value="360">6 saat</option><option value="420">7 saat</option><option value="480">8 saat</option><option value="540">9 saat</option><option value="600">10 saat</option></select></label>
+          <button class="btn soft sm" id="tm-manual">+ Sayaçsız oturum ekle</button>
+        </div>
+        <div class="tm-go"><button id="tm-start" class="btn primary xl"><svg><use href="#i-play"/></svg>Başlat</button></div>
+      </div>
+      <div id="tm-hint" class="banner hidden"></div>
+      <div id="tm-today" class="panel"></div>
+      <div id="tm-transfer" class="panel"></div>
+    </div>
+
+    <div id="tm-run" class="hidden">
+      <div class="tm-stage">
+        <p class="eyebrow" id="tm-what"></p>
+        <div class="tm-clock" id="tm-clock" role="timer" aria-live="off">00:00</div>
+        <p class="muted" id="tm-info"></p>
+        <div class="tm-actions">
+          <button id="tm-pause" class="btn soft xl"><svg><use href="#i-pause"/></svg>Duraklat</button>
+          <button id="tm-finish" class="btn primary xl">Bitir</button>
+        </div>
+        <div id="tm-break" class="banner hidden"></div>
+        <p class="muted small tm-keys">Bilgisayarda boşluk tuşu: duraklat / devam. Sekmeyi kapatsan da süre kaybolmaz.</p>
+        <button id="tm-discard" class="btn ghost sm">Kaydetmeden sil</button>
+      </div>
+    </div>
   </section>
 
   <!-- KARTLAR -->
@@ -346,6 +397,11 @@
       <p class="muted">Son iki haftadaki çözümlerinden çıkan somut öneriler.</p>
       <div id="sa-weekly"></div>
     </div>
+    <div class="panel yks-only" id="sa-desk-panel">
+      <div class="ex-head"><div><h2>Masa başı çalışma</h2><p class="muted">Sayaçla tuttuğun oturumlar: süre, çözdüğün soru, doğruluk ve hız. Bilgisayardakileri QR ile buraya alırsın.</p></div>
+        <button class="btn soft sm" data-tmgo="timer">Sayaca git</button></div>
+      <div id="sa-desk"></div>
+    </div>
     <div class="panel yks-only" id="sa-exam-panel">
       <div class="ex-head"><div><h2>Deneme netlerin</h2><p class="muted">Her denemeden sonra doğru/yanlışlarını gir. Gidişatı, hangi bölümün yükseldiğini ve en çok puan kaybettiğin yeri gösterir.</p></div>
         <button class="btn primary sm" id="ex-add">Deneme ekle</button></div>
@@ -426,6 +482,8 @@
 
 <script src="fsrs.js"></script>
 <script src="daily.js"></script>
+<script src="timer.js"></script>
+<script src="transfer.js"></script>
 <script src="cards.js"></script>
 <script src="app.js"></script>
 </body>
