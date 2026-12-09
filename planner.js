@@ -7,7 +7,7 @@
      ok:    { gün: t }                       o günün listesi tamamlandı (haftalık alışma hesabı buna bakar)
      tatil: { gün: t }                       tatil günleri: görev yok, eksik sayılmaz
      rv:    { 'ders|k': { n, due, last, b, u } } öğrenilen konunun sarmal tekrarı (n: aşama, b: ikinci bankadan kullanılan test)
-     ramp:  { L, w }                         basamak (önce seçilen süreye alışma, sonra her hafta +30 dk, en çok 7 saat), son değerlendirilen hafta
+     ramp:  { L, w }                         hafta basamağı (1. hafta seçilen süre ile yarım saat azı dönüşümlü, sonra her hafta +30 dk, en çok 7 saat), son değerlendirilen hafta
      act:   { id, rid }                      sayaçla başlatılan görev ve sayaç kimliği
    Her değişiklik kayıtlı hal üzerinde tek işlemde yapılır (DB.updateMeta): açık iki sekme birbirini ezmez.
    Bitmeyen görev silinmez: sıradaki iş olduğu için ertesi gün yine başta gelir. Tatil ve dinlenme günleri boş kalır,
@@ -16,12 +16,11 @@
   'use strict';
   const KEY = 'plan', DAY = 86400000;
   const IV = [3, 7, 21, 60];            // sarmal tekrar aralıkları (gün)
-  const RAMP = [0.6, 0.7, 0.8, 0.9, 1]; // alışma: başlangıç süresinin bu kadarı
-  const ADIM = 30, TAVAN = 420;          // alıştıktan sonra her hafta +30 dk, tavan 7 saat
-  const maxL = (dk) => RAMP.length - 1 + Math.ceil(Math.max(0, TAVAN - dk) / ADIM);
-  const mins = (L, dk) => Math.round(L < RAMP.length - 1 ? dk * RAMP[L] : Math.min(TAVAN, dk + (L - RAMP.length + 1) * ADIM));
+  const ADIM = 30, TAVAN = 420;          // 1. hafta: seçilen süre ve yarım saat azı (gün aşırı); sonra her hafta +30 dk, tavan 7 saat
+  const maxL = (dk) => 1 + Math.ceil(Math.max(0, TAVAN - dk) / ADIM);
+  const mins = (L, dk, t = Date.now()) => (L === 0 ? (new Date(ds(t) + 12 * 3600e3).getDate() % 2 ? dk : dk - ADIM) : Math.min(TAVAN, dk + (L - 1) * ADIM));
   const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-  const SAAT = [[120, '2 saat'], [180, '3 saat'], [240, '4 saat']];
+  const SAAT = [[180, '3 saat'], [210, '3,5 saat'], [240, '4 saat']];
   const KISA = { 'TYT Matematik': 'Mat', 'TYT Fizik': 'Fizik', 'TYT Kimya': 'Kimya', 'TYT Biyoloji': 'Biyo' };
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
@@ -32,7 +31,7 @@
   function clean(s) {
     s = obj(s); const k = obj(s.kur), r = obj(s.ramp);
     const kur = s.kur ? {
-      dk: SAAT.some(([m]) => m === k.dk) ? k.dk : 180,
+      dk: SAAT.some(([m]) => m === k.dk) ? k.dk : 240,
       rest: Number.isInteger(k.rest) && k.rest >= -1 && k.rest <= 6 ? k.rest : 0,
       bas: Object.fromEntries(Object.entries(obj(k.bas)).filter(([, v]) => Number.isInteger(v) && v >= 0)), t: num(k.t, 0), u: num(k.u, num(k.t, 0))
     } : null;
@@ -40,7 +39,7 @@
     const gun = {}; for (const [k2, v] of Object.entries(obj(s.gun))) if (Array.isArray(v)) gun[k2] = v.filter(x => typeof x === 'string');
     const stamp = (o) => { const out = {}; for (const [k2, v] of Object.entries(obj(o))) if (v) out[k2] = num(v, 1); return out; };
     const rv = {}; for (const [k2, v] of Object.entries(obj(s.rv))) if (v && typeof v === 'object') rv[k2] = { n: Math.min(IV.length - 1, Math.max(0, num(v.n, 0))), due: num(v.due, 0), last: typeof v.last === 'string' ? v.last : '', b: num(v.b, 0), u: num(v.u, 0) };
-    return { kur, done, gun, ok: stamp(s.ok), tatil: stamp(s.tatil), rv, ramp: { L: Math.min(maxL(kur ? kur.dk : 120), Math.max(0, Math.round(num(r.L, 0)))), w: num(r.w, 0) },
+    return { kur, done, gun, ok: stamp(s.ok), tatil: stamp(s.tatil), rv, ramp: { L: Math.min(maxL(kur ? kur.dk : 240), Math.max(0, Math.round(num(r.L, 0)))), w: num(r.w, 0) },
       act: s.act && typeof s.act.id === 'string' ? { id: s.act.id, rid: String(s.act.rid || '') } : null };
   }
   // kayıtlı hali okuyup fn ile değiştirir ve aynı işlemde yazar (fn eşzamanlı olmalı; S bu sırada güncel kayda işaret eder)
@@ -352,7 +351,7 @@
   // kurulum ve takvim
   // -------------------------------------------------------------------
   function setup() {
-    const k = S.kur || { dk: 180, rest: 0, bas: {} };
+    const k = S.kur || { dk: 240, rest: 0, bas: {} };
     C.openModal(`<form id="pg-setup"><h2>Programı kur</h2>
       <p class="muted">Sonra istediğin zaman Takvim'den değiştirebilirsin; yaptıkların silinmez.</p>
       <h3 class="pg-h3">1. Her derste nereden başlıyorsun?</h3>
@@ -360,7 +359,7 @@
       <p class="muted small">Seçtiğin konudan öncekiler bitmiş sayılır ve ara ara tekrar olarak gelir.</p>
       <h3 class="pg-h3">2. Başlangıçta günde kaç saat TYT?</h3>
       <div class="seg tm-seg pg-dk">${SAAT.map(([m, t]) => `<button type="button" data-v="${m}" class="${m === k.dk ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <p class="muted small">Hafif başlar, önce bu süreye alışırsın. Sonra her hafta yarım saat artar, en çok 7 saate kadar. Haftada en az 4 günü bitiremezsen artmaz, geri de düşmez.</p>
+      <p class="muted small">İlk hafta gün aşırı yarım saat daha az. Sonra her hafta yarım saat artar, en çok 7 saate kadar. Haftada en az 4 günü bitiremezsen artmaz, geri de düşmez.</p>
       <h3 class="pg-h3">3. Haftalık dinlenme günü</h3>
       <label class="field"><select id="pg-rest">${[1, 2, 3, 4, 5, 6, 0].map(i => `<option value="${i}"${i === k.rest ? ' selected' : ''}>${GUNLER[i]}</option>`).join('')}<option value="-1"${k.rest === -1 ? ' selected' : ''}>Dinlenme günü yok</option></select></label>
       <div class="actions modal-actions"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="submit" class="btn primary" id="pg-sok">Kaydet</button></div></form>`, 'narrow');
@@ -401,7 +400,7 @@
     if (!rem) return null;
     let t = ds() + DAY + 12 * 3600e3, L = S.ramp.L, i = 0;
     while (rem > 0 && i < 1500) {
-      if (!isRest(t)) rem -= mins(L, S.kur.dk) * 0.8; // %20'si tekrar ve aralıklı tekrara gider
+      if (!isRest(t)) rem -= mins(L, S.kur.dk, t) * 0.8; // %20'si tekrar ve aralıklı tekrara gider
       i++; t += DAY; if (i % 7 === 0) L = Math.min(maxL(S.kur.dk), L + 1);
     }
     return t - DAY;
@@ -416,7 +415,7 @@
     const iso = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     C.openModal(`<h2>Takvim</h2>
       <p>${f ? `Bu hızla TYT konuları yaklaşık <b>${new Date(f).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</b> civarı biter.` : 'Bütün görevler bitti.'}</p>
-      <p class="muted small">Şu an günde ${fmtMin(cap())}. ${cap() >= TAVAN ? 'En üst süreye (7 saat) ulaştın.' : S.ramp.L < RAMP.length - 1 ? `Önce ${fmtMin(S.kur.dk)} hedefine alışıyorsun, sonra her hafta yarım saat artar.` : 'Haftada en az 4 günü bitirince süre yarım saat artar.'} Dinlenme günü: ${S.kur.rest < 0 ? 'yok' : GUNLER[S.kur.rest]}. ${sp !== 1 ? `Gerçek hızına göre hesaplandı (tahminin ${sp.toFixed(1).replace('.', ',')} katı).` : 'Birkaç görev bitirince hesap senin hızına göre düzelir.'}</p>
+      <p class="muted small">Şu an günde ${fmtMin(cap())}. ${cap() >= TAVAN ? 'En üst süreye (7 saat) ulaştın.' : 'Haftada en az 4 günü bitirince süre yarım saat artar.'} Dinlenme günü: ${S.kur.rest < 0 ? 'yok' : GUNLER[S.kur.rest]}. ${sp !== 1 ? `Gerçek hızına göre hesaplandı (tahminin ${sp.toFixed(1).replace('.', ',')} katı).` : 'Birkaç görev bitirince hesap senin hızına göre düzelir.'}</p>
       <div class="pg-rows">${rows}</div>
       <h3 class="pg-h3">Tatil ekle</h3>
       <div class="pg-hol"><input type="date" id="pg-hd" min="${iso(ds() + 12 * 3600e3)}"><button class="btn soft sm" id="pg-hadd">Ekle</button></div>
