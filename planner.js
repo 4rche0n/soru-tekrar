@@ -2,7 +2,7 @@
    Kaynak içeriği plan/tyt.json: ders → konu sırası (video dakikaları, soru bankası test sayıları; banka[0] ana; sonraki bankalar
    konu bitince günün sonundaki "Test bloğu"nda, her dersten günde en çok 2 test).
    Günlük düzen (kullanıcı, 2026-12-10): günde 2 odak ders, haftanın gününe bağlı sabit ritim (RITIM); ana işler (video + ana banka)
-   yalnız odak derslerden, odak derste günde en çok 2 video parçası. Her gün ayrıca tekrar, paragraf ve aralıklı tekrar.
+   yalnız odak derslerden, odak derste günde en çok ~100 dk video. Her gün ayrıca tekrar, paragraf ve aralıklı tekrar.
    Kullanıcı durumu meta 'plan' kaydında (IndexedDB şeması değişmez):
      kur:   { dk: günlük hedef dakika (30'un katı, en çok TAVAN), rest: dinlenme günü (0 = Pazar … 6, -1 yok), bas: { ders: başlanan konu sırası }, t, u }
      done:  { görevId: { t, d, y, ms } }      yapılan görevler (d/y: doğru/yanlış, ms: süre)
@@ -24,7 +24,10 @@
   const KEY = 'plan', DAY = 86400000;
   const IV = [3, 7, 21, 60];            // sarmal tekrar aralıkları (gün)
   const ADIM = 30, TAVAN = 480, TABAN = 120; // 1. hafta: seçilen süre ve yarım saat azı (gün aşırı); sonra her hafta +30 dk, tavan 8 saat; "Süreyi azalt" en çok 2 saate iner
-  const VMAX = 2, AMAX = 2;              // odak derste günde en çok 2 video parçası; test bloğunda her dersten en çok 2 test
+  // odak derste günde en çok VDK dakika video (≈ 2 uzun parça; kısa tanıtım/ara videolar hakkı yemesin diye parça değil dakika sayılır,
+  // kullanıcı 2026-12-10); günün ilk videosu uzun da olsa verilir. Test bloğunda her dersten en çok AMAX test.
+  const VDK = 100, AMAX = 2;
+  const vidOk = (used, it) => used === 0 || used + it.dk <= VDK;
   const HEDEF = new Date(2027, 5, 1, 12).getTime(); // hedef: 1 Haziran 2027
   // dinlenme gününden sonraki 6 çalışma günü sırayla (Cuma tatilde: Cmt Mat+Fiz, Paz Kim+Bio, Pzt Mat+Tr, Sal Fiz+Kim, Çar Mat+Bio, Per Mat+Fiz)
   const RITIM = [['TYT Matematik', 'TYT Fizik'], ['TYT Kimya', 'TYT Biyoloji'], ['TYT Matematik', 'TYT Türkçe'],
@@ -183,7 +186,7 @@
   const focus = (t = Date.now()) => focusOf(t, (id) => queue(id).length > 0, restMin);
   // liste: tekrar → paragraf → sarmal tekrar (en fazla 2) → 2 odak dersin sıradaki işleri (süre dolana kadar) → test bloğu.
   // Test bloğu (2. kaynak) süreden önce ayrılır ama listenin sonunda görünür.
-  // have: bugünün listesinde zaten olanlar (ek görevde: odak derste günde en çok 2 video)
+  // have: bugünün listesinde zaten olanlar (ek görevde: odak derste günde en çok ~100 dk video)
   function pickDay(have = new Set(), budget = cap(), withFixed = true) {
     const ids = [];
     let left = budget;
@@ -203,8 +206,8 @@
         arka.push(it.id); got.add(it.id); left -= it.est;
       }
     }
-    // bugün bitirilmiş videolar da sayılır (tatil kaldırılıp liste aynı gün yeniden kurulursa 2 video sınırı aşılmasın)
-    const vids = {}; for (const id of seen) { const it = BYID.get(id); if (it && it.tip === 'video') vids[it.ders] = (vids[it.ders] || 0) + 1; }
+    // bugün bitirilmiş videolar da sayılır (tatil kaldırılıp liste aynı gün yeniden kurulursa video sınırı aşılmasın)
+    const vids = {}; for (const id of seen) { const it = BYID.get(id); if (it && it.tip === 'video') vids[it.ders] = (vids[it.ders] || 0) + it.dk; }
     const qs = focus().map(id => ({ d: id, q: queue(id).filter(it => !have.has(it.id)), i: 0, vid: vids[id] || 0 })).filter(x => x.q.length);
     const rem = (x) => x.q.slice(x.i).reduce((t, it) => t + it.est, 0);
     let added = 0;
@@ -213,11 +216,11 @@
       let any = false;
       for (const x of qs) {
         const it = x.q[x.i]; if (!it) continue;
-        if (it.tip === 'video' && x.vid >= VMAX) continue; // odak derste günde en çok 2 video parçası
+        if (it.tip === 'video' && !vidOk(x.vid, it)) continue; // odak derste günde en çok VDK dk video
         // bütçeyi aşma; tek istisna: günün hiç ilerleme görevi yoksa uzun tek video yine verilir
         if (it.est > left && !(added === 0 && left >= 20)) continue;
         ids.push(it.id); x.i++; left -= it.est; added++; any = true;
-        if (it.tip === 'video') x.vid++;
+        if (it.tip === 'video') x.vid += it.dk;
       }
       if (!any) break;
     }
@@ -445,7 +448,7 @@
     const n = await mutate(s => {
       const k = dk(), have = new Set([...(s.gun[k] || []), ...(s.ert[k] || [])]); // ertelenen aynı gün geri gelmez
       let next = pickDay(have, 40, false).slice(0, 1);
-      // odak derslerde iş kalmadıysa (ya da 2 video dolduysa) sıradaki 2. kaynak testi
+      // odak derslerde iş kalmadıysa (ya da video süresi dolduysa) sıradaki 2. kaynak testi
       // (önce bugün 2 testi dolmamış dersten; hepsi dolduysa yine verilir, kullanıcı fazladan iş istedi)
       if (!next.length) {
         const nA = (ders) => [...have].filter(id => { const it = BYID.get(id); return it && it.tip === 'arka' && it.ders === ders; }).length;
@@ -457,7 +460,7 @@
     });
     if (!n) C.toast('Sırada iş kalmadı.'); render();
   }
-  // bugün bitirilmiş işler de "have"e girer: aynı gün yeniden kurulan liste odak derste 2 video sınırını aşmasın
+  // bugün bitirilmiş işler de "have"e girer: aynı gün yeniden kurulan liste odak derste video sınırını aşmasın
   async function anyway() { await mutate(s => { const k = dk(), bugun = Object.keys(s.done).filter(id => dk(s.done[id].t) === k); delete s.tatil[k]; s.gun[k] = pickDay(new Set([...(s.ert[k] || []), ...bugun])); }); render(); }
   async function holiday(day) {
     const k = day || dk();
@@ -521,7 +524,7 @@
     for (const [id, r] of Object.entries(S.done)) { const it = BYID.get(id); if (it && r.ms > 60000) { e += it.est; m += r.ms / 60000; n++; } }
     return n >= 5 ? Math.min(1.8, Math.max(0.6, m / e)) : 1;
   }
-  // günlük listeyi kuran kurallarla gün gün yürütülür (ritimdeki 2 odak ders, odak derste en çok 2 video, test bloğunda
+  // günlük listeyi kuran kurallarla gün gün yürütülür (ritimdeki 2 odak ders, odak derste en çok ~100 dk video, test bloğunda
   // her dersten en çok 2 test ve yalnız konusu bitmişse, bütçe, sıra); yalnız toplam dakikaya bakmak olmayacak kadar erken tarih veriyordu.
   // Süre artışı her Pazartesi varsayılır (haftada 4 gün bitmezse tarih kayar; "Bu hafta artırma" seçildiyse ilk artış yok).
   // Dönüş: { main: ana kaynakların bittiği gün, all: 2. kaynak testleri dahil her şeyin bittiği gün } ya da iş yoksa null.
@@ -550,9 +553,9 @@
         for (let pass = 0; pass < 12 && left >= 10; pass++) {
           foc.sort((a, b) => remM[b] - remM[a]); let any = false;
           for (const id of foc) {
-            const it = M[id][pos[id]]; if (!it || (it.tip === 'video' && (vid[id] || 0) >= VMAX)) continue;
+            const it = M[id][pos[id]]; if (!it || (it.tip === 'video' && !vidOk(vid[id] || 0, it))) continue;
             if (it.est > left && !(added === 0 && left >= 20)) continue;
-            pos[id]++; remM[id] -= it.est; left -= it.est; added++; any = true; if (it.tip === 'video') vid[id] = (vid[id] || 0) + 1;
+            pos[id]++; remM[id] -= it.est; left -= it.est; added++; any = true; if (it.tip === 'video') vid[id] = (vid[id] || 0) + it.dk;
           }
           if (!any) break;
         }
