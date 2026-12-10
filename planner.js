@@ -234,7 +234,7 @@
     if (withFixed) for (const d of D.dersler) {
       const got = new Set(have);
       for (let n = arkaCount(seen, d.id); n < AMAX;) {
-        const it = nextArka(d.id, got); if (!it || it.est > left) break;
+        const it = nextArka(d.id, got); if (!it || it.est > left || n + it.cnt > AMAX) break; // test sayısı sınırı aşılmasın
         arka.push(it.id); got.add(it.id); left -= it.est; n += it.cnt;
       }
     }
@@ -295,11 +295,16 @@
     if (s.gun[k]) s.gun[k] = [...new Set(s.gun[k].map(to))];
     if (s.ert[k]) s.ert[k] = [...new Set(s.ert[k].map(to))].filter(id => !(s.gun[k] || []).includes(id));
     if (s.act && LEG.has(s.act.id)) s.act.id = LEG.get(s.act.id);
+    // eski yarım kayıtlar gruba bir kez eklenir: aynı eski yedek ikinci kez yüklenirse (kayıtları gruptakinden yeni değil) yok sayılır
+    const by = new Map();
     for (const [id, p] of Object.entries(s.part)) {
       const g = LEG.get(id); if (!g) continue;
-      delete s.part[id]; if (s.done[g]) continue;
+      delete s.part[id]; if (!s.done[g]) by.set(g, [...(by.get(g) || []), p]);
+    }
+    for (const [g, ps] of by) {
       const q = s.part[g] || { t: 0, d: 0, y: 0, ms: 0 };
-      s.part[g] = { t: Math.max(q.t, p.t), d: q.d + p.d, y: q.y + p.y, ms: q.ms + p.ms };
+      if (Math.max(...ps.map(p => p.t)) <= q.t) continue;
+      s.part[g] = ps.reduce((a, p) => ({ t: Math.max(a.t, p.t), d: a.d + p.d, y: a.y + p.y, ms: a.ms + p.ms }), q);
     }
   }
   function needsWrite() {
@@ -493,7 +498,7 @@
       s.ert[k] = [...new Set([...(s.ert[k] || []), id])];
       delete s.ok[k]; // ertelenen iş varken gün tamam sayılmaz (haftalık artış)
     });
-    render(); C.toast('Ertelendi: yarın listenin başında olacak.');
+    render(); C.toast(isArka(id) ? 'Ertelendi: bir sonraki çalışma gününde test bloğunda olacak.' : 'Ertelendi: bir sonraki çalışma gününde listenin başında olacak.');
   }
   async function more() {
     const n = await mutate(s => {
@@ -573,8 +578,8 @@
   function speed() {
     let e = 0, m = 0, n = 0;
     // eski tek-test kayıtları bir test (TDK dk) sayılır
-    const full = (it) => (it.tip === 'video' || it.n === 1 ? it.est : it.cnt * TDK);
-    for (const [id, r] of Object.entries(S.done)) { const it = BYID.get(id), est = it ? full(it) : LEG.has(id) ? TDK : 0; if (est && r.ms > 60000) { e += est; m += r.ms / 60000; n++; } }
+    // toplu görevin tahmini (est) yalnız eski sürümde tek tek bitirilmemiş testlerini kapsar: aynı test iki kez sayılmaz
+    for (const [id, r] of Object.entries(S.done)) { const it = BYID.get(id), est = it ? it.est : LEG.has(id) ? TDK : 0; if (est && r.ms > 60000) { e += est; m += r.ms / 60000; n++; } }
     return n >= 5 ? Math.min(1.8, Math.max(0.6, m / e)) : 1;
   }
   // günlük listeyi kuran kurallarla gün gün yürütülür (ritimdeki 2 odak ders, odak derste en çok ~100 dk video, test bloğunda
@@ -593,13 +598,16 @@
     let t = ds() + DAY + 12 * 3600e3, L = S.ramp.L, i = 0, mainEnd = 0, end = 0, skip = S.ramp.no > S.ramp.w;
     const mainLeft = () => ids.some(id => pos[id] < M[id].length);
     if (!mainLeft()) mainEnd = ds();
-    while (ids.some(more) && i < 3000) {
+    // debt: güne sığmayan toplu test görevinin taşan dakikası; sonraki çalışma günlerinden düşülür
+    let debt = 0;
+    while ((ids.some(more) || debt > 0) && i < 3000) {
       if (i > 0 && weekday(t) === 1) { if (skip) skip = false; else L = Math.min(maxL(S.kur.dk), L + 1); }
       if (!isRest(t)) {
         // tekrar (20) + paragraf (30) + ortalama bir aralıklı tekrar (20) düşülür; yavaşsan aynı süreye daha az iş sığar
-        let left = Math.max(0, mins(L, S.kur.dk, t) - 70) / sp, added = 0;
+        let left = Math.max(0, mins(L, S.kur.dk, t) - 70) / sp - debt, added = 0;
+        const had = debt > 0; debt = 0;
         for (const id of ids) for (let n = 0; n < AMAX;) {
-          const it = A[id][apos[id]]; if (!it || !kBitti(id, it.ki) || it.est > left) break;
+          const it = A[id][apos[id]]; if (!it || !kBitti(id, it.ki) || it.est > left || n + it.cnt > AMAX) break;
           apos[id]++; left -= it.est; added++; n += it.cnt;
         }
         const foc = focusOf(t, (id) => !!M[id] && pos[id] < M[id].length, (id) => remM[id]), vid = {};
@@ -613,12 +621,13 @@
           if (!any) break;
         }
         // süre çok kısaysa bile her çalışma günü en az bir iş ilerler (hesap sonsuza gitmesin)
-        if (!added) for (const id of ids) { const it = A[id][apos[id]]; if (it && kBitti(id, it.ki)) { apos[id]++; added++; break; } }
-        if (added) { end = t; if (!mainEnd && !mainLeft()) mainEnd = t; }
+        if (!added && !had) for (const id of ids) { const it = A[id][apos[id]]; if (it && kBitti(id, it.ki)) { apos[id]++; added++; break; } }
+        if (left < 0) debt = -left;
+        if (added || had) { end = t; if (!mainEnd && !mainLeft() && !debt) mainEnd = t; }
       }
       i++; t += DAY;
     }
-    return ids.some(more) ? null : { main: mainEnd || end, all: end };
+    return ids.some(more) || debt > 0 ? null : { main: mainEnd || end, all: end };
   }
   const fmtDate = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   // "Süreyi azalt": şu anki süreden yarım saat az, o süreden haftalık artış yeniden başlar (en az 2 saat)
@@ -638,7 +647,9 @@
     const gap = f ? Math.round((ds(f) - ds(HEDEF)) / DAY) : 0, noup = S.ramp.no > S.ramp.w;
     const rows = D.dersler.map(d => {
       const tot = totalMin(d.id), rem = restMin(d.id), p = tot ? (rem > 0 ? Math.min(99, Math.round((1 - rem / tot) * 100)) : 100) : 100; // iş kaldıkça %100 yazmaz
-      const ak = ARKA[d.id] || [], cnt = (a) => a.reduce((t, it) => t + it.cnt, 0), akDone = cnt(ak.filter(it => !open(it)));
+      // biten test sayısı: kapanmış görevin bütün testleri, açık görevde eski sürümde tek tek bitirilenler
+      const ak = ARKA[d.id] || [], cnt = (a) => a.reduce((t, it) => t + it.cnt, 0);
+      const akDone = ak.reduce((t, it) => t + (open(it) ? it.legs.filter(l => S.done[l]).length : it.cnt), 0);
       const akTxt = ak.length ? ` · 2. kaynak ${esc([...new Set(ak.map(it => it.kaynak))].join(' + '))}: ${akDone}/${cnt(ak)} test` : '';
       return `<div class="pg-row"><div><b>${esc(d.id)}</b><small class="muted">${esc(d.video)} + ${esc(d.banka[0] || '')} · ana kaynak kalan ~${fmtMin(rem * sp >= 60 ? Math.round(rem * sp / 60) * 60 : Math.round(rem * sp))}${akTxt}</small></div><div class="progress"><i style="width:${p}%"></i></div><span>%${p}</span></div>`;
     }).join('');
