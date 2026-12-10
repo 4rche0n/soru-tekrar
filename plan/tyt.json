@@ -223,7 +223,7 @@
       30
      ],
      "t": {
-      "Orijinal": 9,
+      "Orijinal": 8,
       "Bilgi Sarmal": 2
      }
     },
@@ -280,13 +280,14 @@
     {
      "ad": "Sayı Basamakları",
      "katalog": "Basamak Kavramı",
+     "not": "Orijinal'de 4. test = Özel Sayı Tanımlama testi",
      "v": [
       27,
       19,
       25
      ],
      "t": {
-      "Orijinal": 3,
+      "Orijinal": 4,
       "Bilgi Sarmal": 10
      }
     },

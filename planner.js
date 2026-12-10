@@ -1,6 +1,7 @@
 /* Program (TYT planlayıcı): her gün sırayla video ve test görevleri verir.
    Kaynak içeriği plan/tyt.json: ders → konu sırası (video dakikaları, soru bankası test sayıları; banka[0] ana; sonraki bankalar
-   konu bitince günün sonundaki "Test bloğu"nda, her dersten günde en çok 2 test).
+   konu bitince günün sonundaki "Test bloğu"nda, her dersten günde en çok 2 test). Testler toplu görevdir: ana bankada konunun
+   bütün testleri tek görev, 2. bankada 2'şer testlik görevler (tgroup).
    Günlük düzen (kullanıcı, 2026-12-10): günde 2 odak ders, haftanın gününe bağlı sabit ritim (RITIM); ana işler (video + ana banka)
    yalnız odak derslerden, odak derste günde en çok ~100 dk video. Her gün ayrıca tekrar, paragraf ve aralıklı tekrar.
    Kullanıcı durumu meta 'plan' kaydında (IndexedDB şeması değişmez):
@@ -44,7 +45,10 @@
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
   const $ = (s, r = document) => r.querySelector(s);
 
-  let C = null, D = null, S = null, ITEMS = {}, ARKA = {}, BYID = new Map(), hold = false, shown = '';
+  const TDK = 25; // bir testin tahmini süresi (dk)
+  // LEG: eski tek-test kimliği (ders|k|banka|no) → onu içeren toplu görevin kimliği. Eski kayıtlar silinmez; toplu görev
+  // eski testlerin hepsi bitmişse bitmiş sayılır, bugünün listesindeki eski kimlikler toplu göreve çevrilir.
+  let C = null, D = null, S = null, ITEMS = {}, ARKA = {}, BYID = new Map(), LEG = new Map(), hold = false, shown = '';
 
   function clean(s) {
     s = obj(s); const k = obj(s.kur), r = obj(s.ramp);
@@ -82,7 +86,7 @@
     const dersler = x.dersler.filter(d => d && typeof d.id === 'string' && Array.isArray(d.konular) && Array.isArray(d.banka)).map(d => ({
       id: d.id, video: String(d.video || ''), banka: d.banka.filter(b => typeof b === 'string'),
       konular: d.konular.filter(k => k && typeof k.ad === 'string').map(k => ({
-        ad: k.ad, katalog: typeof k.katalog === 'string' && k.katalog ? k.katalog : k.ad,
+        ad: k.ad, katalog: typeof k.katalog === 'string' && k.katalog ? k.katalog : k.ad, not: typeof k.not === 'string' ? k.not : '',
         v: (Array.isArray(k.v) ? k.v : []).map(n => Math.round(+n || 0)).filter(n => n > 0),
         t: Object.fromEntries(Object.entries(obj(k.t)).map(([b, n]) => [b, Math.max(0, Math.round(+n || 0))]))
       }))
@@ -95,8 +99,19 @@
   // -------------------------------------------------------------------
   // ARKA: ikinci (ve sonraki) bankaların testleri. Konu ana kaynakta bitince o konunun testleri günün sonundaki
   // test bloğunda sırayla gelir, her dersten günde en çok AMAX tane (kullanıcı, 2026-12-10). Aralıklı tekrardan ayrıdır.
+  // Testler toplu görevdir (kullanıcı, 2026-12-10: "her test ayrı görev olmasın"): ana bankada konunun bütün testleri tek görev,
+  // 2. bankada günlük sınır (AMAX) kadar testlik parçalar. Yarım kalan görev "Devam et" ile sürer.
+  // Kimlik ders|k|banka|a-b (a..b test numaraları); eski tek-test kimlikleri LEG'de.
+  function tgroup(d, ki, k, b, a, z, n, tip) {
+    const legs = []; for (let t = a; t <= z; t++) legs.push(`${d.id}|${ki}|${b}|${t}`);
+    const left = legs.filter(l => !S.done[l]).length || 1;
+    const it = { ders: d.id, ki, konu: k.ad, kat: k.katalog, not: tip === 'test' ? k.not : '', id: `${d.id}|${ki}|${b}|${a}-${z}`, tip, kaynak: b, a, b: z, n, cnt: z - a + 1, legs,
+      est: n === 1 ? 45 : left * TDK }; // n = 1: test sayısı bilinmiyor, konunun bütün testleri
+    legs.forEach(l => LEG.set(l, it.id));
+    return it;
+  }
   function build() {
-    ITEMS = {}; ARKA = {}; BYID = new Map();
+    ITEMS = {}; ARKA = {}; BYID = new Map(); LEG = new Map();
     if (!D || !S.kur) return;
     for (const d of D.dersler) {
       const bas = num(S.kur.bas[d.id], 0), list = [], arka = [];
@@ -105,7 +120,7 @@
         const main = d.banka.find(b => (k.t[b] || 0) > 0);
         for (const b of d.banka) {
           const n = k.t[b] || 0; if (!n || b === main) continue;
-          for (let t = 1; t <= n; t++) arka.push({ ders: d.id, ki, konu: k.ad, kat: k.katalog, id: `${d.id}|${ki}|${b}|${t}`, tip: 'arka', kaynak: b, no: t, n, est: n === 1 ? 45 : 25 });
+          for (let t = 1; t <= n; t += AMAX) arka.push(tgroup(d, ki, k, b, t, Math.min(n, t + AMAX - 1), n, 'arka'));
         }
       });
       ARKA[d.id] = arka; arka.forEach(it => BYID.set(it.id, it));
@@ -119,18 +134,20 @@
           i = j;
         }
         const bank = d.banka.find(b => (k.t[b] || 0) > 0);
-        if (bank) {
-          const n = k.t[bank];
-          for (let t = 1; t <= n; t++) list.push({ ...base, id: `${d.id}|${ki}|${bank}|${t}`, tip: 'test', kaynak: bank, no: t, n,
-            est: n === 1 ? 45 : 25 }); // n = 1: test sayısı bilinmiyor, konunun bütün testleri tek görev
-        }
+        if (bank) list.push(tgroup(d, ki, k, bank, 1, k.t[bank], k.t[bank], 'test'));
       });
       ITEMS[d.id] = list; list.forEach(it => BYID.set(it.id, it));
     }
   }
   const acc = (r) => (r && r.d + r.y >= 5 ? r.d / (r.d + r.y) : null);
   // bütün testler sırayla çözülür, hiçbiri atlanmaz (kullanıcı, 2026-12-09)
-  const open = (it) => !S.done[it.id];
+  const openIn = (it, done) => !done[it.id] && !(it.legs && it.legs.every(l => done[l]));
+  const open = (it) => openIn(it, S.done);
+  const doneT = (it) => Math.max(num(S.done[it.id]?.t, 0), ...(it.legs || []).map(l => num(S.done[l]?.t, 0)));
+  // toplu görev uzun olabilir: bütçe bir teste (TDK) yetiyorsa yine verilir, kalan kısım "Devam et" ile sürer
+  const fits = (it, left, added) => it.est <= left || (added === 0 && left >= 20) || (it.tip === 'test' && left >= TDK);
+  // bugün listede/bitmiş işlerdeki 2. kaynak test sayısı (eski tek-test kimlikleri toplu göreve çevrilip bir kez sayılır)
+  const arkaCount = (ids, ders) => [...new Set([...ids].map(id => LEG.get(id) || id))].reduce((n, id) => { const it = BYID.get(id); return n + (it && it.tip === 'arka' && it.ders === ders ? it.cnt : 0); }, 0);
   const queue = (ders) => (ITEMS[ders] || []).filter(open);
   const restMin = (ders) => queue(ders).reduce((t, it) => t + it.est, 0);
   const totalMin = (ders) => (ITEMS[ders] || []).reduce((t, it) => t + it.est, 0);
@@ -148,7 +165,7 @@
       for (const [ki, arr] of by) {
         const key = `${d.id}|${ki}`;
         if (S.rv[key] || arr.some(open)) continue;
-        const last = Math.max(...arr.map(it => num(S.done[it.id]?.t, 0)));
+        const last = Math.max(...arr.map(doneT));
         S.rv[key] = { n: 0, due: ds(last || Date.now()) + IV[0] * DAY, last: '', b: 0, u: Date.now() }; ch = true;
       }
     }
@@ -200,10 +217,10 @@
     // test bloğu: konusu ana kaynakta bitmiş 2. kaynak testleri, her dersten en çok AMAX
     const arka = [];
     if (withFixed) for (const d of D.dersler) {
-      const got = new Set(have), n0 = [...seen].filter(id => { const it = BYID.get(id); return it && it.tip === 'arka' && it.ders === d.id; }).length;
-      for (let n = n0; n < AMAX; n++) {
+      const got = new Set(have);
+      for (let n = arkaCount(seen, d.id); n < AMAX;) {
         const it = nextArka(d.id, got); if (!it || it.est > left) break;
-        arka.push(it.id); got.add(it.id); left -= it.est;
+        arka.push(it.id); got.add(it.id); left -= it.est; n += it.cnt;
       }
     }
     // bugün bitirilmiş videolar da sayılır (tatil kaldırılıp liste aynı gün yeniden kurulursa video sınırı aşılmasın)
@@ -218,7 +235,7 @@
         const it = x.q[x.i]; if (!it) continue;
         if (it.tip === 'video' && !vidOk(x.vid, it)) continue; // odak derste günde en çok VDK dk video
         // bütçeyi aşma; tek istisna: günün hiç ilerleme görevi yoksa uzun tek video yine verilir
-        if (it.est > left && !(added === 0 && left >= 20)) continue;
+        if (!fits(it, left, added)) continue;
         ids.push(it.id); x.i++; left -= it.est; added++; any = true;
         if (it.tip === 'video') x.vid += it.dk;
       }
@@ -231,7 +248,7 @@
     if (id.startsWith('par|')) return S.done[id] ? 'done' : 'open';
     if (id.startsWith('rv|')) { const r = S.rv[id.slice(3)]; return !r || r.last === dk() || r.due >= ds() + DAY ? 'done' : 'open'; }
     if (S.done[id]) return 'done';
-    const it = BYID.get(id); return !it ? 'done' : 'open';
+    const it = BYID.get(id); return it && open(it) ? 'open' : 'done';
   }
   // haftalık alışma: geçen hafta en az 4 gün listeyi bitirdiysen yük bir basamak artar; geri düşmek yok
   function weekly() {
@@ -240,7 +257,7 @@
     if (S.ramp.w) {
       let ok = 0;
       // gün tamam: o gün tamamlandı diye işaretlenmiş ya da listedeki bütün video/testler o gün bitirilmiş
-      const dayOk = (k) => S.ok[k] || ((S.gun[k] || []).length && !(S.ert[k] || []).length && S.gun[k].every(id => (BYID.has(id) || id.startsWith('par|')) && S.done[id] && dk(S.done[id].t) === k));
+      const dayOk = (k) => S.ok[k] || ((S.gun[k] || []).length && !(S.ert[k] || []).length && S.gun[k].every(id => (BYID.has(id) || LEG.has(id) || id.startsWith('par|')) && S.done[id] && dk(S.done[id].t) === k));
       for (let i = 1; i <= 7; i++) if (dayOk(dk(wk - i * DAY + 12 * 3600e3))) ok++;
       // "Bu hafta artırma" değerlendirilen haftada (son değerlendirmeden sonra) seçildiyse artmaz
       if (ok >= 4 && !(S.ramp.no > S.ramp.w)) S.ramp.L = Math.min(maxL(S.kur.dk), S.ramp.L + 1);
@@ -256,9 +273,24 @@
   function todayIds() { const k = dk(), g = S.tatil[k] ? [] : S.gun[k]; return g && g.filter(id => !id.startsWith('rv|') || rvHas(id.slice(3)) || state(id) !== 'open'); }
   // gün tamam: listedeki her iş bitti ve o gün hiçbir iş ertelenmedi (erteleyerek küçülen liste haftalık artışı kazandırmaz)
   function dayDone() { const ids = todayIds(); return !!(ids && ids.length && !(S.ert[dk()] || []).length && ids.every(id => state(id) !== 'open')); }
+  // eski sürümün tek-test görevleri (bugünün listesi, ertelenenler, çalışan sayaç, yarım kalanlar) toplu göreve çevrilir.
+  // Bitmiş eski kayıtlar olduğu gibi kalır; toplu görev onları "bitti" sayar.
+  const hasLegacy = () => { const k = dk(); return [...(S.gun[k] || []), ...(S.ert[k] || []), ...(S.act ? [S.act.id] : []), ...Object.keys(S.part)].some(id => LEG.has(id)); };
+  function migrate(s) {
+    const k = dk(), to = (id) => LEG.get(id) || id;
+    if (s.gun[k]) s.gun[k] = [...new Set(s.gun[k].map(to))];
+    if (s.ert[k]) s.ert[k] = [...new Set(s.ert[k].map(to))].filter(id => !(s.gun[k] || []).includes(id));
+    if (s.act && LEG.has(s.act.id)) s.act.id = LEG.get(s.act.id);
+    for (const [id, p] of Object.entries(s.part)) {
+      const g = LEG.get(id); if (!g) continue;
+      delete s.part[id]; if (s.done[g]) continue;
+      const q = s.part[g] || { t: 0, d: 0, y: 0, ms: 0 };
+      s.part[g] = { t: Math.max(q.t, p.t), d: q.d + p.d, y: q.y + p.y, ms: q.ms + p.ms };
+    }
+  }
   function needsWrite() {
     const k = dk(), now = Date.now(), wk = ds(now) - ((weekday(now) + 6) % 7) * DAY;
-    if (S.ramp.w < wk || !S.gun[k]) return true;
+    if (S.ramp.w < wk || !S.gun[k] || hasLegacy()) return true;
     if (D.dersler.some(d => { const by = new Set(); for (const it of ITEMS[d.id] || []) by.add(it.ki); return [...by].some(ki => !S.rv[`${d.id}|${ki}`] && !(ITEMS[d.id] || []).some(it => it.ki === ki && open(it))); })) return true;
     return !S.ok[k] && dayDone();
   }
@@ -266,7 +298,7 @@
     if (!needsWrite()) return;
     await mutate(s => {
       const k = dk();
-      weekly(); sweep();
+      migrate(s); weekly(); sweep();
       if (!s.gun[k]) { s.gun[k] = isRest(Date.now()) ? [] : pickDay(); prune(); }
       if (dayDone()) s.ok[k] = s.ok[k] || Date.now();
     });
@@ -288,9 +320,14 @@
       return { icon: 'i-shuffle', ders: L.ders, title: `Tekrar: ${L.konu}`, sub: sub + ' · aralıklı tekrar', est: 20, L, qs };
     }
     const it = BYID.get(id); if (!it) return null;
-    if (it.tip === 'arka') return { icon: 'i-file', ders: it.ders, title: it.konu, sub: `${it.kaynak} · ${it.n === 1 ? 'bu konunun testleri' : `${it.no}. test (${it.n} testten)`}`, est: it.est, it };
     if (it.tip === 'video') return { icon: 'i-play', ders: it.ders, title: it.konu, sub: `${it.kaynak} · video ${it.a}${it.b > it.a ? `–${it.b}` : ''} · ${it.dk} dk · çözümden önce durdur, tahminini yaz`, est: it.est, it };
-    return { icon: 'i-file', ders: it.ders, title: it.konu, sub: it.n === 1 ? `${it.kaynak} · bu konunun bütün testleri` : `${it.kaynak} · ${it.no}. test (${it.n} testten)`, est: it.est, it };
+    // toplu test görevi; eski sürümde tek tek bitirilen testler yazılır
+    const bitti = it.legs.map((l, i) => S.done[l] ? it.a + i : 0).filter(Boolean);
+    const rng = it.n === 1 ? 'bu konunun bütün testleri'
+      : it.cnt === it.n ? `${it.n} test (1–${it.n})`
+      : it.cnt === 1 ? `${it.a}. test (${it.n} testten)` : `${it.a}–${it.b}. testler (${it.n} testten)`;
+    const sub = `${it.kaynak} · ${rng}${bitti.length && !S.done[id] ? ` · ${bitti.join(', ')}. test bitti` : ''}${it.not ? ` · ${it.not}` : ''}${it.cnt > 1 ? ' · yarım kalırsa Devam et' : ''}`;
+    return { icon: 'i-file', ders: it.ders, title: it.konu, sub, est: it.est, it };
   }
   function card(id) {
     const x = describe(id); if (!x) return '';
@@ -424,13 +461,13 @@
       return;
     }
     C.openModal(`<form id="pg-f"><h2>Test bitti</h2><p class="muted">${esc(x.title)} · ${esc(x.sub.split(' · ').slice(0, 2).join(' · '))}</p>
-      <div class="grid-2"><label class="field">Doğru <input type="number" inputmode="numeric" id="pg-d" min="0" max="99"></label>
-      <label class="field">Yanlış <input type="number" inputmode="numeric" id="pg-y" min="0" max="99"></label></div>
-      <p class="muted small">İstersen boş bırak.</p>
+      <div class="grid-2"><label class="field">Doğru <input type="number" inputmode="numeric" id="pg-d" min="0" max="999"></label>
+      <label class="field">Yanlış <input type="number" inputmode="numeric" id="pg-y" min="0" max="999"></label></div>
+      <p class="muted small">Bütün testlerin toplamı. İstersen boş bırak.</p>
       <div class="actions modal-actions"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="submit" class="btn primary" id="pg-ok">Kaydet</button></div></form>`, 'narrow');
     $('#pg-f').addEventListener('submit', async e => {
       e.preventDefault();
-      const v = (s) => Math.max(0, Math.min(99, parseInt($(s).value, 10) || 0));
+      const v = (s) => Math.max(0, Math.min(999, parseInt($(s).value, 10) || 0));
       const r = { d: v('#pg-d'), y: v('#pg-y') }; // değerler pencere kapanmadan okunur
       $('#pg-ok').disabled = true;
       try { await finish(id, r); C.closeModal(); } catch (err) { $('#pg-ok').disabled = false; C.toast('Kaydedilemedi: ' + err.message); }
@@ -451,7 +488,7 @@
       // odak derslerde iş kalmadıysa (ya da video süresi dolduysa) sıradaki 2. kaynak testi
       // (önce bugün 2 testi dolmamış dersten; hepsi dolduysa yine verilir, kullanıcı fazladan iş istedi)
       if (!next.length) {
-        const nA = (ders) => [...have].filter(id => { const it = BYID.get(id); return it && it.tip === 'arka' && it.ders === ders; }).length;
+        const nA = (ders) => arkaCount(have, ders);
         const cand = D.dersler.map(d => nextArka(d.id, have)).filter(Boolean).sort((a, b) => (nA(a.ders) >= AMAX) - (nA(b.ders) >= AMAX));
         if (cand.length) next = [cand[0].id];
       }
@@ -521,7 +558,9 @@
   // tahmini bitiş: kalan iş × gerçek hızın, çalışılan günlere dağıtılır (tatil ve dinlenme günü sayılmaz)
   function speed() {
     let e = 0, m = 0, n = 0;
-    for (const [id, r] of Object.entries(S.done)) { const it = BYID.get(id); if (it && r.ms > 60000) { e += it.est; m += r.ms / 60000; n++; } }
+    // eski tek-test kayıtları bir test (TDK dk) sayılır
+    const full = (it) => (it.tip === 'video' || it.n === 1 ? it.est : it.cnt * TDK);
+    for (const [id, r] of Object.entries(S.done)) { const it = BYID.get(id), est = it ? full(it) : LEG.has(id) ? TDK : 0; if (est && r.ms > 60000) { e += est; m += r.ms / 60000; n++; } }
     return n >= 5 ? Math.min(1.8, Math.max(0.6, m / e)) : 1;
   }
   // günlük listeyi kuran kurallarla gün gün yürütülür (ritimdeki 2 odak ders, odak derste en çok ~100 dk video, test bloğunda
@@ -545,16 +584,16 @@
       if (!isRest(t)) {
         // tekrar (20) + paragraf (30) + ortalama bir aralıklı tekrar (20) düşülür; yavaşsan aynı süreye daha az iş sığar
         let left = Math.max(0, mins(L, S.kur.dk, t) - 70) / sp, added = 0;
-        for (const id of ids) for (let n = 0; n < AMAX; n++) {
+        for (const id of ids) for (let n = 0; n < AMAX;) {
           const it = A[id][apos[id]]; if (!it || !kBitti(id, it.ki) || it.est > left) break;
-          apos[id]++; left -= it.est; added++;
+          apos[id]++; left -= it.est; added++; n += it.cnt;
         }
         const foc = focusOf(t, (id) => !!M[id] && pos[id] < M[id].length, (id) => remM[id]), vid = {};
         for (let pass = 0; pass < 12 && left >= 10; pass++) {
           foc.sort((a, b) => remM[b] - remM[a]); let any = false;
           for (const id of foc) {
             const it = M[id][pos[id]]; if (!it || (it.tip === 'video' && !vidOk(vid[id] || 0, it))) continue;
-            if (it.est > left && !(added === 0 && left >= 20)) continue;
+            if (!fits(it, left, added)) continue;
             pos[id]++; remM[id] -= it.est; left -= it.est; added++; any = true; if (it.tip === 'video') vid[id] = (vid[id] || 0) + it.dk;
           }
           if (!any) break;
@@ -585,8 +624,8 @@
     const gap = f ? Math.round((ds(f) - ds(HEDEF)) / DAY) : 0, noup = S.ramp.no > S.ramp.w;
     const rows = D.dersler.map(d => {
       const tot = totalMin(d.id), rem = restMin(d.id), p = tot ? (rem > 0 ? Math.min(99, Math.round((1 - rem / tot) * 100)) : 100) : 100; // iş kaldıkça %100 yazmaz
-      const ak = ARKA[d.id] || [], akDone = ak.filter(it => !open(it)).length;
-      const akTxt = ak.length ? ` · 2. kaynak ${esc([...new Set(ak.map(it => it.kaynak))].join(' + '))}: ${akDone}/${ak.length} test` : '';
+      const ak = ARKA[d.id] || [], cnt = (a) => a.reduce((t, it) => t + it.cnt, 0), akDone = cnt(ak.filter(it => !open(it)));
+      const akTxt = ak.length ? ` · 2. kaynak ${esc([...new Set(ak.map(it => it.kaynak))].join(' + '))}: ${akDone}/${cnt(ak)} test` : '';
       return `<div class="pg-row"><div><b>${esc(d.id)}</b><small class="muted">${esc(d.video)} + ${esc(d.banka[0] || '')} · ana kaynak kalan ~${fmtMin(rem * sp >= 60 ? Math.round(rem * sp / 60) * 60 : Math.round(rem * sp))}${akTxt}</small></div><div class="progress"><i style="width:${p}%"></i></div><span>%${p}</span></div>`;
     }).join('');
     const tt = Object.keys(S.tatil).filter(k => keyT(k) >= ds()).sort((a, b) => keyT(a) - keyT(b));
@@ -633,7 +672,7 @@
     for (const [key, r] of Object.entries(v.rv)) {
       if (!gelen.has(key) || r.n || r.last) continue;
       const [ders, ki] = key.split('|');
-      if ((ITEMS[ders] || []).some(it => it.ki === +ki && !v.done[it.id])) delete v.rv[key];
+      if ((ITEMS[ders] || []).some(it => it.ki === +ki && openIn(it, v.done))) delete v.rv[key];
     }
     return v;
   }
