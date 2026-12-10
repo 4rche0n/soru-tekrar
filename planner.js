@@ -1,14 +1,18 @@
 /* Program (TYT planlayıcı): her gün sırayla video ve test görevleri verir.
-   Kaynak içeriği plan/tyt.json: ders → konu sırası (video dakikaları, soru bankası test sayıları; banka[0] ana, banka[1] tekrar için).
+   Kaynak içeriği plan/tyt.json: ders → konu sırası (video dakikaları, soru bankası test sayıları; banka[0] ana; sonraki bankalar
+   konu bitince günün sonundaki "Test bloğu"nda, her dersten günde en çok 2 test).
+   Günlük düzen (kullanıcı, 2026-12-10): günde 2 odak ders, haftanın gününe bağlı sabit ritim (RITIM); ana işler (video + ana banka)
+   yalnız odak derslerden, odak derste günde en çok 2 video parçası. Her gün ayrıca tekrar, paragraf ve aralıklı tekrar.
    Kullanıcı durumu meta 'plan' kaydında (IndexedDB şeması değişmez):
-     kur:   { dk: günlük hedef dakika (120/180/240), rest: dinlenme günü (0 = Pazar … 6, -1 yok), bas: { ders: başlanan konu sırası }, t, u }
+     kur:   { dk: günlük hedef dakika (30'un katı, en çok TAVAN), rest: dinlenme günü (0 = Pazar … 6, -1 yok), bas: { ders: başlanan konu sırası }, t, u }
      done:  { görevId: { t, d, y, ms } }      yapılan görevler (d/y: doğru/yanlış, ms: süre)
      gun:   { gün: [görevId] }               günün ilk açılışında sabitlenen liste
      ok:    { gün: t }                       o günün listesi tamamlandı (haftalık alışma hesabı buna bakar)
      ert:   { gün: [görevId] }               o gün ertelenenler: aynı gün "Bir görev daha" ile geri gelmez, o gün tamam sayılmaz
      tatil: { gün: t }                       tatil günleri: görev yok, eksik sayılmaz
-     rv:    { 'ders|k': { n, due, last, b, u } } öğrenilen konunun sarmal tekrarı (n: aşama, b: ikinci bankadan kullanılan test)
-     ramp:  { L, w }                         hafta basamağı (1. hafta seçilen süre ile yarım saat azı dönüşümlü, sonra her hafta +30 dk, en çok 7 saat), son değerlendirilen hafta
+     rv:    { 'ders|k': { n, due, last, b, u } } öğrenilen konunun sarmal tekrarı, yalnız o konunun kayıtlı sorularıyla (n: aşama; b eski, kullanılmıyor)
+     ramp:  { L, w, no }                     hafta basamağı (1. hafta seçilen süre ile yarım saat azı dönüşümlü, sonra her hafta +30 dk, en çok 8 saat),
+                                             son değerlendirilen hafta, no: "Bu hafta artırma" denen an (no > w ise o haftanın değerlendirmesinde artmaz)
      act:   { id, rid }                      sayaçla başlatılan görev ve sayaç kimliği
      part:  { görevId: { t, d, y, ms } }      yarım kalan (ya da yeniden açılan) görevde şimdiye kadar yapılan; görev bitince done'a eklenir.
                                              Aynı görev hem done hem part'ta varsa hangisinin t'si yeniyse o geçerli (yedek birleştirme).
@@ -19,24 +23,30 @@
   'use strict';
   const KEY = 'plan', DAY = 86400000;
   const IV = [3, 7, 21, 60];            // sarmal tekrar aralıkları (gün)
-  const ADIM = 30, TAVAN = 420;          // 1. hafta: seçilen süre ve yarım saat azı (gün aşırı); sonra her hafta +30 dk, tavan 7 saat
+  const ADIM = 30, TAVAN = 480, TABAN = 120; // 1. hafta: seçilen süre ve yarım saat azı (gün aşırı); sonra her hafta +30 dk, tavan 8 saat; "Süreyi azalt" en çok 2 saate iner
+  const VMAX = 2, AMAX = 2;              // odak derste günde en çok 2 video parçası; test bloğunda her dersten en çok 2 test
+  const HEDEF = new Date(2027, 5, 1, 12).getTime(); // hedef: 1 Haziran 2027
+  // dinlenme gününden sonraki 6 çalışma günü sırayla (Cuma tatilde: Cmt Mat+Fiz, Paz Kim+Bio, Pzt Mat+Tr, Sal Fiz+Kim, Çar Mat+Bio, Per Mat+Fiz)
+  const RITIM = [['TYT Matematik', 'TYT Fizik'], ['TYT Kimya', 'TYT Biyoloji'], ['TYT Matematik', 'TYT Türkçe'],
+    ['TYT Fizik', 'TYT Kimya'], ['TYT Matematik', 'TYT Biyoloji'], ['TYT Matematik', 'TYT Fizik']];
   const maxL = (dk) => 1 + Math.ceil(Math.max(0, TAVAN - dk) / ADIM);
   // 1. hafta gün aşırı: kurulum gününden sayılır (ayın gününe bakınca 31 → 1 art arda aynı çıkıyordu)
   const alt = (t) => { const t0 = S && S.kur && S.kur.t ? ds(S.kur.t) : 0; return t0 ? Math.round((ds(t) - t0) / DAY) % 2 === 0 : new Date(ds(t) + 12 * 3600e3).getDate() % 2 === 1; };
   const mins = (L, dk, t = Date.now()) => (L === 0 ? (alt(t) ? dk : dk - ADIM) : Math.min(TAVAN, dk + (L - 1) * ADIM));
   const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-  const SAAT = [[180, '3 saat'], [210, '3,5 saat'], [240, '4 saat']];
+  const SAAT = [[300, '5 saat'], [360, '6 saat'], [420, '7 saat']];
+  const okDk = (v) => Number.isInteger(v) && v >= 60 && v <= TAVAN && v % ADIM === 0;
   const KISA = { 'TYT Türkçe': 'Türkçe', 'TYT Matematik': 'Mat', 'TYT Fizik': 'Fizik', 'TYT Kimya': 'Kimya', 'TYT Biyoloji': 'Biyo' };
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
   const $ = (s, r = document) => r.querySelector(s);
 
-  let C = null, D = null, S = null, ITEMS = {}, BYID = new Map(), hold = false, shown = '';
+  let C = null, D = null, S = null, ITEMS = {}, ARKA = {}, BYID = new Map(), hold = false, shown = '';
 
   function clean(s) {
     s = obj(s); const k = obj(s.kur), r = obj(s.ramp);
     const kur = s.kur ? {
-      dk: SAAT.some(([m]) => m === k.dk) ? k.dk : 240,
+      dk: okDk(k.dk) ? k.dk : 420, // eski kurulumların 180/210/240'ı korunur
       rest: Number.isInteger(k.rest) && k.rest >= -1 && k.rest <= 6 ? k.rest : 0,
       bas: Object.fromEntries(Object.entries(obj(k.bas)).filter(([, v]) => Number.isInteger(v) && v >= 0)), t: num(k.t, 0), u: num(k.u, num(k.t, 0))
     } : null;
@@ -47,7 +57,7 @@
     const gun = ids(s.gun), ert = ids(s.ert);
     const stamp = (o) => { const out = {}; for (const [k2, v] of Object.entries(obj(o))) if (v) out[k2] = num(v, 1); return out; };
     const rv = {}; for (const [k2, v] of Object.entries(obj(s.rv))) if (v && typeof v === 'object') rv[k2] = { n: Math.min(IV.length - 1, Math.max(0, num(v.n, 0))), due: num(v.due, 0), last: typeof v.last === 'string' ? v.last : '', b: num(v.b, 0), u: num(v.u, 0) };
-    return { kur, done, part, gun, ert, ok: stamp(s.ok), tatil: stamp(s.tatil), rv, ramp: { L: Math.min(maxL(kur ? kur.dk : 240), Math.max(0, Math.round(num(r.L, 0)))), w: num(r.w, 0) },
+    return { kur, done, part, gun, ert, ok: stamp(s.ok), tatil: stamp(s.tatil), rv, ramp: { L: Math.min(maxL(kur ? kur.dk : 420), Math.max(0, Math.round(num(r.L, 0)))), w: num(r.w, 0), no: num(r.no, 0) },
       act: s.act && typeof s.act.id === 'string' ? { id: s.act.id, rid: String(s.act.rid || '') } : null };
   }
   // kayıtlı hali okuyup fn ile değiştirir ve aynı işlemde yazar (fn eşzamanlı olmalı; S bu sırada güncel kayda işaret eder)
@@ -80,11 +90,22 @@
   // -------------------------------------------------------------------
   // görev listesi: her ders için konu sırasıyla video parçaları (≤ ~50 dk) ve ana bankanın testleri
   // -------------------------------------------------------------------
+  // ARKA: ikinci (ve sonraki) bankaların testleri. Konu ana kaynakta bitince o konunun testleri günün sonundaki
+  // test bloğunda sırayla gelir, her dersten günde en çok AMAX tane (kullanıcı, 2026-12-10). Aralıklı tekrardan ayrıdır.
   function build() {
-    ITEMS = {}; BYID = new Map();
+    ITEMS = {}; ARKA = {}; BYID = new Map();
     if (!D || !S.kur) return;
     for (const d of D.dersler) {
-      const bas = num(S.kur.bas[d.id], 0), list = [];
+      const bas = num(S.kur.bas[d.id], 0), list = [], arka = [];
+      d.konular.forEach((k, ki) => {
+        if (ki < bas) return;
+        const main = d.banka.find(b => (k.t[b] || 0) > 0);
+        for (const b of d.banka) {
+          const n = k.t[b] || 0; if (!n || b === main) continue;
+          for (let t = 1; t <= n; t++) arka.push({ ders: d.id, ki, konu: k.ad, kat: k.katalog, id: `${d.id}|${ki}|${b}|${t}`, tip: 'arka', kaynak: b, no: t, n, est: n === 1 ? 45 : 25 });
+        }
+      });
+      ARKA[d.id] = arka; arka.forEach(it => BYID.set(it.id, it));
       d.konular.forEach((k, ki) => {
         if (ki < bas) return;
         const base = { ders: d.id, ki, konu: k.ad, kat: k.katalog };
@@ -110,6 +131,10 @@
   const queue = (ders) => (ITEMS[ders] || []).filter(open);
   const restMin = (ders) => queue(ders).reduce((t, it) => t + it.est, 0);
   const totalMin = (ders) => (ITEMS[ders] || []).reduce((t, it) => t + it.est, 0);
+  // konunun ana işleri (video + ana banka) bitti mi
+  const konuBitti = (ders, ki) => !(ITEMS[ders] || []).some(it => it.ki === ki && open(it));
+  // dersin sıradaki arka testi: konusu bitmiş, henüz yapılmamış ilk test
+  const nextArka = (ders, have = new Set()) => (ARKA[ders] || []).find(it => open(it) && !have.has(it.id) && konuBitti(ders, it.ki)) || null;
 
   // biten konu sarmal tekrara girer
   function sweep() {
@@ -133,16 +158,32 @@
   const weekday = (t) => new Date(ds(t) + 12 * 3600e3).getDay();
   const isRest = (t) => !!S.kur && (weekday(t) === S.kur.rest || !!S.tatil[dk(t)]);
   const cap = () => mins(S.ramp.L, S.kur.dk);
-  // sarmal tekrarın test bankası (ikinci banka). Konunun ana testleri zaten o bankadan verildiyse (ana bankada testi yok)
-  // aynı testler tekrar olarak yeniden gelmesin: boş döner, tekrar "karışık soru" olur
-  const rvBank = (d, ki) => { const b2 = d && d.banka[1], k = d && d.konular[ki]; if (!b2 || !k || !((k.t[b2] || 0) > 0)) return ''; return d.banka.find(b => (k.t[b] || 0) > 0) === b2 ? '' : b2; };
   const rvLabel = (key) => { const [ders, ki] = key.split('|'); const d = dersOf(ders); return d && d.konular[+ki] ? { ders, ki: +ki, konu: d.konular[+ki].ad, kat: d.konular[+ki].katalog } : null; };
+  const rvHas = (key) => { const L = rvLabel(key); return !!L && C.konuQuestions(L.ders, L.kat).length > 0; };
   function dueReviews() {
     const end = ds() + DAY, k = dk();
-    return Object.entries(S.rv).filter(([key, r]) => r.due < end && r.last !== k && rvLabel(key)).sort((a, b) => a[1].due - b[1].due).map(([key]) => 'rv|' + key);
+    // yalnız kayıtlı yanlış/yıldızlı sorusu olan konu tekrara gelir; sorusu yoksa tekrar beklemede kalır (soru eklenince gelir)
+    return Object.entries(S.rv).filter(([key, r]) => r.due < end && r.last !== k && rvHas(key)).sort((a, b) => a[1].due - b[1].due).map(([key]) => 'rv|' + key);
   }
-  // liste: tekrar → sarmal tekrar (en fazla 2) → derslerden sıradaki işler (süre dolana kadar)
-  // have: bugünün listesinde zaten olanlar (ek görevde: aynı dersten ikinci video verilmesin)
+  // ritim haftanın gününe bağlı: dinlenme gününden sonraki ilk gün RITIM[0]. Tatil ritmi KAYDIRMAZ: o günün ikilisi atlanır,
+  // işleri kaybolmaz (sıradaki iş olarak bekler), ertesi gün kendi ikilisiyle gelir. Böylece her hafta aynı gün aynı dersler
+  // (basit ve öngörülebilir). Dinlenme günü yoksa Pazartesi RITIM[0], Pazar yine RITIM[0].
+  const slot = (t) => { const w = weekday(t), r = S.kur.rest; return (r < 0 ? (w + 6) % 7 : (w - r + 6) % 7) % RITIM.length; };
+  // günün 2 odak dersi: ritimdeki ders yoksa ya da ana işi bittiyse yuvaya kalan ana işi en çok olan ders girer
+  // (left: ders → kalan ana iş dakikası; simülasyon da aynı kuralı kullanır)
+  function focusOf(t, has, left) {
+    const out = [];
+    for (const id of RITIM[slot(t)]) if (has(id) && !out.includes(id)) out.push(id);
+    while (out.length < 2) {
+      const c = D.dersler.map(d => d.id).filter(id => !out.includes(id) && has(id)).sort((a, b) => left(b) - left(a))[0];
+      if (!c) break; out.push(c);
+    }
+    return out;
+  }
+  const focus = (t = Date.now()) => focusOf(t, (id) => queue(id).length > 0, restMin);
+  // liste: tekrar → paragraf → sarmal tekrar (en fazla 2) → 2 odak dersin sıradaki işleri (süre dolana kadar) → test bloğu.
+  // Test bloğu (2. kaynak) süreden önce ayrılır ama listenin sonunda görünür.
+  // have: bugünün listesinde zaten olanlar (ek görevde: odak derste günde en çok 2 video)
   function pickDay(have = new Set(), budget = cap(), withFixed = true) {
     const ids = [];
     let left = budget;
@@ -151,8 +192,20 @@
       if (dersOf('TYT Türkçe')) { ids.push('par|' + dk()); left -= 30; } // her gün paragraf
       for (const id of dueReviews().slice(0, 2)) { ids.push(id); left -= 20; }
     }
-    const vids = {}; for (const id of have) { const it = BYID.get(id); if (it && it.tip === 'video') vids[it.ders] = 1; }
-    const qs = D.dersler.map(d => ({ d: d.id, q: queue(d.id).filter(it => !have.has(it.id)), i: 0, vid: vids[d.id] || 0 })).filter(x => x.q.length);
+    // bugün listede olan ya da bugün bitirilmiş işler: aynı gün yeniden kurulan liste günlük sınırları aşmasın
+    const k0 = dk(), seen = new Set([...have, ...Object.keys(S.done).filter(id => dk(S.done[id].t) === k0)]);
+    // test bloğu: konusu ana kaynakta bitmiş 2. kaynak testleri, her dersten en çok AMAX
+    const arka = [];
+    if (withFixed) for (const d of D.dersler) {
+      const got = new Set(have), n0 = [...seen].filter(id => { const it = BYID.get(id); return it && it.tip === 'arka' && it.ders === d.id; }).length;
+      for (let n = n0; n < AMAX; n++) {
+        const it = nextArka(d.id, got); if (!it || it.est > left) break;
+        arka.push(it.id); got.add(it.id); left -= it.est;
+      }
+    }
+    // bugün bitirilmiş videolar da sayılır (tatil kaldırılıp liste aynı gün yeniden kurulursa 2 video sınırı aşılmasın)
+    const vids = {}; for (const id of seen) { const it = BYID.get(id); if (it && it.tip === 'video') vids[it.ders] = (vids[it.ders] || 0) + 1; }
+    const qs = focus().map(id => ({ d: id, q: queue(id).filter(it => !have.has(it.id)), i: 0, vid: vids[id] || 0 })).filter(x => x.q.length);
     const rem = (x) => x.q.slice(x.i).reduce((t, it) => t + it.est, 0);
     let added = 0;
     for (let pass = 0; pass < 12 && left >= 10; pass++) {
@@ -160,7 +213,7 @@
       let any = false;
       for (const x of qs) {
         const it = x.q[x.i]; if (!it) continue;
-        if (it.tip === 'video' && x.vid >= 1) continue; // derste günde en fazla bir video parçası
+        if (it.tip === 'video' && x.vid >= VMAX) continue; // odak derste günde en çok 2 video parçası
         // bütçeyi aşma; tek istisna: günün hiç ilerleme görevi yoksa uzun tek video yine verilir
         if (it.est > left && !(added === 0 && left >= 20)) continue;
         ids.push(it.id); x.i++; left -= it.est; added++; any = true;
@@ -168,7 +221,7 @@
       }
       if (!any) break;
     }
-    return ids;
+    return [...ids, ...arka];
   }
   function state(id) {
     if (id === 'tekrar') return C.tekrarMet() ? 'done' : 'open';
@@ -186,7 +239,8 @@
       // gün tamam: o gün tamamlandı diye işaretlenmiş ya da listedeki bütün video/testler o gün bitirilmiş
       const dayOk = (k) => S.ok[k] || ((S.gun[k] || []).length && !(S.ert[k] || []).length && S.gun[k].every(id => (BYID.has(id) || id.startsWith('par|')) && S.done[id] && dk(S.done[id].t) === k));
       for (let i = 1; i <= 7; i++) if (dayOk(dk(wk - i * DAY + 12 * 3600e3))) ok++;
-      if (ok >= 4) S.ramp.L = Math.min(maxL(S.kur.dk), S.ramp.L + 1);
+      // "Bu hafta artırma" değerlendirilen haftada (son değerlendirmeden sonra) seçildiyse artmaz
+      if (ok >= 4 && !(S.ramp.no > S.ramp.w)) S.ramp.L = Math.min(maxL(S.kur.dk), S.ramp.L + 1);
     }
     S.ramp.w = wk; return true;
   }
@@ -195,7 +249,8 @@
     for (const o of [S.gun, S.ok, S.ert]) for (const k of Object.keys(o)) if (keyT(k) < lim) delete o[k];
   }
   // bugünün listesi (gerekirse kurar). Tatil günü her zaman boş görünür; dinlenme gününde "yine de çalış" listesi gösterilir.
-  function todayIds() { const k = dk(); return S.tatil[k] ? [] : S.gun[k]; }
+  // kayıtlı sorusu kalmayan (silinmiş) konunun açık tekrarı listeden ve günün tamam hesabından düşer
+  function todayIds() { const k = dk(), g = S.tatil[k] ? [] : S.gun[k]; return g && g.filter(id => !id.startsWith('rv|') || rvHas(id.slice(3)) || state(id) !== 'open'); }
   // gün tamam: listedeki her iş bitti ve o gün hiçbir iş ertelenmedi (erteleyerek küçülen liste haftalık artışı kazandırmaz)
   function dayDone() { const ids = todayIds(); return !!(ids && ids.length && !(S.ert[dk()] || []).length && ids.every(id => state(id) !== 'open')); }
   function needsWrite() {
@@ -224,12 +279,13 @@
     if (id.startsWith('par|')) return { icon: 'i-book', ders: 'TYT Türkçe', title: 'Paragraf', sub: '15–20 soru · süre tut, yanlışları işaretle', est: 30, par: true };
     if (id.startsWith('rv|')) {
       const key = id.slice(3), L = rvLabel(key), r = S.rv[key]; if (!L || !r) return null;
-      const qs = C.konuQuestions(L.ders, L.kat), d = dersOf(L.ders), b2 = rvBank(d, L.ki), n2 = (b2 && d.konular[L.ki].t[b2]) || 0;
-      const bank = !qs.length && r.b < n2 ? b2 : '';
-      const sub = qs.length ? `Bu konudaki ${Math.min(qs.length, 12)} sorunu yeniden çöz` : bank ? `${bank}: ${r.b + 1}. test (${n2} testten)` : '10 soru karışık çöz, takıldığını not al';
-      return { icon: 'i-shuffle', ders: L.ders, title: `Tekrar: ${L.konu}`, sub: sub + ' · aralıklı tekrar', est: 20, L, qs, bank };
+      // aralıklı tekrar yalnız o konudaki kayıtlı (yanlış/yıldızlı) sorularla yapılır; ikinci banka ayrı "arka" sırasında (kullanıcı, 2026-12-10)
+      const qs = C.konuQuestions(L.ders, L.kat);
+      const sub = qs.length ? `Bu konudaki ${Math.min(qs.length, 12)} sorunu yeniden çöz` : 'Bu konuda kayıtlı yanlış soru kalmadı';
+      return { icon: 'i-shuffle', ders: L.ders, title: `Tekrar: ${L.konu}`, sub: sub + ' · aralıklı tekrar', est: 20, L, qs };
     }
     const it = BYID.get(id); if (!it) return null;
+    if (it.tip === 'arka') return { icon: 'i-file', ders: it.ders, title: it.konu, sub: `${it.kaynak} · ${it.n === 1 ? 'bu konunun testleri' : `${it.no}. test (${it.n} testten)`}`, est: it.est, it };
     if (it.tip === 'video') return { icon: 'i-play', ders: it.ders, title: it.konu, sub: `${it.kaynak} · video ${it.a}${it.b > it.a ? `–${it.b}` : ''} · ${it.dk} dk · çözümden önce durdur, tahminini yaz`, est: it.est, it };
     return { icon: 'i-file', ders: it.ders, title: it.konu, sub: it.n === 1 ? `${it.kaynak} · bu konunun bütün testleri` : `${it.kaynak} · ${it.no}. test (${it.n} testten)`, est: it.est, it };
   }
@@ -248,14 +304,18 @@
   // çizimler sıraya girer (aynı anda iki çizim birbirinin listesini ezmesin)
   let rq = Promise.resolve();
   function render() { rq = rq.then(draw, draw).catch(e => console.error(e)); return rq; }
+  // Program'da açık "Sırası gelen tekrarlar" kartı varken Bugünün planı kutusundaki ikinci başlat düğmesi gizlenir (style.css)
+  const markTekrar = (on) => { const s = $('#study-setup'); if (s) s.classList.toggle('pg-tekrar', !!on); };
+  const isArka = (id) => BYID.get(id)?.tip === 'arka';
   async function draw() {
     const box = $('#program'); if (!box) return;
-    if (!D || !C || !S || C.mode() === 'sinif2') { box.classList.add('hidden'); return; }
+    if (!D || !C || !S || C.mode() === 'sinif2') { box.classList.add('hidden'); markTekrar(false); return; }
     box.classList.remove('hidden');
     if (!S.kur) {
+      markTekrar(false);
       shown = dk();
       box.innerHTML = `<div class="pg-head"><div><p class="eyebrow">Program</p><h1>Her gün ne yapacağın hazır olsun</h1></div></div>
-        <p class="muted">Matematik, fizik, kimya ve biyoloji için video ve test görevleri. Ertelediğin iş ertesi güne geçer, eski konular aralıklı tekrar gelir. Kurulum 3 soru.</p>
+        <p class="muted">Her gün 2 ders için video ve test görevleri, günün sonunda 2. kaynaktan test bloğu. Ertelediğin iş ertesi güne geçer, yanlış soruların aralıklı tekrar gelir. Kurulum 3 soru.</p>
         <div class="plan-actions"><button class="btn primary" data-a="setup">Programı kur</button></div>`;
       return;
     }
@@ -264,6 +324,10 @@
     const mins = left.reduce((t, id) => t + (describe(id)?.est || 0), 0), restT = isRest(Date.now());
     const allDone = !D.dersler.some(d => queue(d.id).length);
     shown = k;
+    markTekrar(ids.includes('tekrar') && state('tekrar') === 'open');
+    // derslerin işleri önce, 2. kaynak testleri "Test bloğu" başlığıyla en sonda
+    const main = ids.filter(id => !isArka(id)), blok = ids.filter(isArka);
+    const list = main.map(card).join('') + (blok.length ? `<p class="pg-grp">Test bloğu <small>2. kaynak · günün sonunda</small></p>${blok.map(card).join('')}` : '');
     const head = !ids.length ? (S.tatil[k] ? 'Tatil' : restT ? 'Dinlenme günü' : allDone ? 'Bütün görevler bitti' : 'Bugün görev yok') : left.length ? `${left.length} görev` : (S.ert[k] || []).length ? 'Kalanlar ertelendi' : 'Bugün tamam';
     box.innerHTML = `<div class="pg-head"><div><p class="eyebrow">Program · bugün</p><h1>${head}</h1></div>
         <button class="btn ghost sm" data-a="cal">Takvim</button></div>
@@ -271,7 +335,7 @@
           ? `<p class="muted">Bugün görev yok, eksik sayılmaz. Program ertesi günden devam eder.</p><div class="plan-actions"><button class="btn soft sm" data-a="anyway">Yine de çalışmak istiyorum</button></div>`
           : `<p class="muted">${allDone ? 'Kaynaklardaki bütün video ve testleri bitirdin. Aralıklı tekrarlar gelmeye devam eder.' : 'Yarın yeni görevler gelecek.'}</p>`)
         : `<p class="muted pg-sum">${left.length ? `Kalan yaklaşık ${fmtMin(mins)}.` : (S.ert[k] || []).length ? `${S.ert[k].length} görevi yarına bıraktın; bugün tamam sayılmaz.` : 'Hepsini bitirdin, yarın görüşürüz.'}</p>
-      <div class="pg-list">${ids.map(card).join('')}</div>
+      <div class="pg-list">${list}</div>
       <div class="plan-actions">${left.length ? '<button class="btn ghost sm" data-a="holiday">Bugün tatil yap</button>' : '<button class="btn soft sm" data-a="more">Bir görev daha</button>'}</div>`}`;
   }
 
@@ -323,7 +387,8 @@
       const p = s.part[id] || { d: 0, y: 0, ms: 0 };
       s.part[id] = { t: Date.now(), d: p.d + r.d, y: p.y + r.y, ms: p.ms + r.ms };
       delete s.ok[dk()];
-      const it = BYID.get(id), key = it && `${it.ders}|${it.ki}`, rv = key && s.rv[key];
+      // 2. kaynak testi konuyu yeniden açmaz: onun sarmal tekrarına dokunulmaz
+      const it = BYID.get(id), key = it && it.tip !== 'arka' && `${it.ders}|${it.ki}`, rv = key && s.rv[key];
       if (rv && rv.n === 0 && !rv.last) delete s.rv[key];
     });
     render(); C.onChange(); C.toast('Görev yeniden açıldı. "Devam et" ile kaldığın yerden sürdür.');
@@ -335,8 +400,6 @@
       if (id.startsWith('rv|')) {
         const key = id.slice(3), rv = s.rv[key]; if (!rv) return;
         const a = acc(r), lvl = r.lvl || (a == null ? 3 : a >= 0.8 ? 5 : a >= 0.5 ? 3 : 1);
-        const L = rvLabel(key), d = L && dersOf(L.ders), b2 = d && rvBank(d, L.ki);
-        if (d && b2 && !C.konuQuestions(L.ders, L.kat).length && rv.b < (d.konular[L.ki].t[b2] || 0)) rv.b++;
         rv.n = lvl === 5 ? Math.min(IV.length - 1, rv.n + 1) : lvl === 1 ? 0 : rv.n;
         rv.due = ds() + (lvl === 1 ? 2 : IV[rv.n]) * DAY; rv.last = dk(); rv.u = Date.now();
       } else s.done[id] = { t: Date.now(), d: num(r.d, 0), y: num(r.y, 0), ms: num(r.ms, 0) };
@@ -374,18 +437,28 @@
     await mutate(s => {
       const k = dk(); s.gun[k] = (s.gun[k] || []).filter(x => x !== id); if (s.act && s.act.id === id) s.act = null;
       s.ert[k] = [...new Set([...(s.ert[k] || []), id])];
+      delete s.ok[k]; // ertelenen iş varken gün tamam sayılmaz (haftalık artış)
     });
     render(); C.toast('Ertelendi: yarın listenin başında olacak.');
   }
   async function more() {
     const n = await mutate(s => {
-      const k = dk(), have = new Set([...(s.gun[k] || []), ...(s.ert[k] || [])]), next = pickDay(have, 40, false).slice(0, 1); // ertelenen aynı gün geri gelmez
+      const k = dk(), have = new Set([...(s.gun[k] || []), ...(s.ert[k] || [])]); // ertelenen aynı gün geri gelmez
+      let next = pickDay(have, 40, false).slice(0, 1);
+      // odak derslerde iş kalmadıysa (ya da 2 video dolduysa) sıradaki 2. kaynak testi
+      // (önce bugün 2 testi dolmamış dersten; hepsi dolduysa yine verilir, kullanıcı fazladan iş istedi)
+      if (!next.length) {
+        const nA = (ders) => [...have].filter(id => { const it = BYID.get(id); return it && it.tip === 'arka' && it.ders === ders; }).length;
+        const cand = D.dersler.map(d => nextArka(d.id, have)).filter(Boolean).sort((a, b) => (nA(a.ders) >= AMAX) - (nA(b.ders) >= AMAX));
+        if (cand.length) next = [cand[0].id];
+      }
       if (next.length) s.gun[k] = [...(s.gun[k] || []), ...next];
       return next.length;
     });
     if (!n) C.toast('Sırada iş kalmadı.'); render();
   }
-  async function anyway() { await mutate(s => { const k = dk(); delete s.tatil[k]; s.gun[k] = pickDay(new Set(s.ert[k] || [])); }); render(); }
+  // bugün bitirilmiş işler de "have"e girer: aynı gün yeniden kurulan liste odak derste 2 video sınırını aşmasın
+  async function anyway() { await mutate(s => { const k = dk(), bugun = Object.keys(s.done).filter(id => dk(s.done[id].t) === k); delete s.tatil[k]; s.gun[k] = pickDay(new Set([...(s.ert[k] || []), ...bugun])); }); render(); }
   async function holiday(day) {
     const k = day || dk();
     await mutate(s => { s.tatil[k] = Date.now(); if (k === dk() && s.act) s.act = null; });
@@ -402,7 +475,7 @@
   // kurulum ve takvim
   // -------------------------------------------------------------------
   function setup() {
-    const k = S.kur || { dk: 240, rest: 0, bas: {} };
+    const k = S.kur || { dk: 420, rest: 5, bas: {} };
     C.openModal(`<form id="pg-setup"><h2>Programı kur</h2>
       <p class="muted">Sonra istediğin zaman Takvim'den değiştirebilirsin; yaptıkların silinmez.</p>
       <h3 class="pg-h3">1. Her derste nereden başlıyorsun?</h3>
@@ -410,7 +483,7 @@
       <p class="muted small">Seçtiğin konudan öncekiler bitmiş sayılır ve ara ara tekrar olarak gelir.</p>
       <h3 class="pg-h3">2. Başlangıçta günde kaç saat TYT?</h3>
       <div class="seg tm-seg pg-dk">${SAAT.map(([m, t]) => `<button type="button" data-v="${m}" class="${m === k.dk ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <p class="muted small">İlk hafta gün aşırı yarım saat daha az. Sonra her hafta yarım saat artar, en çok 7 saate kadar. Haftada en az 4 günü bitiremezsen artmaz, geri de düşmez.</p>
+      <p class="muted small">${S.kur ? 'Seçtiğin süreyle devam eder.' : 'İlk hafta gün aşırı yarım saat daha az.'} Sonra her hafta yarım saat artar, en çok 8 saate kadar. Haftada en az 4 günü bitiremezsen artmaz, geri de düşmez. Takvim'den azaltabilirsin.</p>
       <h3 class="pg-h3">3. Haftalık dinlenme günü</h3>
       <label class="field"><select id="pg-rest">${[1, 2, 3, 4, 5, 6, 0].map(i => `<option value="${i}"${i === k.rest ? ' selected' : ''}>${GUNLER[i]}</option>`).join('')}<option value="-1"${k.rest === -1 ? ' selected' : ''}>Dinlenme günü yok</option></select></label>
       <div class="actions modal-actions"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="submit" class="btn primary" id="pg-sok">Kaydet</button></div></form>`, 'narrow');
@@ -425,6 +498,8 @@
       try {
         await mutate(s => {
           first = !s.kur; const prevBas = s.kur ? s.kur.bas : {};
+          // süre değişince basamak sıfırlanır: yeni süre tam seçildiği gibi başlar, sonra haftalık artış sürer
+          if (!first && s.kur.dk !== dkSel) s.ramp.L = 1;
           s.kur = { dk: dkSel, rest, bas, t: first ? now : s.kur.t, u: now };
           // önceden bitmiş konular aralıklı tekrara girer: 3. günden itibaren günde en fazla ikisi
           let slot = 0;
@@ -446,51 +521,90 @@
     for (const [id, r] of Object.entries(S.done)) { const it = BYID.get(id); if (it && r.ms > 60000) { e += it.est; m += r.ms / 60000; n++; } }
     return n >= 5 ? Math.min(1.8, Math.max(0.6, m / e)) : 1;
   }
-  // günlük listeyi kuran kurallarla gün gün yürütülür (derste günde en fazla bir video, bütçe, sıra);
-  // yalnız toplam dakikaya bakmak, videosu çok olan derste olmayacak kadar erken tarih veriyordu.
-  // Süre artışı her hafta varsayılır (haftada 4 gün bitmezse tarih kayar).
+  // günlük listeyi kuran kurallarla gün gün yürütülür (ritimdeki 2 odak ders, odak derste en çok 2 video, test bloğunda
+  // her dersten en çok 2 test ve yalnız konusu bitmişse, bütçe, sıra); yalnız toplam dakikaya bakmak olmayacak kadar erken tarih veriyordu.
+  // Süre artışı her Pazartesi varsayılır (haftada 4 gün bitmezse tarih kayar; "Bu hafta artırma" seçildiyse ilk artış yok).
+  // Dönüş: { main: ana kaynakların bittiği gün, all: 2. kaynak testleri dahil her şeyin bittiği gün } ya da iş yoksa null.
   function finishDate() {
-    const sp = speed(), qs = D.dersler.map(d => queue(d.id).map(it => ({ tip: it.tip, est: it.est }))).filter(q => q.length);
-    if (!qs.length) return null;
-    const at = qs.map(() => 0), left0 = qs.map(q => q.reduce((t, it) => t + it.est, 0)), rem = (j) => left0[j];
-    let t = ds() + DAY + 12 * 3600e3, L = S.ramp.L, i = 0, last = t;
-    while (qs.some((q, j) => at[j] < q.length) && i < 2000) {
+    const sp = speed(), M = {}, A = {}, pos = {}, apos = {}, remM = {};
+    for (const d of D.dersler) {
+      M[d.id] = queue(d.id); A[d.id] = (ARKA[d.id] || []).filter(open); pos[d.id] = 0; apos[d.id] = 0;
+      remM[d.id] = M[d.id].reduce((t, it) => t + it.est, 0);
+    }
+    const ids = D.dersler.map(d => d.id), more = (id) => pos[id] < M[id].length || apos[id] < A[id].length;
+    if (!ids.some(more)) return null;
+    const kBitti = (id, ki) => !M[id].slice(pos[id]).some(it => it.ki === ki);
+    let t = ds() + DAY + 12 * 3600e3, L = S.ramp.L, i = 0, mainEnd = 0, end = 0, skip = S.ramp.no > S.ramp.w;
+    const mainLeft = () => ids.some(id => pos[id] < M[id].length);
+    if (!mainLeft()) mainEnd = ds();
+    while (ids.some(more) && i < 3000) {
+      if (i > 0 && weekday(t) === 1) { if (skip) skip = false; else L = Math.min(maxL(S.kur.dk), L + 1); }
       if (!isRest(t)) {
-        // %20'si tekrar ve aralıklı tekrara gider; yavaşsan aynı süreye daha az iş sığar
-        let left = mins(L, S.kur.dk, t) * 0.8 / sp, added = 0;
-        const vid = qs.map(() => 0), ord = qs.map((_, j) => j);
+        // tekrar (20) + paragraf (30) + ortalama bir aralıklı tekrar (20) düşülür; yavaşsan aynı süreye daha az iş sığar
+        let left = Math.max(0, mins(L, S.kur.dk, t) - 70) / sp, added = 0;
+        for (const id of ids) for (let n = 0; n < AMAX; n++) {
+          const it = A[id][apos[id]]; if (!it || !kBitti(id, it.ki) || it.est > left) break;
+          apos[id]++; left -= it.est; added++;
+        }
+        const foc = focusOf(t, (id) => !!M[id] && pos[id] < M[id].length, (id) => remM[id]), vid = {};
         for (let pass = 0; pass < 12 && left >= 10; pass++) {
-          ord.sort((a, b) => rem(b) - rem(a)); let any = false;
-          for (const j of ord) {
-            const it = qs[j][at[j]]; if (!it || (it.tip === 'video' && vid[j])) continue;
+          foc.sort((a, b) => remM[b] - remM[a]); let any = false;
+          for (const id of foc) {
+            const it = M[id][pos[id]]; if (!it || (it.tip === 'video' && (vid[id] || 0) >= VMAX)) continue;
             if (it.est > left && !(added === 0 && left >= 20)) continue;
-            at[j]++; left0[j] -= it.est; left -= it.est; added++; any = true; if (it.tip === 'video') vid[j]++;
+            pos[id]++; remM[id] -= it.est; left -= it.est; added++; any = true; if (it.tip === 'video') vid[id] = (vid[id] || 0) + 1;
           }
           if (!any) break;
         }
-        last = t;
+        // süre çok kısaysa bile her çalışma günü en az bir iş ilerler (hesap sonsuza gitmesin)
+        if (!added) for (const id of ids) { const it = A[id][apos[id]]; if (it && kBitti(id, it.ki)) { apos[id]++; added++; break; } }
+        if (added) { end = t; if (!mainEnd && !mainLeft()) mainEnd = t; }
       }
-      i++; t += DAY; if (i % 7 === 0) L = Math.min(maxL(S.kur.dk), L + 1);
+      i++; t += DAY;
     }
-    return last;
+    return ids.some(more) ? null : { main: mainEnd || end, all: end };
+  }
+  const fmtDate = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  // "Süreyi azalt": şu anki süreden yarım saat az, o süreden haftalık artış yeniden başlar (en az 2 saat)
+  async function lessTime() {
+    await mutate(s => {
+      const c = mins(s.ramp.L, s.kur.dk), n = Math.max(TABAN, c - ADIM);
+      s.kur.dk = n; s.kur.u = Date.now(); s.ramp.L = 1;
+    });
+    C.toast(`Günlük süre ${fmtMin(cap())}. Yarının listesi buna göre kurulur.`);
+  }
+  // "Bu hafta artırma": bu haftanın sonunda süre artmaz (yeniden basınca geri alınır)
+  async function noUp() {
+    await mutate(s => { s.ramp.no = s.ramp.no > s.ramp.w ? 0 : Date.now(); s.kur.u = Date.now(); });
   }
   function calendar() {
-    const f = finishDate(), sp = speed();
+    const fd = finishDate(), f = fd && fd.all, sp = speed();
+    const gap = f ? Math.round((ds(f) - ds(HEDEF)) / DAY) : 0, noup = S.ramp.no > S.ramp.w;
     const rows = D.dersler.map(d => {
       const tot = totalMin(d.id), rem = restMin(d.id), p = tot ? (rem > 0 ? Math.min(99, Math.round((1 - rem / tot) * 100)) : 100) : 100; // iş kaldıkça %100 yazmaz
-      return `<div class="pg-row"><div><b>${esc(d.id)}</b><small class="muted">${esc(d.video)} + ${esc(d.banka[0] || '')} · kalan ~${fmtMin(rem * sp >= 60 ? Math.round(rem * sp / 60) * 60 : Math.round(rem * sp))}</small></div><div class="progress"><i style="width:${p}%"></i></div><span>%${p}</span></div>`;
+      const ak = ARKA[d.id] || [], akDone = ak.filter(it => !open(it)).length;
+      const akTxt = ak.length ? ` · 2. kaynak ${esc([...new Set(ak.map(it => it.kaynak))].join(' + '))}: ${akDone}/${ak.length} test` : '';
+      return `<div class="pg-row"><div><b>${esc(d.id)}</b><small class="muted">${esc(d.video)} + ${esc(d.banka[0] || '')} · ana kaynak kalan ~${fmtMin(rem * sp >= 60 ? Math.round(rem * sp / 60) * 60 : Math.round(rem * sp))}${akTxt}</small></div><div class="progress"><i style="width:${p}%"></i></div><span>%${p}</span></div>`;
     }).join('');
     const tt = Object.keys(S.tatil).filter(k => keyT(k) >= ds()).sort((a, b) => keyT(a) - keyT(b));
     const iso = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     C.openModal(`<h2>Takvim</h2>
-      <p>${f ? `Bu hızla TYT konuları yaklaşık <b>${new Date(f).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</b> civarı biter.` : 'Bütün görevler bitti.'}</p>
-      <p class="muted small">Şu an günde ${fmtMin(cap())}. ${cap() >= TAVAN ? 'En üst süreye (7 saat) ulaştın.' : 'Haftada en az 4 günü bitirince süre yarım saat artar; tarih bunun her hafta olduğunu varsayar.'} Dinlenme günü: ${S.kur.rest < 0 ? 'yok' : GUNLER[S.kur.rest]}. ${sp !== 1 ? `Gerçek hızına göre hesaplandı (tahminin ${sp.toFixed(1).replace('.', ',')} katı).` : 'Birkaç görev bitirince hesap senin hızına göre düzelir.'}</p>
+      <p>${f ? `Bu hızla ana kaynaklar yaklaşık <b>${fmtDate(fd.main)}</b>, 2. kaynak testleri dahil her şey <b>${fmtDate(f)}</b> civarı biter.`
+        : fd === null && D.dersler.some(d => queue(d.id).length || (ARKA[d.id] || []).some(open)) ? 'Bitiş tarihi hesaplanamadı.' : 'Bütün görevler bitti.'}</p>
+      ${f ? `<p class="pg-goal ${gap <= 0 ? 'ok' : 'late'}">Hedef 1 Haziran 2027: ${gap <= 0 ? `<b>yetişiyor</b>${gap < 0 ? ` (~${-gap} gün önce)` : ''}` : `<b>~${gap} gün geride</b>`}</p>` : ''}
+      <p class="muted small">Haftada en az 4 günü bitirince süre yarım saat artar; tarih bunun her hafta olduğunu varsayar. Dinlenme günü: ${S.kur.rest < 0 ? 'yok' : GUNLER[S.kur.rest]}. ${sp !== 1 ? `Gerçek hızına göre hesaplandı (tahminin ${sp.toFixed(1).replace('.', ',')} katı).` : 'Birkaç görev bitirince hesap senin hızına göre düzelir.'}</p>
       <div class="pg-rows">${rows}</div>
+      <h3 class="pg-h3">Günlük süre: ${fmtMin(cap())}</h3>
+      <p class="muted small">${cap() >= TAVAN ? 'En üst süreye (8 saat) ulaştın.' : noup ? 'Bu hafta süre artmayacak.' : 'Her hafta yarım saat artar, en çok 8 saate kadar.'}</p>
+      <div class="pg-hol"><button class="btn soft sm" id="pg-less"${cap() <= TABAN ? ' disabled' : ''}>Süreyi azalt</button>${cap() < TAVAN ? `<button class="btn ghost sm" id="pg-noup">${noup ? 'Artırmayı geri aç' : 'Bu hafta artırma'}</button>` : ''}</div>
       <h3 class="pg-h3">Tatil ekle</h3>
       <div class="pg-hol"><input type="date" id="pg-hd" min="${iso(ds() + 12 * 3600e3)}"><button class="btn soft sm" id="pg-hadd">Ekle</button></div>
       ${tt.length ? `<p class="muted small pg-tt">Tatiller: ${tt.map(k => `<button class="chip" data-del="${k}" title="Kaldır">${k.split('-').reverse().join('.')} ✕</button>`).join(' ')}</p>` : ''}
       <div class="actions modal-actions"><button class="btn ghost" id="pg-set">Ayarları değiştir</button><button class="btn primary" data-close>Kapat</button></div>`, 'narrow');
     $('#pg-set').onclick = () => { C.closeModal(); setup(); };
+    const act = (f) => async () => { try { await f(); } catch (err) { return C.toast('Olmadı: ' + err.message); } calendar(); };
+    $('#pg-less').onclick = act(lessTime);
+    if ($('#pg-noup')) $('#pg-noup').onclick = act(noUp);
     $('#pg-hadd').onclick = async () => { const v = $('#pg-hd').value; if (!v) return; const [y, m, d] = v.split('-').map(Number); await holiday(`${y}-${m}-${d}`); calendar(); };
     document.querySelectorAll('.pg-tt [data-del]').forEach(b => b.onclick = async () => { await unholiday(b.dataset.del); calendar(); });
   }
@@ -522,25 +636,31 @@
   }
   function prepareRestore(d) {
     if (!S || !d) return { meta: [], commit() {}, abort() {} };
-    const v = merged(S, d), k = dk(); hold = true;
-    if (v.tatil[k] && v.gun[k]) v.gun[k] = []; // yedekten gelen bugünkü tatil: bugünün listesi boşalır
-    return { meta: [{ key: KEY, value: v }], commit() { S = v; hold = false; build(); render(); }, abort() { hold = false; } };
+    const k = dk();
+    const calc = (cur) => { const v = merged(cur, d); if (v.tatil[k] && v.gun[k]) v.gun[k] = []; return v; }; // yedekten gelen bugünkü tatil: bugünün listesi boşalır
+    // değer yazma işleminin içinde güncel kayıttan yeniden üretilir (fn): hazırlık sırasında başka sekmede biten görev silinmez
+    const m = { key: KEY, value: calc(S), fn: calc }; hold = true;
+    return { meta: [m], commit() { S = clean(m.value); hold = false; build(); render(); }, abort() { hold = false; } };
   }
   // geri alma: geri yüklemeden önceki hal + geri yüklemeden SONRA değişenler (ayar, yapılan, tatil, tekrar, bugünün listesi)
   function prepareUndo(prev, t) {
     if (!S || !prev) return { meta: [], commit() {}, abort() {} };
-    const v = clean(prev);
-    for (const [id, r] of Object.entries(S.done)) if (r.t > t) v.done[id] = r;
-    for (const [id, r] of Object.entries(S.part)) if (r.t > t) v.part[id] = r;
-    for (const [k, x] of Object.entries(S.tatil)) if (x > t) v.tatil[k] = x;
-    for (const [k, x] of Object.entries(S.ok)) if (x > t) v.ok[k] = x;
-    for (const [k, r] of Object.entries(S.rv)) if (r.u > t) v.rv[k] = r;
-    if (S.kur && S.kur.u > t) { v.kur = S.kur; v.ramp = S.ramp; }
-    for (const [k, g] of Object.entries(S.gun)) if (keyT(k) >= ds(t)) v.gun[k] = g; // geri yükleme günü ve sonrasının listeleri
-    for (const [k, g] of Object.entries(S.ert)) if (keyT(k) >= ds(t)) v.ert[k] = g;
-    Object.assign(v, clean(v));
+    // cur: yazma işlemi içinde okunan güncel kayıt (başka sekmede geri yüklemeden sonra yapılanlar da korunur)
+    const calc = (raw) => {
+      const cur = clean(raw), v = clean(prev);
+      for (const [id, r] of Object.entries(cur.done)) if (r.t > t) v.done[id] = r;
+      for (const [id, r] of Object.entries(cur.part)) if (r.t > t) v.part[id] = r;
+      for (const [k, x] of Object.entries(cur.tatil)) if (x > t) v.tatil[k] = x;
+      for (const [k, x] of Object.entries(cur.ok)) if (x > t) v.ok[k] = x;
+      for (const [k, r] of Object.entries(cur.rv)) if (r.u > t) v.rv[k] = r;
+      if (cur.kur && cur.kur.u > t) { v.kur = cur.kur; v.ramp = cur.ramp; }
+      for (const [k, g] of Object.entries(cur.gun)) if (keyT(k) >= ds(t)) v.gun[k] = g; // geri yükleme günü ve sonrasının listeleri
+      for (const [k, g] of Object.entries(cur.ert)) if (keyT(k) >= ds(t)) v.ert[k] = g;
+      return clean(v);
+    };
+    const m = { key: KEY, value: calc(S), fn: calc };
     hold = true;
-    return { meta: [{ key: KEY, value: v }], commit() { S = v; hold = false; build(); render(); }, abort() { hold = false; } };
+    return { meta: [m], commit() { S = clean(m.value); hold = false; build(); render(); }, abort() { hold = false; } };
   }
   async function wipe() { if (!C) return; S = clean(null); build(); await C.setMeta(KEY, S); render(); }
 

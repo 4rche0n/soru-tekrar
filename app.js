@@ -249,7 +249,8 @@
   const firstDue = (now) => (MODE === 'sinif2' ? now : dueAfterDays(now, 1));
   function nextState(q, g, now = Date.now()) {
     let ivl = q.ivl || 0, ease = q.ease || 2.3, due;
-    if (g === 'wrong') { ivl = 0; ease = Math.max(1.3, ease - 0.2); due = now + 10 * MIN; }
+    // boş ("Çözemedim") yanlış gibi zamanlanır; geçmişte g: 'blank' ile ayrı durur
+    if (g === 'wrong' || g === 'blank') { ivl = 0; ease = Math.max(1.3, ease - 0.2); due = now + 10 * MIN; }
     // tahminle doğru: bilinmiyor sayılır, yarın yeniden gelir (kolaylık değişmez, yanlış sayılmaz)
     else if (g === 'guess') { ivl = 1; due = dueAfterDays(now, 1); }
     else if (g === 'hard') { ivl = ivl < 1 ? 1 : Math.min(180, Math.max(ivl + 1, Math.round(ivl * 1.2))); ease = Math.max(1.3, ease - 0.15); due = dueAfterDays(now, ivl); }
@@ -259,7 +260,7 @@
   function applyGrade(q, g, now = Date.now()) {
     Object.assign(q, nextState(q, g, now));
     q.reps = (q.reps || 0) + 1; q.last = now;
-    if (g === 'wrong') q.lapses = (q.lapses || 0) + 1;
+    if (g === 'wrong' || g === 'blank') q.lapses = (q.lapses || 0) + 1;
   }
   const isDue = (q) => (q.due ?? 0) <= Date.now();
   const isLearned = (q) => (q.ivl || 0) >= LEARNED_IVL;
@@ -601,6 +602,8 @@
   // onEnd (isteğe bağlı): oturum kapanınca { all: sıra sonuna gelindi mi, d, y } ile bir kez çağrılır (Program'ın konu tekrarı)
   function startSession(ids, plan = false, onEnd = null) {
     S.queue = ids; S.i = 0; S.seen = new Set(); S.results = []; S.requeued = new Set(); S.plan = plan; S.onEnd = onEnd;
+    // karışık oturum (birden çok konu): konu adı cevaptan sonra görünür, soru konusunu ele vermesin
+    S.mixed = new Set(ids.map(id => { const q = Q.find(x => x.id === id); return q ? q.ders + '|' + q.konu : ''; })).size > 1;
     if (!S.queue.length) return;
     show('study');
     $('#study-setup').classList.add('hidden'); $('#study-done').classList.add('hidden'); $('#study-run').classList.remove('hidden');
@@ -609,7 +612,8 @@
   $('#st-start').addEventListener('click', () => startSession(pickQueue().map(q => q.id)));
   $('#run-stop').addEventListener('click', finishSession);
   $('#run-skip').addEventListener('click', () => { S.i++; next(); });
-  $('#run-next').addEventListener('click', () => { if (S.phase === 'grade' && !S.ok) commit('wrong'); });
+  $('#run-blank').addEventListener('click', () => { if (S.cur) blank(S.cur); });
+  $('#run-next').addEventListener('click', () => { if (S.phase === 'grade' && !S.ok) commit(S.blank ? 'blank' : 'wrong'); });
   // resme dokunmak artık kalemle yazmak için; büyütme ayrı düğmede
   $('#pad-zoom').addEventListener('click', () => openViewer($('#run-img').src));
   Pad.init();
@@ -620,7 +624,7 @@
     if (S.phase === 'answer' && LETTERS.includes(k)) { const b = $$('#run-choices button').find(b => b.dataset.l === k && !b.disabled); if (b) b.click(); }
     else if (S.phase === 'grade' && S.ok && (e.key === '1' || e.key === '2')) commit(e.key === '1' ? 'hard' : 'easy');
     else if (S.phase === 'grade' && S.ok && e.key === '3' && MODE !== 'sinif2') commit('guess');
-    else if (S.phase === 'grade' && !S.ok && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); commit('wrong'); }
+    else if (S.phase === 'grade' && !S.ok && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); commit(S.blank ? 'blank' : 'wrong'); }
   });
 
   function next() { if (S.i >= S.queue.length) finishSession(); else showQuestion(); }
@@ -630,18 +634,18 @@
     if (!q || q.deleted) { S.i++; return next(); }
     // yüklenirken önceki sorunun şıkları kullanılamasın; art arda geçişlerde sadece son istek ekrana gelsin
     const token = ++S.token;
-    S.cur = q; S.phase = 'loading'; S.choice = null; S.reason = null; S.pausedAt = 0;
-    $('#run-choices').innerHTML = ''; $('#run-skip').disabled = true;
-    $('#run-meta').textContent = `${q.ders} · ${q.konu} · ${q.kaynak} · ${qLabel(q)}`;
+    S.cur = q; S.phase = 'loading'; S.choice = null; S.reason = null; S.pausedAt = 0; S.blank = false;
+    $('#run-choices').innerHTML = ''; $('#run-skip').disabled = true; $('#run-blank').disabled = true;
+    $('#run-meta').textContent = S.mixed ? `${q.ders} · ${q.kaynak} · ${qLabel(q)}` : metaText(q);
     $('#run-progress').textContent = `${S.i + 1} / ${S.queue.length}`;
     $('#run-bar').style.width = `${Math.round(S.i / S.queue.length * 100)}%`;
     const img = $('#run-img'); img.removeAttribute('src');
     const src = await imgURL(q.id);
     if (token !== S.token) return;
-    img.src = src; S.phase = 'answer'; $('#run-skip').disabled = false;
+    img.src = src; S.phase = 'answer'; $('#run-skip').disabled = false; $('#run-blank').disabled = false;
     Pad.reset(); // her soruda temiz sayfa
     $('#run-feedback').className = 'feedback hidden'; $('#run-grade').className = 'grade hidden';
-    $('#run-next').classList.add('hidden'); $('#run-skip').classList.remove('hidden');
+    $('#run-next').classList.add('hidden'); $('#run-skip').classList.remove('hidden'); $('#run-blank').classList.remove('hidden');
     const ql = lettersOf(q);
     $('#run-choices').style.gridTemplateColumns = `repeat(${ql.length}, 1fr)`;
     $('#run-choices').innerHTML = ql.map(l => `<button data-l="${l}">${l}</button>`).join('');
@@ -673,7 +677,8 @@
       if (b.dataset.l === q.answer) b.classList.add('correct');
       if (b.dataset.l === choice && !S.ok) b.classList.add('picked-bad');
     });
-    $('#run-skip').classList.add('hidden');
+    $('#run-skip').classList.add('hidden'); $('#run-blank').classList.add('hidden');
+    $('#run-meta').textContent = metaText(q);
     const fb = $('#run-feedback'), gr = $('#run-grade'), first = !S.seen.has(q.id);
     if (S.ok) {
       fb.className = 'feedback ok'; fb.textContent = `Doğru · ${fmtSec(ms)}`;
@@ -688,10 +693,28 @@
       $('#run-next').classList.remove('hidden');
     }
     // çözüm notu: cevaptan sonra görünür (önce kendin hatırlamaya çalış), istersen yazar/düzeltirsin
-    if (MODE !== 'sinif2') gr.insertAdjacentHTML('beforeend', `<div class="qnote">${q.note ? `<div class="qnote-show"><b>Notun:</b> ${esc(q.note)}</div>` : ''}
-      <details><summary>${q.note ? 'Notu düzenle' : 'Çözüm notu ekle'}</summary>
-      <textarea id="run-note" rows="2" maxlength="400" placeholder="Kilit nokta ya da yaptığın hata, tek cümle. Bir dahaki tekrarda cevaptan sonra görünür.">${esc(q.note || '')}</textarea></details></div>`);
+    if (MODE !== 'sinif2') gr.insertAdjacentHTML('beforeend', noteHtml(q));
     gr.className = 'grade';
+  }
+  const metaText = (q) => `${q.ders} · ${q.konu} · ${q.kaynak} · ${qLabel(q)}`;
+  const noteHtml = (q) => `<div class="qnote">${q.note ? `<div class="qnote-show"><b>Notun:</b> ${esc(q.note)}</div>` : ''}
+      <details><summary>${q.note ? 'Notu düzenle' : 'Çözüm notu ekle'}</summary>
+      <textarea id="run-note" rows="2" maxlength="400" placeholder="Kilit nokta ya da yaptığın hata, tek cümle. Bir dahaki tekrarda cevaptan sonra görünür.">${esc(q.note || '')}</textarea></details></div>`;
+  // "Çözemedim": cevabı ve notu gösterir; soru yanlış gibi yakında yeniden gelir (nextState yanlış yolu) ama
+  // geçmişte g: 'blank', c: '-' ile ayrı durur ve özette "Boş" sayılır
+  function blank(q) {
+    if (S.phase !== 'answer' || q !== S.cur) return;
+    const ms = elapsed();
+    clearInterval(S.timer);
+    S.phase = 'grade'; S.choice = '-'; S.ms = ms; S.ok = false; S.blank = true;
+    $$('#run-choices button').forEach(b => { b.disabled = true; if (b.dataset.l === q.answer) b.classList.add('correct'); });
+    $('#run-skip').classList.add('hidden'); $('#run-blank').classList.add('hidden');
+    $('#run-meta').textContent = metaText(q);
+    const fb = $('#run-feedback'), gr = $('#run-grade');
+    fb.className = 'feedback bad'; fb.textContent = q.answer ? `Boş · doğru cevap ${q.answer}` : 'Boş · bu sorunun cevabı kayıtlı değil';
+    gr.innerHTML = MODE === 'sinif2' ? '' : noteHtml(q);
+    gr.className = 'grade';
+    $('#run-next').classList.remove('hidden');
   }
   $('#run-grade').addEventListener('click', e => {
     const g = e.target.closest('[data-g]'); if (g) return commit(g.dataset.g);
@@ -739,7 +762,7 @@
   function finishSession() {
     clearInterval(S.timer); S.phase = 'idle';
     $('#study-run').classList.add('hidden');
-    const r = S.results, ok = r.filter(x => x.ok).length;
+    const r = S.results, ok = r.filter(x => x.ok).length, bos = r.filter(x => x.g === 'blank').length;
     // all: sıradaki her soru gerçekten cevaplandı ("Geç" ile atlanan varsa tekrar bitmiş sayılmaz)
     if (S.onEnd) { const f = S.onEnd, answered = new Set(r.map(x => x.id)), all = r.length > 0 && S.queue.every(id => answered.has(id)); S.onEnd = null; Promise.resolve().then(() => f({ all, d: ok, y: r.length - ok })).catch(e => console.error(e)); }
     const avg =r.length ? r.reduce((a, b) => a + b.ms, 0) / r.length : null;
@@ -753,11 +776,12 @@
       <div class="tiles" style="margin-top:14px">
         <div class="tile"><div class="v">${r.length}</div><div class="k">Çözülen</div></div>
         <div class="tile"><div class="v">${ok}</div><div class="k">Doğru</div></div>
-        <div class="tile"><div class="v">${r.length - ok}</div><div class="k">Yanlış</div></div>
+        <div class="tile"><div class="v">${r.length - ok - bos}</div><div class="k">Yanlış</div></div>
+        ${bos ? `<div class="tile"><div class="v">${bos}</div><div class="k">Boş</div></div>` : ''}
         <div class="tile"><div class="v">${fmtSec(avg)}</div><div class="k">Ort. süre</div></div>
       </div>
       ${Object.keys(rc).length ? `<p class="muted">Hata nedenlerin: ${Object.entries(rc).map(([k, v]) => `${reasonLabel(k)} (${v})`).join(', ')}</p>` : ''}
-      ${wrongs.length ? `<h3 style="margin:16px 0 10px">Yanlış yaptıkların</h3><div class="cards small">${wrongs.map(cardSmall).join('')}</div>` : ''}
+      ${wrongs.length ? `<h3 style="margin:16px 0 10px">${bos ? 'Yanlış ve boş bıraktıkların' : 'Yanlış yaptıkların'}</h3><div class="cards small">${wrongs.map(cardSmall).join('')}</div>` : ''}
       <p style="margin-top:18px" class="actions">${planNext ? `<button class="btn primary" id="done-cards">Kartlara geç (${planNext} kart)</button><button class="btn ghost" id="done-back">Şimdilik bu kadar</button>` : `<button class="btn primary" id="done-back">${S.plan ? 'Bugünün planına dön' : 'Yeni oturum'}</button>`}</p>`;
     $('#study-done').classList.remove('hidden');
     S.plan = false;
@@ -1377,7 +1401,7 @@
   async function openQuestion(id) {
     const q = Q.find(x => x.id === id); if (!q) return;
     const s = stats(q), src = await imgURL(q.id);
-    const gl = { wrong: 'yanlış', hard: 'zorlandım', easy: 'rahat', guess: 'tahmin' };
+    const gl = { wrong: 'yanlış', hard: 'zorlandım', easy: 'rahat', guess: 'tahmin', blank: 'boş (çözemedim)' };
     const hist = q.history.slice().reverse().map(h => `<div>${new Date(h.t).toLocaleString('tr-TR')} — ${esc(h.c)} ${h.ok ? '✓' : '✗'}${h.g ? ' · ' + gl[h.g] : ''}${h.r ? ' · ' + esc(reasonLabel(h.r)) : ''} (${fmtSec(h.ms)})${h.rq ? ' · oturum içi tekrar' : ''}</div>`).join('') || 'Henüz çözülmedi.';
     let konu = q.konu;
     openModal(`

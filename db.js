@@ -68,6 +68,13 @@
   });
 
   const meta = store('meta');
+  // meta kaydı: fn verilirse değer AYNI işlem içinde güncel kayıttan üretilir (fn(güncel değer) → yazılacak değer).
+  // Geri yükleme kararı hazırlanırken başka sekmede yapılan değişiklik böylece ezilmez. Üretilen değer m.value'ya yazılır.
+  const putMeta = (ms, m) => {
+    if (typeof m.fn !== 'function') return ms.put(m);
+    const r = ms.get(m.key);
+    r.onsuccess = () => { m.value = m.fn(r.result ? r.result.value : null); ms.put({ key: m.key, value: m.value }); };
+  };
   global.DB = Object.assign(store('questions'), {
     books: store('books'), bookfiles: store('bookfiles'), images: store('images'), cards: store('cards'), meta,
     getMeta: async (key, def) => { const r = await meta.get(key); return r ? r.value : def; },
@@ -89,7 +96,7 @@
     applyRestore: ({ questions = [], books = [], meta = [], cards = [] }) => tx(['questions', 'images', 'books', 'meta', 'cards'], 'readwrite', t => {
       const qs = t.objectStore('questions'), im = t.objectStore('images'), bs = t.objectStore('books'), ms = t.objectStore('meta'), cs = t.objectStore('cards');
       for (const { q, blob } of questions) { qs.put(q); if (blob) im.put({ id: q.id, blob }); }
-      books.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); cards.forEach(c => cs.put(c));
+      books.forEach(b => bs.put(b)); meta.forEach(m => putMeta(ms, m)); cards.forEach(c => cs.put(c));
     }),
     // geri yüklemeyi geri alma: silinecekler, geri konacak kayıtlar ve resimler tek işlemde
     // stamp verilirse: soru ve kart işlemleri yalnız kayıt AYNI işlem içinde hâlâ bu damgayı taşıyorsa uygulanır
@@ -115,7 +122,7 @@
           delBooks.forEach(id => { if (!used.has(id)) bs.delete(id); });
         };
       }
-      putBooks.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); delMeta.forEach(k => ms.delete(k));
+      putBooks.forEach(b => bs.put(b)); meta.forEach(m => putMeta(ms, m)); delMeta.forEach(k => ms.delete(k));
     }),
     deleteQuestionHard: (id) => tx(['questions', 'images'], 'readwrite', t => { t.objectStore('questions').delete(id); t.objectStore('images').delete(id); }),
     // uygulama modu (lise / 2. sınıf) cihaza aittir, "tüm verileri sil" sonrası da kalır

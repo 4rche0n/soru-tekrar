@@ -226,7 +226,7 @@
         <label class="field">Yanlış <input type="number" inputmode="numeric" id="tf-y" min="0" max="999"></label>
       </div><p class="tm-calc muted" id="tf-calc">Boş ve net kendiliğinden hesaplanır (4 yanlış 1 doğruyu götürür).</p>` : ''}
       ${o.tur === 'deneme' ? `<p class="muted">Deneme netlerini bölüm bölüm girmek için kaydettikten sonra deneme formu açılır.</p>` : ''}
-      <details class="tm-more" open><summary>Nasıl geçti? <small>isteğe bağlı, atlayabilirsin</small></summary>
+      <details class="tm-more"><summary>Nasıl geçti? <small>isteğe bağlı, atlayabilirsin</small></summary>
         ${scale('tf-odak', 'Odak', '', ['Dağınık', 'Orta', 'İyi'])}
         ${scale('tf-tin', 'Tinnitus', 'çalışırken ne kadar rahatsız etti?', ['Düşük', 'Orta', 'Yüksek'])}
         <div class="tm-scale"><span class="lab">Müzik</span><div class="seg tm-seg" id="tf-muz"><button type="button" data-v="1" class="${SET.muz === 1 ? 'on' : ''}">Açıktı</button><button type="button" data-v="0" class="${SET.muz === 0 ? 'on' : ''}">Kapalıydı</button></div></div>

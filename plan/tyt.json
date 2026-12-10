@@ -781,8 +781,8 @@
    "id": "TYT Fizik",
    "video": "Özcan Aykın (55 Günde TYT Fizik)",
    "banka": [
-    "3D",
-    "345"
+    "345",
+    "3D"
    ],
    "konular": [
     {
@@ -1371,7 +1371,6 @@
    "video": "Dr. Biyoloji",
    "banka": [
     "Biyotik",
-    "Palme",
     "Bilgi Sarmal"
    ],
    "konular": [
@@ -1385,7 +1384,6 @@
      ],
      "t": {
       "Biyotik": 7,
-      "Palme": 6,
       "Bilgi Sarmal": 4
      }
     },
@@ -1399,7 +1397,6 @@
      ],
      "t": {
       "Biyotik": 3,
-      "Palme": 2,
       "Bilgi Sarmal": 2
      }
     },
@@ -1414,7 +1411,6 @@
      ],
      "t": {
       "Biyotik": 8,
-      "Palme": 3,
       "Bilgi Sarmal": 3
      }
     },
@@ -1429,7 +1425,6 @@
      ],
      "t": {
       "Biyotik": 5,
-      "Palme": 3,
       "Bilgi Sarmal": 3
      }
     },
@@ -1443,7 +1438,6 @@
      ],
      "t": {
       "Biyotik": 7,
-      "Palme": 2,
       "Bilgi Sarmal": 11
      }
     },
@@ -1457,7 +1451,6 @@
      ],
      "t": {
       "Biyotik": 6,
-      "Palme": 5,
       "Bilgi Sarmal": 6
      }
     },
@@ -1472,7 +1465,6 @@
      ],
      "t": {
       "Biyotik": 16,
-      "Palme": 10,
       "Bilgi Sarmal": 13
      }
     },
@@ -1486,7 +1478,6 @@
      ],
      "t": {
       "Biyotik": 8,
-      "Palme": 8,
       "Bilgi Sarmal": 3
      }
     },
@@ -1501,7 +1492,6 @@
      ],
      "t": {
       "Biyotik": 2,
-      "Palme": 5,
       "Bilgi Sarmal": 3
      }
     },
@@ -1515,7 +1505,6 @@
      ],
      "t": {
       "Biyotik": 6,
-      "Palme": 5,
       "Bilgi Sarmal": 13
      }
     },
@@ -1528,7 +1517,6 @@
      ],
      "t": {
       "Biyotik": 5,
-      "Palme": 3,
       "Bilgi Sarmal": 2
      }
     },
@@ -1541,7 +1529,6 @@
      ],
      "t": {
       "Biyotik": 4,
-      "Palme": 7,
       "Bilgi Sarmal": 2
      }
     },
@@ -1555,7 +1542,6 @@
      ],
      "t": {
       "Biyotik": 11,
-      "Palme": 10,
       "Bilgi Sarmal": 13
      }
     },
@@ -1573,7 +1559,6 @@
      ],
      "t": {
       "Biyotik": 19,
-      "Palme": 23,
       "Bilgi Sarmal": 24
      }
     },
@@ -1588,7 +1573,6 @@
      ],
      "t": {
       "Biyotik": 4,
-      "Palme": 5,
       "Bilgi Sarmal": 3
      }
     },
@@ -1602,7 +1586,6 @@
      ],
      "t": {
       "Biyotik": 8,
-      "Palme": 8,
       "Bilgi Sarmal": 14
      }
     }

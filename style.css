@@ -173,6 +173,7 @@ select:focus, input:focus { outline: none; border-color: var(--accent); box-shad
 .feedback.bad { background: var(--bad-soft); color: var(--bad); }
 .feedback.ask { background: var(--star-soft); color: var(--star); }
 .run-actions { display: flex; justify-content: space-between; align-items: center; }
+.run-left { display: flex; gap: 8px; }
 #run-next { margin-left: auto; }
 
 /* ---------- PDF ekle ---------- */
@@ -753,7 +754,14 @@ html.kid .eyebrow { color: #1f6f84; }
 .pg-row { display: grid; grid-template-columns: 1fr 120px 40px; gap: 10px; align-items: center; }
 .pg-row small { display: block; }
 .pg-row .progress { height: 8px; }
-.pg-hol { display: flex; gap: 8px; align-items: center; }
+.pg-hol { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pg-grp { margin: 10px 2px 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.pg-grp small { font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.pg-goal { padding: 8px 12px; border-radius: 10px; margin: 6px 0; }
+.pg-goal.ok { background: var(--good-soft); color: var(--good); }
+.pg-goal.late { background: var(--bad-soft); color: var(--bad); }
+/* Program'da açık tekrar kartı varken tek "Başla": Bugünün planı kutusundaki başlat düğmesi gizlenir */
+#study-setup.pg-tekrar #plan-go { display: none; }
 .pg-3 button { min-width: 80px; }
 .pg-dk button { min-width: 72px; width: auto; padding: 0 12px; }
 @media (max-width: 560px) { .pg-task { grid-template-columns: 32px 1fr; } .pg-act { grid-column: 1 / -1; justify-content: flex-end; } .pg-row { grid-template-columns: 1fr 70px 36px; } }
