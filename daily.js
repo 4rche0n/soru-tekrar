@@ -128,22 +128,26 @@
   // o günün hedefi: hedef sayı, ama o an yapılabilecek işten fazla değil (boş günde seri haksız bozulmasın)
   const goalFrom = (a) => ({ q: Math.min(P.q, a.qDone + a.qAvail), c: Math.min(P.c, a.cDone + a.cAvail), qd: a.qDue, cd: a.cDue });
   // a: { qDone, qAvail, qDue, cDone, cAvail, cDue }. Bugünün hedefi yoksa sabitler; varsa olduğu gibi döner.
+  // tek günün hedefini kayıtlı listeye işler (bellekteki listenin tamamını yazmak, başka sekmenin yazdığı günü siliyordu).
+  // f(kayıtlı o günkü hedef) → yeni hedef; undefined dönerse yazılmaz
+  async function putGoal(k, f) {
+    if (!X.updateMeta) { const v = f(G[k]); if (v !== undefined) { G[k] = v; await X.setMeta('goals', G); } return G[k]; }
+    G = await X.updateMeta('goals', (cur) => { const o = { ...obj(cur) }, v = f(o[k]); if (v === undefined) return [undefined, o]; o[k] = v; return [o, o]; });
+    return G[k];
+  }
   async function ensureToday(a) {
     const k = dayKey(Date.now());
-    if (!G[k]) { G[k] = goalFrom(a); await X.setMeta('goals', G); }
+    if (!G[k]) await putGoal(k, (g) => (g ? undefined : goalFrom(a)));
     return G[k];
   }
   // hedef değiştirilince bugünün hedefi yeni sayıya göre yeniden kurulur
   async function setPrefs(p, a) {
     P = cleanPrefs({ ...P, ...p }, P.since); await X.setMeta('goalPrefs', P);
-    const k = dayKey(Date.now()); G[k] = { ...goalFrom(a), met: G[k] && G[k].met };
-    await X.setMeta('goals', G);
+    await putGoal(dayKey(Date.now()), (g) => ({ ...goalFrom(a), met: g && g.met }));
   }
   // zor gün: bugünün hedefi yarıya iner (seri bozulmasın); günde bir kez
   async function softToday() {
-    const g = G[dayKey(Date.now())]; if (!g || g.soft) return;
-    g.q = Math.ceil(g.q / 2); g.c = Math.ceil(g.c / 2); g.soft = true;
-    await X.setMeta('goals', G);
+    await putGoal(dayKey(Date.now()), (g) => (!g || g.soft ? undefined : { ...g, q: Math.ceil(g.q / 2), c: Math.ceil(g.c / 2), soft: true }));
   }
   const metBy = (g, d) => (!g.q || d.q >= g.q) && (!g.c || d.c >= g.c);
   // counts: Map(dayKey → { q, c }) farklı soru/kart sayısı. Hedef öncesi günler eski kurala göre (en az bir iş) sayılır.
@@ -166,7 +170,9 @@
   async function markMet(d) {
     const k = dayKey(Date.now()), g = G[k];
     if (!g || g.met || (!g.q && !g.c) || !metBy(g, d)) return false;
-    g.met = true; await X.setMeta('goals', G); return true;
+    let first = false;
+    await putGoal(k, (cur) => { if (!cur || cur.met) return undefined; first = true; return { ...cur, met: true }; });
+    return first;
   }
   // son 3 günün her birinde sırası gelen kart günlük kart hedefinden fazlaysa: tekrarlar birikiyor
   function cardsPiling(now = Date.now()) {
@@ -205,25 +211,43 @@
   const STEP = 5000, IDLE = 2 * 60000, IDLE_RUN = 10 * 60000;
   let lastAct = Date.now(), lastTick = Date.now(), dirty = false, hold = false, flushT = 0;
   function poke() { lastAct = Date.now(); }
-  function tick() {
+  // hiding: sayfa gizlenirken çağrılır; gizlenme anına kadar geçen görünür süre de sayılır
+  // (GoodNotes ↔ Safari kısa geçişlerinde 5 sn'lik adımın kalanı kaybolmasın)
+  function tick(hiding = false) {
     const now = Date.now(), dt = Math.min(now - lastTick, STEP * 2); lastTick = now;
-    if (hold || document.visibilityState !== 'visible') return;
+    if (hold || dt <= 0 || (!hiding && document.visibilityState !== 'visible')) return;
     const cat = X.category(), lim = cat === 'o' ? IDLE : IDLE_RUN;
     if (now - lastAct > lim) return;
     const k = dayKey(now), u = U[k] || (U[k] = { q: 0, c: 0, o: 0 });
     u[cat] = num(u[cat], 0) + dt; dirty = true;
+    const pk = PEND[k] || (PEND[k] = { q: 0, c: 0, o: 0 }); pk[cat] += dt;
     if (now - flushT > 30000) flush();
   }
+  // kayda yalnız bu sekmenin son yazımdan beri eklediği süre işlenir: iki sekme birbirinin süresini ezmez
+  let PEND = {};
   async function flush() {
     if (!dirty || hold) return;
     dirty = false; flushT = Date.now();
-    try { await X.setMeta('usage', U); } catch (e) { dirty = true; }
+    const add = PEND; PEND = {};
+    try {
+      if (!X.updateMeta) { await X.setMeta('usage', U); return; }
+      U = await X.updateMeta('usage', (cur) => {
+        const o = { ...obj(cur) };
+        for (const [k, d] of Object.entries(add)) { const u = obj(o[k]); o[k] = { q: num(u.q, 0) + d.q, c: num(u.c, 0) + d.c, o: num(u.o, 0) + d.o }; }
+        return [o, o];
+      });
+    } catch (e) {
+      dirty = true;
+      for (const [k, d] of Object.entries(add)) { const p = PEND[k] || (PEND[k] = { q: 0, c: 0, o: 0 }); p.q += d.q; p.c += d.c; p.o += d.o; }
+    }
   }
   function startTimer() {
     ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input', 'scroll'].forEach(ev => addEventListener(ev, poke, { passive: true, capture: true }));
-    document.addEventListener('visibilitychange', () => { lastTick = Date.now(); if (document.hidden) flush(); else poke(); });
-    addEventListener('pagehide', flush);
-    setInterval(tick, STEP);
+    let shown = document.visibilityState === 'visible';
+    const hide = () => { if (shown) tick(true); shown = false; flush(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else { shown = true; lastTick = Date.now(); poke(); } });
+    addEventListener('pagehide', hide);
+    setInterval(() => tick(), STEP);
   }
   const usageOf = (k) => { const u = U[k] || {}; return { q: num(u.q, 0), c: num(u.c, 0), o: num(u.o, 0) }; };
 
@@ -232,6 +256,12 @@
   // ---------------------------------------------------------------------
   const PL = () => window.Planner; // Program (planner.js): yedekte daily.plan alanı, aynı tek işlemle yazılır
   const exportData = () => ({ goalPrefs: P, goals: G, usage: U, leechAck: A, exams: E, sessions: S, plan: PL() ? PL().exportData() : undefined });
+  // yedek için: bellekteki kopya değil, kayıtlı hal (başka sekmede kaydedilen oturum / Program işi de yedeğe girsin)
+  async function exportFresh() {
+    await flush(); await load();
+    if (PL() && PL().refresh) await PL().refresh();
+    return exportData();
+  }
   // geri yüklemede yazılacak meta kayıtlarını hazırlar; commit() yazma başarılı olunca bellekteki hali günceller
   function prepareRestore(d) {
     d = obj(d);
@@ -254,16 +284,19 @@
     return {
       meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }, ...(pp ? pp.meta : [])],
       sesTaken: sr.taken, // geri yüklemenin yazdığı oturumlar [id, u]: geri alırken yalnız bunlar (hâlâ aynıysa) eski haline döner
-      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; pp && pp.commit(); },
+      commit() { G = goals; U = usage; PEND = {}; A = ack; P = prefs; E = exs; S = ses; hold = false; pp && pp.commit(); },
       abort() { hold = false; pp && pp.abort(); }
     };
   }
   // geri yüklemeyi geri alma: geri yüklemenin getirdiği günler/değerler kalkar; bugün ve sonradan yapılanlar korunur
   // prev: geri yüklemeden önceki exportData(), t: geri yükleme anı, taken: geri yüklemenin yazdığı oturumlar (yoksa eski kural)
   function prepareUndo(prev, t, taken) {
-    prev = obj(prev); const today = dayKey(Date.now()), pg = obj(prev.goals), pu = obj(prev.usage), pa = obj(prev.leechAck);
-    const goals = {}; for (const [k, g] of Object.entries(G)) if (k in pg || k === today) goals[k] = k === today ? g : pg[k];
-    const usage = {}; for (const [k, u] of Object.entries(U)) if (k === today) usage[k] = u; else if (k in pu) usage[k] = pu[k];
+    prev = obj(prev); const pg = obj(prev.goals), pu = obj(prev.usage), pa = obj(prev.leechAck);
+    // geri yükleme günü ve sonrası bu cihazda yaşanan günlerdir: olduğu gibi kalır (yalnız bugünü korumak, aradaki günleri siliyordu)
+    const keyT = (k) => { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, m - 1, d, 12).getTime() || 0; };
+    const after = (k) => keyT(k) >= dayStart(t);
+    const goals = {}; for (const [k, g] of Object.entries(G)) if (after(k)) goals[k] = g; else if (k in pg) goals[k] = pg[k];
+    const usage = {}; for (const [k, u] of Object.entries(U)) if (after(k)) usage[k] = u; else if (k in pu) usage[k] = pu[k];
     const ack = {}; for (const [id, at] of Object.entries(A)) if (at > t) ack[id] = at; else if (id in pa) ack[id] = pa[id];
     const prefs = prev.goalPrefs ? cleanPrefs(prev.goalPrefs, P.since) : P;
     // denemeler: geri yüklemeden önceki liste + geri yüklemeden sonra girilenler
@@ -283,18 +316,18 @@
     hold = true;
     return {
       meta: [{ key: 'goals', value: goals }, { key: 'usage', value: usage }, { key: 'leechAck', value: ack }, { key: 'goalPrefs', value: prefs }, { key: 'exams', value: exs }, { key: 'sessions', value: ses }, ...(pp ? pp.meta : [])],
-      commit() { G = goals; U = usage; A = ack; P = prefs; E = exs; S = ses; hold = false; pp && pp.commit(); },
+      commit() { G = goals; U = usage; PEND = {}; A = ack; P = prefs; E = exs; S = ses; hold = false; pp && pp.commit(); },
       abort() { hold = false; pp && pp.abort(); }
     };
   }
-  async function wipe() { if (PL()) await PL().wipe(); G = {}; U = {}; A = {}; E = []; S = []; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech, m: P.m }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
+  async function wipe() { if (PL()) await PL().wipe(); G = {}; U = {}; PEND = {}; A = {}; E = []; S = []; P = cleanPrefs({ q: P.q, c: P.c, leech: P.leech, m: P.m }, dayStart(Date.now())); await X.setMeta('goalPrefs', P); }
 
   window.Daily = {
     dayStart, dayKey, init, reload: load,
     reloadSessions, prefs: () => ({ ...P }), setPrefs, ensureToday, softToday, today: () => G[dayKey(Date.now())] || null,
     streak, markMet, cardsPiling, lastDays,
     failStreak, needsStudy, ackStudy,
-    usageOf, flush, exportData, prepareRestore, prepareUndo, wipe,
+    usageOf, flush, exportData, exportFresh, prepareRestore, prepareUndo, wipe,
     SECTIONS, exams, addExam, delExam, examNet, examTotal,
     TURLER, sessions, sessionById, saveSession, delSession, importSessions, cleanSession,
     allSessions: () => S.slice(), // silinenler dahil (aktarımda silme de gitsin)

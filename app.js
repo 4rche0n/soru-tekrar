@@ -740,7 +740,8 @@
     clearInterval(S.timer); S.phase = 'idle';
     $('#study-run').classList.add('hidden');
     const r = S.results, ok = r.filter(x => x.ok).length;
-    if (S.onEnd) { const f = S.onEnd; S.onEnd = null; Promise.resolve().then(() => f({ all: S.i >= S.queue.length && r.length > 0, d: ok, y: r.length - ok })).catch(e => console.error(e)); }
+    // all: sıradaki her soru gerçekten cevaplandı ("Geç" ile atlanan varsa tekrar bitmiş sayılmaz)
+    if (S.onEnd) { const f = S.onEnd, answered = new Set(r.map(x => x.id)), all = r.length > 0 && S.queue.every(id => answered.has(id)); S.onEnd = null; Promise.resolve().then(() => f({ all, d: ok, y: r.length - ok })).catch(e => console.error(e)); }
     const avg =r.length ? r.reduce((a, b) => a + b.ms, 0) / r.length : null;
     const wrongs = r.filter(x => !x.ok).map(x => Q.find(q => q.id === x.id)).filter(Boolean);
     const rc = {}; r.filter(x => x.r).forEach(x => { rc[x.r] = (rc[x.r] || 0) + 1; });
@@ -1707,8 +1708,9 @@
       const name = `img/${++n}.jpg`; imgMap[q.id] = name; entries.push({ name, data: r.blob });
     }
     const cards = await DB.cards.all();
-    await Daily.flush();
-    entries.unshift({ name: 'data.json', data: JSON.stringify({ app: 'soru-tekrar', v: 4, exported: Date.now(), questions: qs, books, prefs: PREFS, imgMap, cards, daily: Daily.exportData() }) });
+    // ayarlar, oturumlar ve Program bellekten değil kayıttan okunur: başka sekmede yapılan iş de yedeğe girer
+    const daily = await Daily.exportFresh(), prefs = (await DB.getMeta('prefs', null)) || PREFS;
+    entries.unshift({ name: 'data.json', data: JSON.stringify({ app: 'soru-tekrar', v: 4, exported: Date.now(), questions: qs, books, prefs, imgMap, cards, daily }) });
     return { blob: await Zip.write(entries, onProgress), qs, n, cards };
   }
   async function exportBackup() {
@@ -1754,7 +1756,14 @@
     if (resetAt) out.resetAt = resetAt;
     const m = (n.updated || 0) > (o.updated || 0) ? n : o, s = lastT(n) > lastT(o) ? n : o;
     META_KEYS.forEach(k => { if (k in m) out[k] = m[k]; });
+    if (!('note' in m)) delete out.note; // daha yeni kopyada silinmiş çözüm notu eskisinden geri gelmez
     SRS_KEYS.forEach(k => { if (k in s) out[k] = s[k]; });
+    // soru bankası: bir cihazda yanlış/tahminle çözülüp tekrar listesine geçtiyse birleşimde de geçmiş kalır
+    if ((o.bank || n.bank) && !(o.bank && n.bank)) {
+      const gq = !o.bank ? o : n; delete out.bank; if (gq.wrong) out.wrong = true;
+      // diğer cihazdaki daha yeni "bankada kalır" çözümü sonsuz vade getirmesin: tekrar takvimi listeye geçen kopyadan
+      if ((out.due || 0) >= BANK_DUE) SRS_KEYS.forEach(k => { if (k in gq) out[k] = gq[k]; });
+    }
     // sıfırlama varsa eski kayıtların hata sayısı geri gelmesin: sadece sıfırlamadan sonra sayılanlar
     const after = (q) => ((q.resetAt || 0) >= resetAt ? (q.lapses || 0) : 0);
     out.lapses = Math.max(resetAt ? Math.max(after(o), after(n)) : Math.max(o.lapses || 0, n.lapses || 0), out.history.filter(h => !h.ok && !h.rq).length);
@@ -1790,6 +1799,8 @@
           else if (zip && data.imgMap && data.imgMap[n.id]) {
             await zip.bytes(data.imgMap[n.id]);                 // CRC doğrulaması (bozuksa hata fırlatır)
             blob = await zip.blob(data.imgMap[n.id]);           // yazarken dosyadan okunur, belleğe kopyalanmaz
+            // yedek bu resmi vaat ediyor ama dosya yok ve bu cihazda da yok: soru resimsiz kalmasın, hiçbir şey yazılmasın
+            if (!blob && !localImgs.has(n.id)) throw new Error(`Yedekte bir soru resmi eksik (${data.imgMap[n.id]}). Yedek eksik kopyalanmış olabilir`);
           }
           if (blob) {
             imgs++;
@@ -1819,7 +1830,8 @@
       writes.forEach(w => { w.q.rv = now; });
       bookWrites.forEach(b => { b.rv = now; });
       cardPrep.writes.forEach(c => { c.rv = now; });
-      await Daily.reloadSessions();
+      // başka sekmede yazılan hedef/süre/oturum/Program da hesaba girsin (bellekteki eski kopya onları ezmesin)
+      await Daily.flush(); await Daily.reload(); if (window.Planner) await Planner.refresh();
       const dailyPrev = JSON.parse(JSON.stringify(Daily.exportData()));
       // günlük hedef, süre, "konuya dön" ve masa başı oturumları birleştirilir (eski yedeklerde yok); aynı işlemle yazılır
       const dailyPrep = Daily.prepareRestore(data.daily);
@@ -1841,7 +1853,9 @@
     const rp = await DB.getMeta('restorePoint', null); if (!rp || !rp.added) return;
     if (Cards.busy()) return toast('Önce kart oturumunu bitir.');
     if (!confirm(`${new Date(rp.t).toLocaleString('tr-TR')} tarihli geri yükleme geri alınsın mı? Geri yüklemeden sonra üzerinde çalıştığın sorulara dokunulmaz.`)) return;
-    // geri yüklemeden SONRA değiştirilen (çözülen, düzenlenen) kayıtlar korunur
+    // geri yüklemeden SONRA değiştirilen (çözülen, düzenlenen) kayıtlar korunur. Başka sekmede yapılanlar da görülsün diye
+    // önce kayıtlı hal okunur; yazma işlemi de aynı damgayı kayıt üzerinde bir kez daha denetler (stamp).
+    await reload(); await loadBooks(); await Cards.reload();
     const cur = new Map(Q.map(q => [q.id, q]));
     // geri yüklemenin yazdığı kayıt hâlâ aynıysa (rv damgası duruyor ve sonra kaydedilmemiş) dokunulmamış sayılır
     const untouched = (id) => { const q = cur.get(id); return q && q.rv === rp.t; };
@@ -1863,9 +1877,10 @@
     const cmap = new Map(Cards.all().map(c => [c.id, c])), cardUntouched = (id) => cmap.get(id) && cmap.get(id).rv === rp.t;
     const delCards = (rp.addedCards || []).filter(cardUntouched), putCards = (rp.prevCards || []).filter(c => cardUntouched(c.id));
     // günlük hedef/süre kayıtları: geri yüklemenin getirdikleri kalkar, bugün ve sonrası korunur (eski geri alma noktalarında yok)
-    if (rp.dailyPrev) await Daily.reloadSessions();
+    // hedef, kullanım, oturum ve Program: başka sekmede sonradan yapılanlar silinmesin diye hepsi kayıttan okunur
+    if (rp.dailyPrev) { await Daily.flush(); await Daily.reload(); if (window.Planner) await Planner.refresh(); }
     const dailyUndo = rp.dailyPrev ? Daily.prepareUndo(rp.dailyPrev, rp.t, rp.sesTaken) : null;
-    try { await DB.applyUndo({ delQ, putQ, putImg, delBooks, putBooks, meta: [...undoMeta, ...(dailyUndo ? dailyUndo.meta : [])], delMeta: ['restorePoint'], delImg, delCards, putCards }); }
+    try { await DB.applyUndo({ delQ, putQ, putImg, delBooks, putBooks, meta: [...undoMeta, ...(dailyUndo ? dailyUndo.meta : [])], delMeta: ['restorePoint'], delImg, delCards, putCards, stamp: rp.t }); }
     catch (e) { dailyUndo && dailyUndo.abort(); throw e; }
     dailyUndo && dailyUndo.commit();
     if (prefsSame) PREFS = rp.prevPrefs;
@@ -1901,7 +1916,10 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     let applying = false; // sayfa SADECE bilerek uygulanan güncellemede yenilenir (ilk kurulumda değil)
     // meşgul: çalışma oturumu, içe aktarma incelemesi, açık pencere ya da süren tarama/kitap okuma/kaydetme (düğmesi kilitli)
-    const busy = () => S.phase !== 'idle' || (window.Cards && Cards.busy()) || !!IM || PH.busy || !!PH.work || !$('#modal').classList.contains('hidden') || !$('#viewer').classList.contains('hidden') ||
+    // yazılıp kaydedilmemiş metin (ör. yeni bilgi kartının ön/arka yüzü): yenileme bunu silerdi
+    // (gizli alanlar sayılmaz: biten oturumun not kutusunda kaydedilmiş metin kalabiliyor)
+    const draft = () => { try { return [...document.querySelectorAll('textarea')].some(t => t.value.trim() && !t.closest('.hidden')); } catch (e) { return false; } };
+    const busy = () => draft() || S.phase !== 'idle' || (window.Cards && Cards.busy()) || !!IM || PH.busy || !!PH.work || !$('#modal').classList.contains('hidden') || !$('#viewer').classList.contains('hidden') ||
       $('#im-run').disabled || $('#ba-run').disabled || $('#im-save').disabled && !$('#im-review').classList.contains('hidden');
     let autoApplyUntil = 0; // uygulamaya dönüşte başlayan kontrol kısa süre içinde yeni sürüm bulursa, boştaysa hemen uygula
     const apply = (w) => { if (!w || applying) return; applying = true; w.postMessage('skipWaiting'); };
@@ -1910,6 +1928,7 @@
       $('#update-banner').classList.remove('hidden');
       $('#update-go').onclick = () => {
         if (PH.work && !confirm('Fotoğrafla eklediğin soru henüz kaydedilmedi. Güncellersen kaybolacak. Yine de güncellensin mi?')) return;
+        if (draft() && !confirm('Yazıp kaydetmediğin bir metin var (ör. yeni kart). Güncellersen silinecek. Yine de güncellensin mi?')) return;
         $('#update-go').disabled = true; apply(w);
       };
     };
@@ -1963,7 +1982,8 @@
         mode: () => MODE, onChange: () => markChanged(1).catch(() => {}),
         tekrarInfo: () => { const g = Daily.today(); const m = dayCounts(), d = todayCounts(m); return g ? { q: Math.max(0, g.q - d.q), c: Math.max(0, g.c - d.c) } : { q: 0, c: 0 }; },
         tekrarDue: () => { const a = planAvail(dayCounts()); return a.qDue + a.cDue > 0; },
-        tekrarMet: () => { const g = Daily.today(); if (!g) return false; const d = todayCounts(dayCounts()); return g.met || (d.q >= g.q && d.c >= g.c); },
+        // her seferinde güncel hedefe göre: hedef sonradan artırılırsa kart yeniden açılır ("met" yalnız kutlamanın gösterildiğini tutar)
+        tekrarMet: () => { const g = Daily.today(); if (!g) return false; const d = todayCounts(dayCounts()); return d.q >= g.q && d.c >= g.c; },
         konuQuestions: (ders, konu) => live().filter(q => q.ders === ders && q.konu === konu).sort((a, b) => (a.due ?? 0) - (b.due ?? 0)).map(q => q.id) });
       READY = true;
       // sayaç çalışıyorsa ya da bilgisayardaki kısayoldan (#sayac) açıldıysa doğrudan Sayaç ekranı

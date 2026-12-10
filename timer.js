@@ -37,7 +37,16 @@
   // ---------------------------------------------------------------------
   const activeMs = (r, now = Date.now()) => (r ? r.segs.reduce((t, [a, b]) => t + Math.max(0, (b ?? now) - a), 0) : 0);
   const isPaused = () => !!R && R.segs.length > 0 && R.segs[R.segs.length - 1][1] != null;
-  const breakMs = (r, now = Date.now()) => (r ? Math.max(0, now - r.t0 - activeMs(r, now)) : 0);
+  // gün sınırını (04:00) geçen oturum: süresi günlere bölünür. Kayıtlı oturumda aralar saklanmadığı için
+  // çalışılan süre, oturumun o güne düşen saat payı oranında dağıtılır; çalışan sayaçta parçalar kesin bilinir.
+  const msIn = (s, a, b) => {
+    const t1 = Math.max(s.t0, s.t1 || s.t0);
+    if (t1 <= s.t0) return s.t0 >= a && s.t0 < b ? s.ms : 0;
+    const ov = Math.min(b, t1) - Math.max(a, s.t0);
+    return ov > 0 ? s.ms * ov / (t1 - s.t0) : 0;
+  };
+  const activeIn = (r, a, b, now = Date.now()) => (r ? r.segs.reduce((t, [x, y]) => t + Math.max(0, Math.min(b, y ?? now) - Math.max(a, x)), 0) : 0);
+  const breakMs = (r, now = Date.now()) =>(r ? Math.max(0, now - r.t0 - activeMs(r, now)) : 0);
   let rev = 0; // bu sekmedeki kullanıcı işlemi sayacı (duraklat/devam/başlat)
   async function saveRun() { rev++; R.seen = Date.now(); lastBeat = R.seen; await C.setMeta(RUN_KEY, R); }
   // kendiliğinden kayıt (her 30 sn, sekme gizlenince, kapanırken): başka sekme bu oturumu bitirdiyse ya da sildiyse
@@ -132,7 +141,7 @@
     if ($('#tm-info') && !$('#tm-run').classList.contains('hidden')) $('#tm-info').textContent = infoLine(now);
   }
   const infoLine = (now) => {
-    const g = Daily.prefs().m, td = todayMs() + activeMs(R, now); // bugün: kaydedilenler + bu oturum
+    const ds = Daily.dayStart(now), g = Daily.prefs().m, td = todayMs() + activeIn(R, ds, ds + DAY, now); // bugün: kaydedilenler + bu oturumun bugüne düşen kısmı
     return `Başlangıç ${hhmm(R.t0)}${breakMs(R, now) >= MIN ? ` · ara ${fmtDur(breakMs(R, now))}` : ''}${isPaused() ? ' · duraklatıldı' : ''} · bugün ${fmtDur(td)}${g ? ` / ${fmtDur(g * MIN)}` : ''}`;
   };
   function showBreak(ms) {
@@ -177,7 +186,7 @@
   }
   function renderToday() {
     const now = Date.now(), ds = Daily.dayStart(now), xs = Daily.sessions().filter(s => s.t0 >= ds);
-    const ms = xs.reduce((t, s) => t + s.ms, 0), q = xs.filter(counted), n = q.reduce((t, s) => t + s.n, 0), d = q.reduce((t, s) => t + s.d, 0), y = q.reduce((t, s) => t + s.y, 0);
+    const ms = todayMs(), q = xs.filter(counted), n = q.reduce((t, s) => t + s.n, 0), d = q.reduce((t, s) => t + s.d, 0), y = q.reduce((t, s) => t + s.y, 0);
     const P = Daily.prefs(), goal = P.m * MIN;
     const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
     $('#tm-today').innerHTML = `<h2>Bugün</h2>
@@ -278,7 +287,7 @@
         await C.markChanged(1).catch(() => {});
         C.closeModal(); render();
         // Program: sayaçla başlatılan görev "Görev bitti" seçildiyse tamamlanır, "Yarım kaldı" ise açık kalır
-        dispatchEvent(new CustomEvent('tm:saved', { detail: { ...s, bitti: task ? bitti : true } }));
+        dispatchEvent(new CustomEvent('tm:saved', { detail: { ...s, bitti: task ? bitti : undefined } }));
         C.toast(`Kaydedildi: ${fmtDur(s.ms)}${s.n ? ` · ${s.n} soru · ${fmtNet(net(s.d, s.y))} net` : ''}${task ? (bitti ? ' · görev bitti' : ' · görev yarım, Program\'dan devam edebilirsin') : ''}.`, 3500);
         if (o.tur === 'deneme') C.openExamForm();
         else if (s.y >= 3 && o.tur === 'soru') wrongHint(s);
@@ -317,6 +326,7 @@
       openFinish(o, true);
     });
     $('#tm-pause').addEventListener('click', () => (isPaused() ? resume() : pause()));
+    // Program görevi başka sekmede başlatılmış olabilir: bağlantı kayıttan okunsun ki "Yarım kaldı" seçeneği çıksın
     $('#tm-finish').addEventListener('click', () => { if (R) openFinish(R, false); });
     $('#tm-discard').addEventListener('click', async () => {
       if (!R) return;
@@ -342,6 +352,8 @@
       // başka sekmede/cihaz penceresinde değişmiş olabilir: kayıtlı hali oku
       const r = cleanRun(await C.getMeta(RUN_KEY, null));
       if (!gapOpen) { R = r; render(); }
+      // Program görevi başka sekmede başlatılmış olabilir: bitiş formunda "Yarım kaldı" çıksın diye bağlantı kayıttan okunur
+      if (window.Planner) Planner.refresh().catch(() => {});
       checkGap(); lockScreen();
     });
     addEventListener('pagehide', () => { if (R && !isPaused()) beat(); });
@@ -361,7 +373,7 @@
     if (R) { checkGap(); lockScreen(); }
   }
   // bugün masa başı süre (plan kartı için)
-  const todayMs = () => { const ds = Daily.dayStart(Date.now()); return Daily.sessions().filter(s => s.t0 >= ds).reduce((t, s) => t + s.ms, 0); };
+  const todayMs = () => { const ds = Daily.dayStart(Date.now()); return Math.round(Daily.sessions().reduce((t, s) => t + msIn(s, ds, ds + DAY), 0)); };
 
   // =====================================================================
   // ANALİZ
@@ -382,11 +394,12 @@
     if (!all.length) return `<p class="muted">Henüz masa başı oturum yok. <b>Sayaç</b> sekmesinde dersini seçip başlat; bitince soru sayını gir. Bilgisayarda tuttuklarını QR ile buraya alabilirsin.</p>`;
     const now = Date.now(), today = Daily.dayStart(now), d7 = today - 6 * DAY, d14 = today - 13 * DAY, d28 = today - 27 * DAY;
     const tile = (v, k) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
-    const a7 = agg(all.filter(s => s.t0 >= d7)), aT = agg(all.filter(s => s.t0 >= today)), P = Daily.prefs();
+    const dayMs = (t) => Math.round(all.reduce((x, s) => x + msIn(s, t, t + DAY), 0)); // 04:00'ı geçen oturum iki güne bölünür
+    const a7 = { ...agg(all.filter(s => s.t0 >= d7)), ms: [0, 1, 2, 3, 4, 5, 6].reduce((x, i) => x + dayMs(today - i * DAY), 0) }, aT = { ...agg(all.filter(s => s.t0 >= today)), ms: dayMs(today) }, P = Daily.prefs();
     let h = `<div class="tiles compact-tiles">${tile(fmtDur(aT.ms), P.m ? `Bugün · hedef ${fmtDur(P.m * MIN)}` : 'Bugün')}${tile(fmtDur(a7.ms), 'Son 7 gün')}${tile(a7.n, 'Soru (7 gün)')}${tile(accTxt(a7), 'Doğruluk (7 gün)')}${tile(spqTxt(a7), 'Soru başına (7 gün)')}</div><!--WEAK-->`;
 
     // son 14 gün: günlük süre
-    const days = []; for (let i = 13; i >= 0; i--) { const t = today - i * DAY; const xs = all.filter(s => s.t0 >= t && s.t0 < t + DAY); days.push({ t, a: agg(xs) }); }
+    const days = []; for (let i = 13; i >= 0; i--) { const t = today - i * DAY; const xs = all.filter(s => s.t0 >= t && s.t0 < t + DAY); days.push({ t, a: { ...agg(xs), ms: dayMs(t) } }); }
     const max = Math.max(30 * MIN, P.m * MIN, ...days.map(x => x.a.ms)); // hedef varsa tavan hedef: çubuk dolu görünüp yanıltmasın
     h += `<h3 class="tm-h">Son 14 gün</h3><div class="tm-bars">${days.map((x, i) => `<div class="tb${i === 13 ? ' today' : ''}" title="${dateShort(x.t)}: ${fmtDur(x.a.ms)}${x.a.n ? ` · ${x.a.n} soru · ${accTxt(x.a)}` : ''}"><span class="n">${x.a.ms >= MIN ? (x.a.ms / 3600e3).toFixed(1).replace('.', ',') : ''}</span><div class="b" style="height:${Math.max(2, x.a.ms / max * 110)}px"></div><span class="l">${new Date(x.t).getDate()}</span></div>`).join('')}</div>
       <p class="muted small">Çubuktaki sayı saat. ${P.m ? `Günlük hedefin ${fmtDur(P.m * MIN)}.` : 'Günlük süre hedefini Sayaç ekranından açabilirsin.'}</p>`;

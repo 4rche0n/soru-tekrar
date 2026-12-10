@@ -92,11 +92,30 @@
       books.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); cards.forEach(c => cs.put(c));
     }),
     // geri yüklemeyi geri alma: silinecekler, geri konacak kayıtlar ve resimler tek işlemde
-    applyUndo: ({ delQ = [], putQ = [], putImg = [], delImg = [], delBooks = [], putBooks = [], meta = [], delMeta = [], delCards = [], putCards = [] }) => tx(['questions', 'images', 'books', 'meta', 'cards'], 'readwrite', t => {
+    // stamp verilirse: soru ve kart işlemleri yalnız kayıt AYNI işlem içinde hâlâ bu damgayı taşıyorsa uygulanır
+    // (geri yüklemeden sonra başka sekmede çözülen/düzenlenen kayıt silinmez, eskisiyle ezilmez)
+    applyUndo: ({ delQ = [], putQ = [], putImg = [], delImg = [], delBooks = [], putBooks = [], meta = [], delMeta = [], delCards = [], putCards = [], stamp }) => tx(['questions', 'images', 'books', 'meta', 'cards'], 'readwrite', t => {
       const qs = t.objectStore('questions'), im = t.objectStore('images'), bs = t.objectStore('books'), ms = t.objectStore('meta'), cs = t.objectStore('cards');
-      delCards.forEach(id => cs.delete(id)); putCards.forEach(c => cs.put(c));
-      delQ.forEach(id => { qs.delete(id); im.delete(id); }); putQ.forEach(q => qs.put(q)); putImg.forEach(r => im.put(r)); delImg.forEach(id => im.delete(id));
-      delBooks.forEach(id => bs.delete(id)); putBooks.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); delMeta.forEach(k => ms.delete(k));
+      // önce bütün okumalar istenir, yazmalar sonuçlar gelince yapılır: okumalar hep geri alma öncesi hali görür
+      const plan = (store, ops) => {
+        const by = new Map(); for (const [id, f] of ops) (by.get(id) || by.set(id, []).get(id)).push(f);
+        for (const [id, fs] of by) {
+          if (stamp == null) { fs.forEach(f => f()); continue; }
+          const r = store.get(id); r.onsuccess = () => { if (r.result && r.result.rv === stamp) fs.forEach(f => f()); };
+        }
+      };
+      plan(cs, [...delCards.map(id => [id, () => cs.delete(id)]), ...putCards.map(c => [c.id, () => cs.put(c)])]);
+      plan(qs, [...delQ.map(id => [id, () => { qs.delete(id); im.delete(id); }]), ...putQ.map(q => [q.id, () => qs.put(q)]),
+        ...putImg.map(r => [r.id, () => im.put(r)]), ...delImg.map(id => [id, () => im.delete(id)])]);
+      // kitap: işlem anında hâlâ ona bağlı (silinmeyecek) bir soru varsa silinmez
+      if (delBooks.length) {
+        const dq = new Set(delQ), r = qs.getAll();
+        r.onsuccess = () => {
+          const used = new Set(r.result.filter(q => q.bookId && !(dq.has(q.id) && (stamp == null || q.rv === stamp))).map(q => q.bookId));
+          delBooks.forEach(id => { if (!used.has(id)) bs.delete(id); });
+        };
+      }
+      putBooks.forEach(b => bs.put(b)); meta.forEach(m => ms.put(m)); delMeta.forEach(k => ms.delete(k));
     }),
     deleteQuestionHard: (id) => tx(['questions', 'images'], 'readwrite', t => { t.objectStore('questions').delete(id); t.objectStore('images').delete(id); }),
     // uygulama modu (lise / 2. sınıf) cihaza aittir, "tüm verileri sil" sonrası da kalır
