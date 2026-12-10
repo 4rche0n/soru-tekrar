@@ -18,7 +18,7 @@
      part:  { görevId: { t, d, y, ms } }      yarım kalan (ya da yeniden açılan) görevde şimdiye kadar yapılan; görev bitince done'a eklenir.
                                              Aynı görev hem done hem part'ta varsa hangisinin t'si yeniyse o geçerli (yedek birleştirme).
    Her değişiklik kayıtlı hal üzerinde tek işlemde yapılır (DB.updateMeta): açık iki sekme birbirini ezmez.
-   Bitmeyen görev silinmez: sıradaki iş olduğu için ertesi gün yine başta gelir. Tatil ve dinlenme günleri boş kalır,
+   Bitmeyen ya da ertelenen görev silinmez: ertesi çalışma günü, dersi odakta olmasa da listenin başına gelir (carried). Tatil ve dinlenme günleri boş kalır,
    ertesi güne yığılmaz; program yalnız bir gün kayar. */
 (function () {
   'use strict';
@@ -204,18 +204,33 @@
   // liste: tekrar → paragraf → sarmal tekrar (en fazla 2) → 2 odak dersin sıradaki işleri (süre dolana kadar) → test bloğu.
   // Test bloğu (2. kaynak) süreden önce ayrılır ama listenin sonunda görünür.
   // have: bugünün listesinde zaten olanlar (ek görevde: odak derste günde en çok ~100 dk video)
-  function pickDay(have = new Set(), budget = cap(), withFixed = true) {
+  // önceki çalışma gününün (listesi olan son gün) bitmemiş ve ertelenmiş işleri. Ertesi gün, dersi odakta olmasa da
+  // listenin başına gelir (kullanıcı, 2026-12-10); yine yapılmazsa bir sonraki güne devreder. Kaynaktaki sırayla.
+  function carried() {
+    const t0 = ds(), pos = new Map();
+    const prev = Object.keys(S.gun).concat(Object.keys(S.ert)).filter(k => keyT(k) < t0 && ((S.gun[k] || []).length || (S.ert[k] || []).length))
+      .sort((a, b) => keyT(b) - keyT(a))[0];
+    if (!prev) return [];
+    D.dersler.forEach((d, di) => [...(ITEMS[d.id] || []), ...(ARKA[d.id] || [])].forEach((it, i) => pos.set(it.id, di * 1e5 + i)));
+    const out = new Set();
+    for (const id of [...(S.gun[prev] || []), ...(S.ert[prev] || [])]) { const g = LEG.get(id) || id, it = BYID.get(g); if (it && open(it)) out.add(g); }
+    return [...out].sort((a, b) => pos.get(a) - pos.get(b));
+  }
+  function pickDay(have0 = new Set(), budget = cap(), withFixed = true) {
     const ids = [];
-    let left = budget;
+    let left = budget, added = 0;
+    const carry = withFixed ? carried().filter(id => !have0.has(id)) : [], have = new Set([...have0, ...carry]);
     if (withFixed) {
       if (C.tekrarDue()) { ids.push('tekrar'); left -= 20; }
+      // devreden işler tekrardan hemen sonra (2. kaynak testleri yine test bloğunda); süre aşılsa da verilir
+      for (const id of carry) { const it = BYID.get(id); left -= it.est; if (it.tip !== 'arka') { ids.push(id); added++; } }
       if (dersOf('TYT Türkçe')) { ids.push('par|' + dk()); left -= 30; } // her gün paragraf
       for (const id of dueReviews().slice(0, 2)) { ids.push(id); left -= 20; }
     }
     // bugün listede olan ya da bugün bitirilmiş işler: aynı gün yeniden kurulan liste günlük sınırları aşmasın
     const k0 = dk(), seen = new Set([...have, ...Object.keys(S.done).filter(id => dk(S.done[id].t) === k0)]);
     // test bloğu: konusu ana kaynakta bitmiş 2. kaynak testleri, her dersten en çok AMAX
-    const arka = [];
+    const arka = carry.filter(id => BYID.get(id).tip === 'arka');
     if (withFixed) for (const d of D.dersler) {
       const got = new Set(have);
       for (let n = arkaCount(seen, d.id); n < AMAX;) {
@@ -227,7 +242,6 @@
     const vids = {}; for (const id of seen) { const it = BYID.get(id); if (it && it.tip === 'video') vids[it.ders] = (vids[it.ders] || 0) + it.dk; }
     const qs = focus().map(id => ({ d: id, q: queue(id).filter(it => !have.has(it.id)), i: 0, vid: vids[id] || 0 })).filter(x => x.q.length);
     const rem = (x) => x.q.slice(x.i).reduce((t, it) => t + it.est, 0);
-    let added = 0;
     for (let pass = 0; pass < 12 && left >= 10; pass++) {
       qs.sort((a, b) => rem(b) - rem(a)); // kalan işi en çok olan ders önce; her turda her dersten en fazla bir görev
       let any = false;
