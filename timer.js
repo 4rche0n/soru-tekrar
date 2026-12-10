@@ -198,6 +198,9 @@
   function openFinish(o, manual) {
     const t1 = Date.now(), ms = manual ? 0 : activeMs(R, t1), sid = manual ? 'w' + t1.toString(36) + Math.random().toString(36).slice(2, 7) : R.id;
     const c = counted(o) && o.tur !== 'deneme';
+    // Program görevinden başlatıldıysa kaydetmek görevi kendiliğinden bitirmez: kullanıcı seçer
+    const task = !manual && window.Planner && Planner.linked ? Planner.linked(sid) : null;
+    let bitti = false;
     const d = new Date(manual ? t1 - 60 * MIN : o.t0), iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     // 3 seçenek: kayıtta 1 / 3 / 5 (eski 1–5 kayıtları ve analiz eşikleri aynen çalışır)
     const scale = (id, txt, hint, names) => `<div class="tm-scale words" id="${id}"><span class="lab">${txt}</span><div class="seg tm-seg">${[1, 3, 5].map((v, i) => `<button type="button" data-v="${v}">${names[i]}</button>`).join('')}</div>${hint ? `<small>${hint}</small>` : ''}</div>`;
@@ -220,8 +223,13 @@
         <div class="tm-scale"><span class="lab">Müzik</span><div class="seg tm-seg" id="tf-muz"><button type="button" data-v="1" class="${SET.muz === 1 ? 'on' : ''}">Açıktı</button><button type="button" data-v="0" class="${SET.muz === 0 ? 'on' : ''}">Kapalıydı</button></div></div>
         <label class="field">Not <input id="tf-not" maxlength="160" placeholder="ör. türev çok zorladı"></label>
       </details>
-      <div class="actions modal-actions">${manual ? '<button type="button" class="btn ghost" data-close>Vazgeç</button>' : '<button type="button" class="btn ghost" id="tf-back">Sayaca dön</button>'}<button type="submit" class="btn primary" id="tf-ok">Kaydet</button></div>
+      ${task ? `<p class="muted small">Program görevi: <b>${esc(task)}</b>. Ara verip sonra devam edeceksen <b>Yarım kaldı</b> de; görev açık kalır.</p>` : ''}
+      <div class="actions modal-actions">${manual ? '<button type="button" class="btn ghost" data-close>Vazgeç</button>' : '<button type="button" class="btn ghost" id="tf-back">Sayaca dön</button>'}${task
+        ? '<button type="submit" class="btn soft" id="tf-half">Yarım kaldı</button><button type="submit" class="btn primary" id="tf-ok">Görev bitti</button>'
+        : '<button type="submit" class="btn primary" id="tf-ok">Kaydet</button>'}</div>
     </form>`, 'narrow locked');
+    if (task) { $('#tf-half').onclick = () => { bitti = false; }; $('#tf-ok').onclick = () => { bitti = true; }; }
+    const lock = (v) => $$('#tm-form [type=submit]').forEach(b => { b.disabled = v; });
     const val = (id) => { const e = $('#' + id); return e && e.value !== '' ? Math.max(0, parseInt(e.value, 10) || 0) : null; };
     const pick = { odak: 0, tin: 0, muz: SET.muz };
     $$('.tm-seg', $('#tm-form')).forEach(sg => sg.addEventListener('click', e => {
@@ -257,7 +265,7 @@
         if (t0 > t1) return C.toast('Gelecekteki bir zaman girilemez.');
         end = t0 + m * MIN;
       }
-      $('#tf-ok').disabled = true;
+      lock(true);
       try {
         // kimlik form açılırken sabit: kayıt yarıda kalıp yeniden basılırsa aynı oturum güncellenir, çift kayıt olmaz
         const s = await Daily.saveSession({ id: sid, t0, t1: end, ms: m * MIN,
@@ -269,11 +277,12 @@
         SET.muz = pick.muz; saveSet().catch(() => {});
         await C.markChanged(1).catch(() => {});
         C.closeModal(); render();
-        dispatchEvent(new CustomEvent('tm:saved', { detail: s })); // Program: sayaçla başlatılan görev tamamlanır
-        C.toast(`Kaydedildi: ${fmtDur(s.ms)}${s.n ? ` · ${s.n} soru · ${fmtNet(net(s.d, s.y))} net` : ''}.`, 3500);
+        // Program: sayaçla başlatılan görev "Görev bitti" seçildiyse tamamlanır, "Yarım kaldı" ise açık kalır
+        dispatchEvent(new CustomEvent('tm:saved', { detail: { ...s, bitti: task ? bitti : true } }));
+        C.toast(`Kaydedildi: ${fmtDur(s.ms)}${s.n ? ` · ${s.n} soru · ${fmtNet(net(s.d, s.y))} net` : ''}${task ? (bitti ? ' · görev bitti' : ' · görev yarım, Program\'dan devam edebilirsin') : ''}.`, 3500);
         if (o.tur === 'deneme') C.openExamForm();
         else if (s.y >= 3 && o.tur === 'soru') wrongHint(s);
-      } catch (err) { console.error(err); $('#tf-ok').disabled = false; C.toast('Kaydedilemedi: ' + err.message); }
+      } catch (err) { console.error(err); lock(false); C.toast('Kaydedilemedi: ' + err.message); }
     });
   }
   // çok yanlış çıktıysa: yanlışları tekrar listesine ekleme hatırlatması

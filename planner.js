@@ -9,6 +9,8 @@
      rv:    { 'ders|k': { n, due, last, b, u } } öğrenilen konunun sarmal tekrarı (n: aşama, b: ikinci bankadan kullanılan test)
      ramp:  { L, w }                         hafta basamağı (1. hafta seçilen süre ile yarım saat azı dönüşümlü, sonra her hafta +30 dk, en çok 7 saat), son değerlendirilen hafta
      act:   { id, rid }                      sayaçla başlatılan görev ve sayaç kimliği
+     part:  { görevId: { t, d, y, ms } }      yarım kalan (ya da yeniden açılan) görevde şimdiye kadar yapılan; görev bitince done'a eklenir.
+                                             Aynı görev hem done hem part'ta varsa hangisinin t'si yeniyse o geçerli (yedek birleştirme).
    Her değişiklik kayıtlı hal üzerinde tek işlemde yapılır (DB.updateMeta): açık iki sekme birbirini ezmez.
    Bitmeyen görev silinmez: sıradaki iş olduğu için ertesi gün yine başta gelir. Tatil ve dinlenme günleri boş kalır,
    ertesi güne yığılmaz; program yalnız bir gün kayar. */
@@ -35,11 +37,13 @@
       rest: Number.isInteger(k.rest) && k.rest >= -1 && k.rest <= 6 ? k.rest : 0,
       bas: Object.fromEntries(Object.entries(obj(k.bas)).filter(([, v]) => Number.isInteger(v) && v >= 0)), t: num(k.t, 0), u: num(k.u, num(k.t, 0))
     } : null;
-    const done = {}; for (const [id, v] of Object.entries(obj(s.done))) if (v && typeof v === 'object') done[id] = { t: num(v.t, 0), d: num(v.d, 0), y: num(v.y, 0), ms: num(v.ms, 0) };
+    const rec = (o) => { const out = {}; for (const [id, v] of Object.entries(obj(o))) if (v && typeof v === 'object') out[id] = { t: num(v.t, 0), d: num(v.d, 0), y: num(v.y, 0), ms: num(v.ms, 0) }; return out; };
+    const done = rec(s.done), part = rec(s.part);
+    for (const id of Object.keys(part)) if (done[id]) { if (part[id].t > done[id].t) delete done[id]; else delete part[id]; }
     const gun = {}; for (const [k2, v] of Object.entries(obj(s.gun))) if (Array.isArray(v)) gun[k2] = v.filter(x => typeof x === 'string');
     const stamp = (o) => { const out = {}; for (const [k2, v] of Object.entries(obj(o))) if (v) out[k2] = num(v, 1); return out; };
     const rv = {}; for (const [k2, v] of Object.entries(obj(s.rv))) if (v && typeof v === 'object') rv[k2] = { n: Math.min(IV.length - 1, Math.max(0, num(v.n, 0))), due: num(v.due, 0), last: typeof v.last === 'string' ? v.last : '', b: num(v.b, 0), u: num(v.u, 0) };
-    return { kur, done, gun, ok: stamp(s.ok), tatil: stamp(s.tatil), rv, ramp: { L: Math.min(maxL(kur ? kur.dk : 240), Math.max(0, Math.round(num(r.L, 0)))), w: num(r.w, 0) },
+    return { kur, done, part, gun, ok: stamp(s.ok), tatil: stamp(s.tatil), rv, ramp: { L: Math.min(maxL(kur ? kur.dk : 240), Math.max(0, Math.round(num(r.L, 0)))), w: num(r.w, 0) },
       act: s.act && typeof s.act.id === 'string' ? { id: s.act.id, rid: String(s.act.rid || '') } : null };
   }
   // kayıtlı hali okuyup fn ile değiştirir ve aynı işlemde yazar (fn eşzamanlı olmalı; S bu sırada güncel kayda işaret eder)
@@ -223,11 +227,14 @@
   }
   function card(id) {
     const x = describe(id); if (!x) return '';
-    const st = state(id), done = st !== 'open';
+    const st = state(id), done = st !== 'open', p = !done && S.part[id];
+    // yanlışlıkla bitmiş sayılan video/test/paragraf yeniden açılabilir (tekrar kartları kendi hesabından gelir)
+    const canReopen = done && S.done[id] && (BYID.has(id) || id.startsWith('par|'));
+    const sub = x.sub + (p && p.ms >= 60000 ? ` · yarım kaldı, ${Math.round(p.ms / 60000)} dk çalışıldı` : p ? ' · yarım kaldı' : '');
     return `<div class="pg-task${done ? ' done' : ''}" data-id="${esc(id)}">
       <span class="pg-ic"><svg><use href="#${x.icon}"/></svg></span>
-      <div class="pg-txt">${x.ders ? `<span class="pg-ders">${esc(KISA[x.ders] || x.ders)}</span>` : ''}<b>${esc(x.title)}</b><small>${esc(x.sub)}</small></div>
-      <div class="pg-act">${done ? '<span class="pg-ok">✓</span>' : `${id === 'tekrar' ? '' : '<button class="btn ghost sm" data-a="later" title="Ertesi güne bırak">Ertele</button><button class="btn soft sm" data-a="done">Bitti</button>'}<button class="btn primary sm" data-a="go">Başla</button>`}</div>
+      <div class="pg-txt">${x.ders ? `<span class="pg-ders">${esc(KISA[x.ders] || x.ders)}</span>` : ''}<b>${esc(x.title)}</b><small>${esc(sub)}</small></div>
+      <div class="pg-act">${done ? `${canReopen ? '<button class="btn ghost sm" data-a="reopen" title="Bitmedi, yeniden aç">Geri al</button>' : ''}<span class="pg-ok">✓</span>` : `${id === 'tekrar' ? '' : '<button class="btn ghost sm" data-a="later" title="Ertesi güne bırak">Ertele</button><button class="btn soft sm" data-a="done">Bitti</button>'}<button class="btn primary sm" data-a="go">${p ? 'Devam et' : 'Başla'}</button>`}</div>
     </div>`;
   }
   // çizimler sıraya girer (aynı anda iki çizim birbirinin listesini ezmesin)
@@ -266,8 +273,10 @@
   async function go(id) {
     if (id === 'tekrar') return C.planStart();
     const x = describe(id); if (!x) return;
-    // konunun soruları varsa tekrar, mevcut soru oturumunda yapılır (sonuçlar soruların kendi tekrar takvimine yazılır)
-    if (id.startsWith('rv|') && x.qs.length) { await finish(id, { lvl: 3 }); return C.startSession(x.qs.slice(0, 12)); }
+    // konunun soruları varsa tekrar, mevcut soru oturumunda yapılır (sonuçlar soruların kendi tekrar takvimine yazılır).
+    // Başla tek başına tekrarı bitmiş saymaz: sorular sonuna kadar çözülünce kaydedilir; yarıda bırakılırsa kart açık kalır
+    // (istersen karttaki "Bitti" ile nasıl geçtiğini seçersin).
+    if (id.startsWith('rv|') && x.qs.length) return C.startSession(x.qs.slice(0, 12), false, (e) => (e.all ? finish(id, { d: e.d, y: e.y }) : null));
     if (window.Timer && Timer.running()) { C.toast('Önce çalışan sayacı bitir.'); return C.show('timer'); }
     const o = x.it ? { ders: x.it.ders, konu: x.it.kat, kaynak: x.it.kaynak, tur: x.it.tip === 'video' ? 'konu' : 'soru' }
       : x.par ? { ders: 'TYT Türkçe', konu: 'Paragraf', kaynak: '', tur: 'soru' }
@@ -282,11 +291,38 @@
     if (!S || !s) return;
     const cur = clean(await C.getMeta(KEY, null)); // başka sekmede başlatılmış olabilir
     if (!cur.act || s.id !== cur.act.rid) return;
+    // sayaç formunda "Yarım kaldı" seçildiyse görev açık kalır, yapılan kısım saklanır
+    if (s.bitti === false) {
+      const id = cur.act.id;
+      await mutate(st => { if (st.act && st.act.rid === s.id) st.act = null; addPart(st, id, s); });
+      render(); C.onChange(); return;
+    }
     await finish(cur.act.id, { d: s.d, y: s.y, ms: s.ms }, true);
+  }
+  // yarım iş birikir; rv tekrarlarının ayrı hesabı var, onlara yazılmaz
+  function addPart(s, id, r) {
+    if (id.startsWith('rv|') || id === 'tekrar' || s.done[id]) return;
+    const p = s.part[id] || { d: 0, y: 0, ms: 0 };
+    s.part[id] = { t: Date.now(), d: p.d + num(r.d, 0), y: p.y + num(r.y, 0), ms: p.ms + num(r.ms, 0) };
+  }
+  // yanlışlıkla bitmiş sayılan görevi yeniden açar: yapılan süre/doğru/yanlış korunur, bugünün "tamam" işareti ve
+  // henüz hiç yapılmamış sarmal tekrar geri alınır
+  async function reopen(id) {
+    await mutate(s => {
+      const r = s.done[id]; if (!r) return;
+      delete s.done[id];
+      const p = s.part[id] || { d: 0, y: 0, ms: 0 };
+      s.part[id] = { t: Date.now(), d: p.d + r.d, y: p.y + r.y, ms: p.ms + r.ms };
+      delete s.ok[dk()];
+      const it = BYID.get(id), key = it && `${it.ders}|${it.ki}`, rv = key && s.rv[key];
+      if (rv && rv.n === 0 && !rv.last) delete s.rv[key];
+    });
+    render(); C.onChange(); C.toast('Görev yeniden açıldı. "Devam et" ile kaldığın yerden sürdür.');
   }
   async function finish(id, r = {}, clearAct = false) {
     await mutate(s => {
       if (clearAct || (s.act && s.act.id === id)) s.act = null;
+      if (s.part[id] && !id.startsWith('rv|')) { const p = s.part[id]; r = { ...r, d: num(r.d, 0) + p.d, y: num(r.y, 0) + p.y, ms: num(r.ms, 0) + p.ms }; delete s.part[id]; }
       if (id.startsWith('rv|')) {
         const key = id.slice(3), rv = s.rv[key]; if (!rv) return;
         const a = acc(r), lvl = r.lvl || (a == null ? 3 : a >= 0.8 ? 5 : a >= 0.5 ? 3 : 1);
@@ -437,11 +473,12 @@
     const out = clean(base), b = clean(inc);
     if (!out.kur && b.kur) { out.kur = b.kur; out.ramp = b.ramp; }
     for (const [id, r] of Object.entries(b.done)) if (!out.done[id] || r.t > out.done[id].t) out.done[id] = r;
+    for (const [id, r] of Object.entries(b.part)) if (!out.part[id] || r.t > out.part[id].t) out.part[id] = r;
     for (const [k, t] of Object.entries(b.tatil)) out.tatil[k] = Math.max(out.tatil[k] || 0, t);
     for (const [k, t] of Object.entries(b.ok)) out.ok[k] = out.ok[k] || t;
     for (const [k, g] of Object.entries(b.gun)) if (!out.gun[k]) out.gun[k] = g;
     for (const [k, r] of Object.entries(b.rv)) if (!out.rv[k] || r.u > out.rv[k].u) out.rv[k] = r;
-    return out;
+    return clean(out); // aynı görev hem bitmiş hem yarım geldiyse yeni olan kalır (yeniden açılan görevi eski yedek kapatmaz)
   }
   function prepareRestore(d) {
     if (!S || !d) return { meta: [], commit() {}, abort() {} };
@@ -454,11 +491,13 @@
     if (!S || !prev) return { meta: [], commit() {}, abort() {} };
     const v = clean(prev);
     for (const [id, r] of Object.entries(S.done)) if (r.t > t) v.done[id] = r;
+    for (const [id, r] of Object.entries(S.part)) if (r.t > t) v.part[id] = r;
     for (const [k, x] of Object.entries(S.tatil)) if (x > t) v.tatil[k] = x;
     for (const [k, x] of Object.entries(S.ok)) if (x > t) v.ok[k] = x;
     for (const [k, r] of Object.entries(S.rv)) if (r.u > t) v.rv[k] = r;
     if (S.kur && S.kur.u > t) { v.kur = S.kur; v.ramp = S.ramp; }
     const k = dk(); if (S.gun[k]) v.gun[k] = S.gun[k];
+    Object.assign(v, clean(v));
     hold = true;
     return { meta: [{ key: KEY, value: v }], commit() { S = v; hold = false; build(); render(); }, abort() { hold = false; } };
   }
@@ -474,11 +513,16 @@
       // gün değiştiyse (04:00) eski listenin düğmeleri çalışmaz: önce yeni gün çizilir
       if (S.kur && shown && shown !== dk()) { render(); return C.toast('Yeni gün başladı, liste yenilendi.'); }
       const id = b.closest('[data-id]')?.dataset.id, a = b.dataset.a;
-      const f = { setup, cal: calendar, more, anyway, holiday: () => holiday(), go: () => go(id), done: () => askDone(id), later: () => later(id) }[a];
+      const f = { setup, cal: calendar, more, anyway, holiday: () => holiday(), go: () => go(id), done: () => askDone(id), later: () => later(id), reopen: () => reopen(id) }[a];
       if (f) Promise.resolve(f()).catch(err => { console.error(err); C.toast('Olmadı: ' + err.message); });
     });
     addEventListener('tm:saved', e => onSaved(e.detail).catch(err => console.error(err)));
     render();
   }
-  window.Planner = { init, render, refresh, exportData, prepareRestore, prepareUndo, wipe, get data() { return D; }, get state() { return S; } };
+  // sayaç bitiş formu sorar: bu sayaç bir Program görevine bağlı mı (bağlıysa görevin adı)
+  function linked(rid) {
+    if (!S || !S.act || !rid || S.act.rid !== rid) return null;
+    const x = describe(S.act.id); return x ? x.title : null;
+  }
+  window.Planner = { init, render, refresh, linked, exportData, prepareRestore, prepareUndo, wipe, get data() { return D; }, get state() { return S; } };
 })();

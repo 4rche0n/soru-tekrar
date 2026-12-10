@@ -598,8 +598,9 @@
     else if (S.pausedAt) { S.t0 += Date.now() - S.pausedAt; S.pausedAt = 0; }
   });
 
-  function startSession(ids, plan = false) {
-    S.queue = ids; S.i = 0; S.seen = new Set(); S.results = []; S.requeued = new Set(); S.plan = plan;
+  // onEnd (isteğe bağlı): oturum kapanınca { all: sıra sonuna gelindi mi, d, y } ile bir kez çağrılır (Program'ın konu tekrarı)
+  function startSession(ids, plan = false, onEnd = null) {
+    S.queue = ids; S.i = 0; S.seen = new Set(); S.results = []; S.requeued = new Set(); S.plan = plan; S.onEnd = onEnd;
     if (!S.queue.length) return;
     show('study');
     $('#study-setup').classList.add('hidden'); $('#study-done').classList.add('hidden'); $('#study-run').classList.remove('hidden');
@@ -739,7 +740,8 @@
     clearInterval(S.timer); S.phase = 'idle';
     $('#study-run').classList.add('hidden');
     const r = S.results, ok = r.filter(x => x.ok).length;
-    const avg = r.length ? r.reduce((a, b) => a + b.ms, 0) / r.length : null;
+    if (S.onEnd) { const f = S.onEnd; S.onEnd = null; Promise.resolve().then(() => f({ all: S.i >= S.queue.length && r.length > 0, d: ok, y: r.length - ok })).catch(e => console.error(e)); }
+    const avg =r.length ? r.reduce((a, b) => a + b.ms, 0) / r.length : null;
     const wrongs = r.filter(x => !x.ok).map(x => Q.find(q => q.id === x.id)).filter(Boolean);
     const rc = {}; r.filter(x => x.r).forEach(x => { rc[x.r] = (rc[x.r] || 0) + 1; });
     // plan oturumuysa ve kart hedefi kaldıysa: kartlara geçiş düğmesi
